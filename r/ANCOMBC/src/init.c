@@ -702,6 +702,9 @@ struct rb_fit {
 
 extern int32_t ancombc2_rb_fit_probe(const struct rb_fit *in, double *beta,
                                      double *fitted, double *dof, int *groups);
+extern int32_t ancombc2_rb_mle_probe(const struct rb_fit *in, double tol,
+                                     int64_t max_iter, double *beta, double *theta,
+                                     double *eps, double *trace, int32_t *iters);
 
 /* Arguments:
  *   0 x  1 y  2 observed  3 n_samp  4 p  5 n_taxa
@@ -717,11 +720,13 @@ SEXP C_ancombc2_rb_fit_probe(SEXP args) {
   int nprot = 0;
   #define UNPROTECT_TO(n) do { while (nprot > (n)) { UNPROTECT(1); nprot--; } } while (0)
 
-  const int nargs = 6;
+  /* Six arguments for the one-shot fit; eight (`tol`, `max_iter` appended) to run
+   * the iterative MLE on the same inputs. */
   if (TYPEOF(args) != VECSXP) Rf_error("internal: fit probe takes a VECSXP");
-  if (Rf_length(args) != nargs) {
-    Rf_error("internal: fit probe takes %d arguments, got %d", nargs, Rf_length(args));
+  if (Rf_length(args) != 6 && Rf_length(args) != 8) {
+    Rf_error("internal: fit probe takes 6 or 8 arguments, got %d", Rf_length(args));
   }
+  const int run_mle = (Rf_length(args) == 8);
 
   SEXP x = VECTOR_ELT(args, 0);
   SEXP y = VECTOR_ELT(args, 1);
@@ -835,6 +840,37 @@ SEXP C_ancombc2_rb_fit_probe(SEXP args) {
     in.x = dp; in.y = yp;
     in.n_samp = n_samp; in.p = p; in.n_taxa = n_taxa;
     in.observed = oflat;
+
+    if (run_mle) {
+      double tol = scalar_real(VECTOR_ELT(args, 6), "tol");
+      int64_t max_iter = (int64_t) scalar_real(VECTOR_ELT(args, 7), "max_iter");
+      SEXP mb = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t) (n_taxa * p))); nprot++;
+      SEXP mt = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t) n_samp)); nprot++;
+      SEXP me = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t) (n_taxa * n_samp))); nprot++;
+      SEXP mtr = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t) (max_iter > 0 ? max_iter : 1))); nprot++;
+      int32_t iters = 0;
+      for (R_xlen_t k = 0; k < XLENGTH(mtr); k++) REAL(mtr)[k] = R_NaReal;
+      int32_t st2 = ancombc2_rb_mle_probe(&in, tol, max_iter, REAL(mb), REAL(mt),
+                                          REAL(me), REAL(mtr), &iters);
+      if (st2 != RB_OK) { UNPROTECT_TO(0); rb_error(st2, "mle probe"); }
+      /* Row-major (taxon-major) back to R's column-major, as for the fit probe. */
+      SEXP b_r = PROTECT(Rf_allocMatrix(REALSXP, (int) n_taxa, (int) p)); nprot++;
+      for (int64_t t = 0; t < n_taxa; t++)
+        for (int64_t a = 0; a < p; a++) REAL(b_r)[a * n_taxa + t] = REAL(mb)[t * p + a];
+      SEXP e_r = PROTECT(Rf_allocMatrix(REALSXP, (int) n_taxa, (int) n_samp)); nprot++;
+      for (int64_t t = 0; t < n_taxa; t++)
+        for (int64_t j = 0; j < n_samp; j++) REAL(e_r)[j * n_taxa + t] = REAL(me)[t * n_samp + j];
+      SEXP outm = PROTECT(Rf_allocVector(VECSXP, 5)); nprot++;
+      SEXP nm = PROTECT(Rf_allocVector(STRSXP, 5)); nprot++;
+      SET_VECTOR_ELT(outm, 0, b_r); SET_STRING_ELT(nm, 0, Rf_mkChar("beta"));
+      SET_VECTOR_ELT(outm, 1, mt); SET_STRING_ELT(nm, 1, Rf_mkChar("theta"));
+      SET_VECTOR_ELT(outm, 2, e_r); SET_STRING_ELT(nm, 2, Rf_mkChar("eps"));
+      SET_VECTOR_ELT(outm, 3, mtr); SET_STRING_ELT(nm, 3, Rf_mkChar("trace"));
+      SET_VECTOR_ELT(outm, 4, Rf_ScalarInteger(iters)); SET_STRING_ELT(nm, 4, Rf_mkChar("iterations"));
+      Rf_setAttrib(outm, R_NamesSymbol, nm);
+      UNPROTECT_TO(0);
+      return outm;
+    }
 
     SEXP beta = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t) (n_taxa * p))); nprot++;
     SEXP fitted = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t) (n_taxa * n_samp))); nprot++;

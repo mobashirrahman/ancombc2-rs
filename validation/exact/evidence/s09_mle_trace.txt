@@ -1,0 +1,126 @@
+python3 scripts/with_profile_r.py --profile validation/exact/profiles/linux-r453-openblas.json \
+    --set-env R_LIBS=/scratch/mdra00001/ancom-bc2-rust/.rlib/replacement \
+    scripts/check_mle_trace.R
+
+--- two-group  (8 taxa x 12 samples, tol 0.01, max_iter 20)
+ok    two-group: the transcription's beta is .iter_mle's 
+ok    two-group: the transcription's theta is .iter_mle's 
+  reference: 2 iterations, final epsilon 1.57873e-15
+ok    two-group: the probe runs 
+ok    two-group: iteration count 
+ok    two-group: epsilon trace is byte-identical, every iteration 
+ok    two-group: beta is byte-identical 
+ok    two-group: theta is byte-identical 
+ok    two-group: residuals eps are byte-identical 
+
+--- two-group tight tol  (8 taxa x 12 samples, tol 1e-06, max_iter 50)
+ok    two-group tight tol: the transcription's beta is .iter_mle's 
+ok    two-group tight tol: the transcription's theta is .iter_mle's 
+  reference: 2 iterations, final epsilon 1.419e-15
+ok    two-group tight tol: the probe runs 
+ok    two-group tight tol: iteration count 
+ok    two-group tight tol: epsilon trace is byte-identical, every iteration 
+ok    two-group tight tol: beta is byte-identical 
+ok    two-group tight tol: theta is byte-identical 
+ok    two-group tight tol: residuals eps are byte-identical 
+
+--- three-group, scattered NA  (10 taxa x 12 samples, tol 1e-05, max_iter 20)
+ok    three-group, scattered NA: the transcription's beta is .iter_mle's 
+ok    three-group, scattered NA: the transcription's theta is .iter_mle's 
+  reference: 5 iterations, final epsilon 1.86678e-06
+ok    three-group, scattered NA: the probe runs 
+ok    three-group, scattered NA: iteration count 
+ok    three-group, scattered NA: epsilon trace is byte-identical, every iteration 
+ok    three-group, scattered NA: beta is byte-identical 
+ok    three-group, scattered NA: theta is byte-identical 
+ok    three-group, scattered NA: residuals eps are byte-identical 
+
+--- three-group, a level absent for a taxon  (6 taxa x 12 samples, tol 1e-05, max_iter 20)
+ok    three-group, a level absent for a taxon: the transcription's beta is .iter_mle's 
+ok    three-group, a level absent for a taxon: the transcription's theta is .iter_mle's 
+  reference: 2 iterations, final epsilon 1.74462e-15
+ok    three-group, a level absent for a taxon: the probe runs 
+ok    three-group, a level absent for a taxon: iteration count 
+ok    three-group, a level absent for a taxon: epsilon trace is byte-identical, every iteration 
+ok    three-group, a level absent for a taxon: beta is byte-identical 
+ok    three-group, a level absent for a taxon: theta is byte-identical 
+ok    three-group, a level absent for a taxon: residuals eps are byte-identical 
+
+--- one huge taxon  (6 taxa x 12 samples, tol 0.0001, max_iter 20)
+ok    one huge taxon: the transcription's beta is .iter_mle's 
+ok    one huge taxon: the transcription's theta is .iter_mle's 
+  reference: 3 iterations, final epsilon 8.273e-05
+ok    one huge taxon: the probe runs 
+ok    one huge taxon: iteration count 
+ok    one huge taxon: epsilon trace is byte-identical, every iteration 
+ok    one huge taxon: beta is byte-identical 
+ok    one huge taxon: theta is byte-identical 
+ok    one huge taxon: residuals eps are byte-identical 
+
+--- five-group, 30 taxa, 5% NA  (30 taxa x 40 samples, tol 1e-05, max_iter 40)
+ok    five-group, 30 taxa, 5% NA: the transcription's beta is .iter_mle's 
+ok    five-group, 30 taxa, 5% NA: the transcription's theta is .iter_mle's 
+  reference: 5 iterations, final epsilon 1.83004e-06
+ok    five-group, 30 taxa, 5% NA: the probe runs 
+ok    five-group, 30 taxa, 5% NA: iteration count 
+ok    five-group, 30 taxa, 5% NA: epsilon trace is byte-identical, every iteration 
+ok    five-group, 30 taxa, 5% NA: beta is byte-identical 
+ok    five-group, 30 taxa, 5% NA: theta is byte-identical 
+ok    five-group, 30 taxa, 5% NA: residuals eps are byte-identical 
+
+--- two factors  (25 taxa x 40 samples, tol 1e-06, max_iter 40)
+ok    two factors: the transcription's beta is .iter_mle's 
+ok    two factors: the transcription's theta is .iter_mle's 
+  reference: 5 iterations, final epsilon 9.38809e-08
+ok    two factors: the probe runs 
+ok    two factors: iteration count 
+ok    two factors: epsilon trace is byte-identical, every iteration 
+ok    two factors: beta is byte-identical 
+ok    two factors: theta is byte-identical 
+ok    two factors: residuals eps are byte-identical 
+
+--- interaction  (12 taxa x 40 samples, tol 1e-06, max_iter 40)
+ok    interaction: the transcription's beta is .iter_mle's 
+ok    interaction: the transcription's theta is .iter_mle's 
+  reference: 2 iterations, final epsilon 2.23104e-15
+ok    interaction: the probe runs 
+ok    interaction: iteration count 
+ok    interaction: epsilon trace is byte-identical, every iteration 
+ok    interaction: beta is byte-identical 
+ok    interaction: theta is byte-identical 
+ok    interaction: residuals eps are byte-identical 
+
+--- interaction, scattered NA  (12 taxa x 40 samples, tol 1e-06, max_iter 40)
+ok    interaction, scattered NA: the transcription's beta is .iter_mle's 
+ok    interaction, scattered NA: the transcription's theta is .iter_mle's 
+  reference: 7 iterations, final epsilon 3.66175e-07
+ok    interaction, scattered NA: the probe runs 
+ok    interaction, scattered NA: iteration count 
+ok    interaction, scattered NA: epsilon trace is byte-identical, every iteration 
+ok    interaction, scattered NA: beta is byte-identical 
+ok    interaction, scattered NA: theta is byte-identical 
+ok    interaction, scattered NA: residuals eps are byte-identical 
+
+--- sparse five-group (underdetermined, one-level taxa)  (20 taxa x 30 samples, tol 1e-05, max_iter 30)
+ok    sparse five-group (underdetermined, one-level taxa): the transcription's beta is .iter_mle's 
+ok    sparse five-group (underdetermined, one-level taxa): the transcription's theta is .iter_mle's 
+  reference: 30 iterations, final epsilon 0.000728676
+ok    sparse five-group (underdetermined, one-level taxa): the probe runs 
+ok    sparse five-group (underdetermined, one-level taxa): iteration count 
+ok    sparse five-group (underdetermined, one-level taxa): epsilon trace is byte-identical, every iteration 
+ok    sparse five-group (underdetermined, one-level taxa): beta is byte-identical 
+ok    sparse five-group (underdetermined, one-level taxa): theta is byte-identical 
+ok    sparse five-group (underdetermined, one-level taxa): residuals eps are byte-identical 
+
+--- single-observation and empty taxa  (6 taxa x 12 samples, tol 1e-05, max_iter 20)
+ok    single-observation and empty taxa: the transcription's beta is .iter_mle's 
+ok    single-observation and empty taxa: the transcription's theta is .iter_mle's 
+  reference: 2 iterations, final epsilon 5.50932e-16
+ok    single-observation and empty taxa: the probe runs 
+ok    single-observation and empty taxa: iteration count 
+ok    single-observation and empty taxa: epsilon trace is byte-identical, every iteration 
+ok    single-observation and empty taxa: beta is byte-identical 
+ok    single-observation and empty taxa: theta is byte-identical 
+ok    single-observation and empty taxa: residuals eps are byte-identical 
+
+88/88 checks passed

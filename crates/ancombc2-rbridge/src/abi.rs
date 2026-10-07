@@ -2492,6 +2492,106 @@ pub struct RawFit {
     pub observed: *const u8,
 }
 
+/// **Iterative-MLE probe.** Run the pipeline's own `iter_mle_estimate_theta` on the
+/// same inputs as [`ancombc2_rb_fit_probe`] and write the quantities `.iter_mle`
+/// returns that precede the sandwich: `beta`, `theta`, the residuals `eps`, and the
+/// per-iteration epsilon trace.
+///
+/// The sandwich variance is computed by the core as usual but is not returned: it is
+/// compared separately (IMPROVED_PLAN S10).
+///
+/// # Safety
+///
+/// `raw` must describe valid buffers; `beta_out` needs `n_taxa * p` doubles,
+/// `theta_out` `n_samp`, `eps_out` `n_taxa * n_samp`, `trace_out` `max_iter`, and
+/// `iters_out` one `i32`.
+#[no_mangle]
+pub unsafe extern "C" fn ancombc2_rb_mle_probe(
+    raw: *const RawFit,
+    tol: f64,
+    max_iter: i64,
+    beta_out: *mut f64,
+    theta_out: *mut f64,
+    eps_out: *mut f64,
+    trace_out: *mut f64,
+    iters_out: *mut i32,
+) -> i32 {
+    use ancombc2_core::config::{CompatMode, IterControl};
+    use ancombc2_core::mle::iter_mle_estimate_theta;
+    let r = match raw.as_ref() {
+        Some(r) => r,
+        None => {
+            set_error("the MLE input pointer was null");
+            return RB_ERR_ARGS;
+        }
+    };
+    match catch_unwind(AssertUnwindSafe(|| {
+        let u = |v: Result<usize, BridgeError>| -> Result<usize, (i32, String)> { to_result(v) };
+        let n_samp = u(as_usize(r.n_samp, "n_samp"))?;
+        let p = u(as_usize(r.p, "p"))?;
+        let n_taxa = u(as_usize(r.n_taxa, "n_taxa"))?;
+        if n_samp == 0 || p == 0 || n_taxa == 0 || max_iter < 0 {
+            return Err((RB_ERR_ARGS, "an empty MLE has nothing to measure".into()));
+        }
+        for (what, ptr) in [
+            ("beta", beta_out),
+            ("theta", theta_out),
+            ("eps", eps_out),
+            ("trace", trace_out),
+        ] {
+            if ptr.is_null() {
+                return Err((RB_ERR_ARGS, format!("the {what} output pointer was null")));
+            }
+        }
+        if iters_out.is_null() {
+            return Err((RB_ERR_ARGS, "the iterations output pointer was null".into()));
+        }
+        let x = Matrix::from_vec(
+            n_samp,
+            p,
+            to_result(slice::<f64>(r.x, n_samp * p, "x"))?.to_vec(),
+        )
+        .map_err(|e| (RB_ERR_ARGS, e.to_string()))?;
+        let y = to_result(slice::<f64>(r.y, n_taxa * n_samp, "y"))?.to_vec();
+        let group_cols: Vec<usize> = (1..p).collect();
+        let (m, _cache) = iter_mle_estimate_theta(
+            &x,
+            &y,
+            n_taxa,
+            n_samp,
+            IterControl {
+                tol,
+                max_iter: max_iter as usize,
+            },
+            CompatMode::Ancombc2_15,
+            &group_cols,
+        )
+        .map_err(|e| (RB_ERR_STAGE, e.to_string()))?;
+        unsafe {
+            std::ptr::copy_nonoverlapping(m.beta.as_ptr(), beta_out, m.beta.len());
+            std::ptr::copy_nonoverlapping(m.theta.as_ptr(), theta_out, m.theta.len());
+            std::ptr::copy_nonoverlapping(m.eps.as_ptr(), eps_out, m.eps.len());
+            let k = m.trace.len().min(max_iter as usize);
+            std::ptr::copy_nonoverlapping(m.trace.as_ptr(), trace_out, k);
+            *iters_out = m.iterations as i32;
+        }
+        Ok(())
+    })) {
+        Ok(Ok(())) => RB_OK,
+        Ok(Err((code, msg))) => {
+            set_error(msg);
+            code
+        }
+        Err(payload) => {
+            set_error(format!(
+                "ancombc2-rbridge panicked in mle_probe: {}",
+                panic_message(&payload)
+            ));
+            RB_ERR_PANIC
+        }
+    }
+}
+
 /// **BLAS calibration.** Solve one least-squares problem the way R's `Cdqrls`
 /// does, under a named BLAS, so R can compare the bits with its own `Cdqrls` and
 /// learn which BLAS it is linked to.

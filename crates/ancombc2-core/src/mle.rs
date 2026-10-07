@@ -615,7 +615,7 @@ pub fn iter_mle_estimate_theta(
         let fit = lm_fit_all(&cache, &adjusted, n_taxa, n_samp);
         trace_mem("mle:lm_fit_all");
         let new_theta = theta_new(y, &fit.fitted, n_taxa, n_samp);
-        epsilon = delta_norm(&fit.beta, &beta, &new_theta, &theta);
+        epsilon = delta_norm(&fit.beta, &beta, &new_theta, &theta, n_taxa, p);
         beta = fit.beta;
         fitted = fit.fitted;
         theta = new_theta;
@@ -818,22 +818,52 @@ fn theta_new(y: &[f64], fitted: &[f64], n_taxa: usize, n_samp: usize) -> Vec<f64
     })
 }
 
-/// R: `sqrt(sum((beta_new - beta)^2, na.rm) + sum((theta_new - theta)^2, na.rm))`.
-fn delta_norm(beta_new: &[f64], beta: &[f64], theta_new: &[f64], theta: &[f64]) -> f64 {
-    let mut s = 0.0;
-    for (a, b) in beta_new.iter().zip(beta) {
-        if a.is_finite() && b.is_finite() {
-            let d = a - b;
-            s += d * d;
+/// R: `sqrt(sum((beta_new - beta)^2, na.rm = TRUE) + sum((theta_new - theta)^2, na.rm = TRUE))`.
+///
+/// Three details are R's and each changes bits:
+///
+/// * `sum()` accumulates in `long double` (`rsum`), and rounds to `double` once.
+/// * `beta` is an `n_taxa x p` **column-major** matrix in R, so its sum walks the taxa
+///   of coefficient 0, then of coefficient 1, and so on -- not taxon by taxon as the
+///   core's row-major `beta` would. The order only matters in extended precision, but
+///   it does matter there.
+/// * `na.rm` drops `NaN` only. An infinite difference is summed (and the epsilon is
+///   then infinite), where an `is_finite` filter would have skipped it.
+///
+/// The two sums are rounded to `double` separately and added in `double`.
+fn delta_norm(
+    beta_new: &[f64],
+    beta: &[f64],
+    theta_new: &[f64],
+    theta: &[f64],
+    n_taxa: usize,
+    p: usize,
+) -> f64 {
+    let sq = |a: f64, b: f64| {
+        let d = a - b;
+        d * d
+    };
+    // Column-major over (taxon, coefficient): coefficient outermost.
+    let mut terms = Vec::with_capacity(n_taxa * p);
+    for a in 0..p {
+        for t in 0..n_taxa {
+            let v = sq(beta_new[t * p + a], beta[t * p + a]);
+            if !v.is_nan() {
+                terms.push(v);
+            }
         }
     }
-    for (a, b) in theta_new.iter().zip(theta) {
-        if a.is_finite() && b.is_finite() {
-            let d = a - b;
-            s += d * d;
-        }
-    }
-    s.sqrt()
+    let sb = crate::reduce::long_double_reduce(&terms, None);
+    terms.clear();
+    terms.extend(
+        theta_new
+            .iter()
+            .zip(theta)
+            .map(|(&a, &b)| sq(a, b))
+            .filter(|v| !v.is_nan()),
+    );
+    let st = crate::reduce::long_double_reduce(&terms, None);
+    (sb + st).sqrt()
 }
 
 /// R: `eps = t(t(y - y_crt_hat) - theta)`.
@@ -843,12 +873,11 @@ fn residuals(y: &[f64], fitted: &[f64], n_taxa: usize, n_samp: usize, theta: &[f
         for j in 0..n_samp {
             let a = y[i * n_samp + j];
             let b = fitted[i * n_samp + j];
-            let t = theta[j];
-            out[i * n_samp + j] = if a.is_finite() && b.is_finite() && t.is_finite() {
-                (a - b) - t
-            } else {
-                f64::NAN
-            };
+            // Plain arithmetic, as R's `t(t(y - y_crt_hat) - theta)` is. A `NaN` operand
+            // comes out as that operand's `NaN` -- hardware quiets it and keeps the
+            // payload, so `NA_real_` stays `NA_real_` -- and an infinity stays an
+            // infinity. Substituting `f64::NAN` for either would change the bits.
+            out[i * n_samp + j] = (a - b) - theta[j];
         }
     }
     out

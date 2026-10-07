@@ -564,3 +564,16 @@ rb_fit_probe <- function(x, y, observed) {
   args <- list(x, y, observed, as.double(n_samp), as.double(p), as.double(n_taxa))
   .Call(C_ancombc2_rb_fit_probe, args, PACKAGE = "ANCOMBC")
 }
+
+#' Run the pipeline's `iter_mle` (estimating `theta`) and return what `.iter_mle`
+#' returns before the sandwich: `beta`, `theta`, the residuals `eps`, the epsilon
+#' trace, and the iteration count. Same inputs as [rb_fit_probe()].
+rb_mle_probe <- function(x, y, tol, max_iter) {
+  x <- as.matrix(x)
+  y <- as.matrix(y)
+  observed <- matrix(is.finite(y), nrow(y), ncol(y))
+  rb_blas_kind()
+  args <- list(x, y, observed, as.double(nrow(x)), as.double(ncol(x)),
+               as.double(nrow(y)), as.double(tol), as.double(max_iter))
+  .Call(C_ancombc2_rb_fit_probe, args, PACKAGE = "ANCOMBC")
+}
