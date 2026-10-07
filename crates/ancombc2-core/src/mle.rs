@@ -137,6 +137,11 @@ pub struct FitAll {
     pub fitted: Vec<f64>,
     /// Residual degrees of freedom per taxon; `999` when not estimable.
     pub dof: Vec<f64>,
+    /// `true` when some group had no usable sample or a rank-deficient design, which is
+    /// the case `.lm_fit_all` hands to a per-taxon `stats::lm()` on a formula. The core's
+    /// reproduction of that fallback assumes the design is intercept plus group
+    /// contrasts, so a caller that cannot vouch for that treats this as "not computed".
+    pub needs_fallback: bool,
 }
 
 /// One `.lm_fit_all` call: fit `X` to every taxon's theta-adjusted response.
@@ -166,6 +171,8 @@ struct GroupWrites {
     fitted: Vec<(usize, Vec<f64>)>,
     /// `(taxon, residual degrees of freedom)`.
     dof: Vec<(usize, f64)>,
+    /// This group took the per-taxon `lm()` path (rank-deficient, or no usable sample).
+    fallback: bool,
 }
 
 /// Fit every taxon of one missingness group.
@@ -179,6 +186,7 @@ fn fit_one_group(cache: &DesignCache, y: &[f64], n_samp: usize, g: usize) -> Gro
     let rows = &cache.rows[g];
     let mut out = GroupWrites::default();
     if rows.is_empty() {
+        out.fallback = true;
         // No usable sample: `.lm_fit_all` falls back to `fit_one`, whose `lm`
         // fails for a single-level factor and leaves the taxon at NA with dof 999.
         return out;
@@ -198,6 +206,7 @@ fn fit_one_group(cache: &DesignCache, y: &[f64], n_samp: usize, g: usize) -> Gro
     let ycols: Vec<&[f64]> = yr.iter().map(Vec::as_slice).collect();
     let fit = dqrls_multi_selected(xsub.data.clone(), rows.len(), p, &ycols, LM_FIT_TOL);
     if fit.rank < p {
+        out.fallback = true;
         // Rank-deficient sub-design. The reference does not pseudo-solve; it
         // refits every taxon of the group on its own with `lm`, and `lm`
         // *drops* an aliased column from `coef()`. `.lm_fit_all` then writes
@@ -427,7 +436,9 @@ pub fn lm_fit_all(cache: &DesignCache, y: &[f64], n_taxa: usize, n_samp: usize) 
     });
     // `map_par` preserves index order, so zipping against `cache.rows` recovers
     // which pattern each result belongs to.
+    let mut needs_fallback = false;
     for (rows, g) in cache.rows.iter().zip(results) {
+        needs_fallback |= g.fallback;
         for (t, coef) in g.beta {
             beta[t * p..t * p + p].copy_from_slice(&coef);
         }
@@ -464,7 +475,12 @@ pub fn lm_fit_all(cache: &DesignCache, y: &[f64], n_taxa: usize, n_samp: usize) 
         }
     }
 
-    FitAll { beta, fitted, dof }
+    FitAll {
+        beta,
+        fitted,
+        dof,
+        needs_fallback,
+    }
 }
 
 /// Whether `.lm_fit_all`'s per-taxon `fit_one` would produce a fit for this

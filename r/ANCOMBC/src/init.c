@@ -849,6 +849,8 @@ struct rb_fit {
 
 extern int32_t ancombc2_rb_fit_probe(const struct rb_fit *in, double *beta,
                                      double *fitted, double *dof, int *groups);
+extern int32_t ancombc2_rb_fit_all(const struct rb_fit *in, double *beta, double *fitted,
+                                   double *dof, int32_t *fallback);
 extern int32_t ancombc2_rb_mle_probe(const struct rb_fit *in, double tol,
                                      int64_t max_iter, double *beta, double *theta,
                                      double *eps, double *trace, int32_t *iters);
@@ -870,10 +872,13 @@ SEXP C_ancombc2_rb_fit_probe(SEXP args) {
   /* Six arguments for the one-shot fit; eight (`tol`, `max_iter` appended) to run
    * the iterative MLE on the same inputs. */
   if (TYPEOF(args) != VECSXP) Rf_error("internal: fit probe takes a VECSXP");
-  if (Rf_length(args) != 6 && Rf_length(args) != 8) {
-    Rf_error("internal: fit probe takes 6 or 8 arguments, got %d", Rf_length(args));
+  if (Rf_length(args) != 6 && Rf_length(args) != 7 && Rf_length(args) != 8) {
+    Rf_error("internal: fit probe takes 6, 7 or 8 arguments, got %d", Rf_length(args));
   }
   const int run_mle = (Rf_length(args) == 8);
+  /* Seven: the production fit (`ancombc2_rb_fit_all`), which also reports whether the
+   * per-taxon `lm()` fallback was needed. The seventh argument is a flag only. */
+  const int run_all = (Rf_length(args) == 7);
 
   SEXP x = VECTOR_ELT(args, 0);
   SEXP y = VECTOR_ELT(args, 1);
@@ -1017,6 +1022,30 @@ SEXP C_ancombc2_rb_fit_probe(SEXP args) {
       Rf_setAttrib(outm, R_NamesSymbol, nm);
       UNPROTECT_TO(0);
       return outm;
+    }
+
+    if (run_all) {
+      SEXP ab = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t) (n_taxa * p))); nprot++;
+      SEXP af = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t) (n_taxa * n_samp))); nprot++;
+      SEXP ad = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t) n_taxa)); nprot++;
+      int32_t fb = 0;
+      int32_t st3 = ancombc2_rb_fit_all(&in, REAL(ab), REAL(af), REAL(ad), &fb);
+      if (st3 != RB_OK) { UNPROTECT_TO(0); rb_error(st3, "fit"); }
+      SEXP bm = PROTECT(Rf_allocMatrix(REALSXP, (int) n_taxa, (int) p)); nprot++;
+      for (int64_t t = 0; t < n_taxa; t++)
+        for (int64_t a = 0; a < p; a++) REAL(bm)[a * n_taxa + t] = REAL(ab)[t * p + a];
+      SEXP fm = PROTECT(Rf_allocMatrix(REALSXP, (int) n_taxa, (int) n_samp)); nprot++;
+      for (int64_t t = 0; t < n_taxa; t++)
+        for (int64_t j = 0; j < n_samp; j++) REAL(fm)[j * n_taxa + t] = REAL(af)[t * n_samp + j];
+      SEXP outa = PROTECT(Rf_allocVector(VECSXP, 4)); nprot++;
+      SEXP nma = PROTECT(Rf_allocVector(STRSXP, 4)); nprot++;
+      SET_VECTOR_ELT(outa, 0, bm); SET_STRING_ELT(nma, 0, Rf_mkChar("beta"));
+      SET_VECTOR_ELT(outa, 1, fm); SET_STRING_ELT(nma, 1, Rf_mkChar("fitted"));
+      SET_VECTOR_ELT(outa, 2, ad); SET_STRING_ELT(nma, 2, Rf_mkChar("dof"));
+      SET_VECTOR_ELT(outa, 3, Rf_ScalarLogical(fb != 0)); SET_STRING_ELT(nma, 3, Rf_mkChar("fallback"));
+      Rf_setAttrib(outa, R_NamesSymbol, nma);
+      UNPROTECT_TO(0);
+      return outa;
     }
 
     SEXP beta = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t) (n_taxa * p))); nprot++;

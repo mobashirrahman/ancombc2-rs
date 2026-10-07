@@ -159,6 +159,13 @@ def run_arm(profile: dict, arm: str, case: Path, out_root: Path, repeat: int,
                           cwd=str(REPO), timeout=timeout)
     run = ArmRun(arm=arm, repeat=repeat, argv=argv, returncode=proc.returncode,
                  out_dir=out_dir, stdout=proc.stdout, stderr=proc.stderr)
+    # Keep each arm's stderr next to its payload: the replacement's backend counters
+    # (`ANCOMBC-RUST-BACKEND ...`, written when ANCOMBC_RUST_REPORT=1) are the evidence
+    # that the Rust path executed rather than the retained R, and C4 asks for it.
+    try:
+        (out_dir / "stderr.txt").write_text(proc.stderr or "")
+    except OSError:
+        pass
     meta = read_kv(out_dir / "meta.tsv")
     run.outcome = meta.get("outcome", "<no-meta>")
     run.pkg_path = meta.get("pkg_path", "<none>")

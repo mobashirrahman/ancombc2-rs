@@ -2884,6 +2884,84 @@ pub unsafe extern "C" fn ancombc2_rb_padjust_probe(
     }
 }
 
+/// **One `.lm_fit_all` pass**, for the R wrapper's use (not a probe): the pipeline's own
+/// `lm_fit_all` on `x` (`n_samp x p`, column-major) and `y` (`n_taxa x n_samp`,
+/// row-major), with `observed` the usable-cell mask. Writes `beta` (`n_taxa x p`,
+/// row-major), `fitted` (`n_taxa x n_samp`, row-major) and `dof` (`n_taxa`), and sets
+/// `*fallback` to `1` when any group needs the per-taxon `lm()` path, in which case the
+/// caller must not use the outputs.
+///
+/// # Safety
+///
+/// Same contract as [`ancombc2_rb_fit_probe`], plus `fallback` must be valid.
+#[no_mangle]
+pub unsafe extern "C" fn ancombc2_rb_fit_all(
+    raw: *const RawFit,
+    beta_out: *mut f64,
+    fitted_out: *mut f64,
+    dof_out: *mut f64,
+    fallback: *mut i32,
+) -> i32 {
+    let r = match raw.as_ref() {
+        Some(r) => r,
+        None => {
+            set_error("the fit input pointer was null");
+            return RB_ERR_ARGS;
+        }
+    };
+    if beta_out.is_null() || fitted_out.is_null() || dof_out.is_null() || fallback.is_null() {
+        set_error("a fit output pointer was null");
+        return RB_ERR_ARGS;
+    }
+    match catch_unwind(AssertUnwindSafe(|| {
+        let u = |v: Result<usize, BridgeError>| -> Result<usize, (i32, String)> { to_result(v) };
+        let n_samp = u(as_usize(r.n_samp, "n_samp"))?;
+        let p = u(as_usize(r.p, "p"))?;
+        let n_taxa = u(as_usize(r.n_taxa, "n_taxa"))?;
+        if n_samp == 0 || p == 0 || n_taxa == 0 || r.observed.is_null() {
+            return Err((RB_ERR_ARGS, "an empty fit has nothing to compute".into()));
+        }
+        let x = Matrix::from_vec(
+            n_samp,
+            p,
+            to_result(slice::<f64>(r.x, n_samp * p, "x"))?.to_vec(),
+        )
+        .map_err(|e| (RB_ERR_ARGS, e.to_string()))?;
+        let y = to_result(slice::<f64>(r.y, n_taxa * n_samp, "y"))?.to_vec();
+        let x_ok: Vec<bool> = (0..n_samp)
+            .map(|j| (0..p).all(|a| !x.get(j, a).is_nan()))
+            .collect();
+        let mut obs: Vec<bool> = (0..n_taxa * n_samp)
+            .map(|k| unsafe { *r.observed.add(k) != 0 })
+            .collect();
+        for row in obs.chunks_mut(n_samp) {
+            for (j, v) in row.iter_mut().enumerate() {
+                *v = *v && x_ok[j];
+            }
+        }
+        // No group columns: the fallback is not reproduced here, it is reported.
+        let cache = DesignCache::build(&obs, n_taxa, n_samp, &x, &[]);
+        let out = lm_fit_all(&cache, &y, n_taxa, n_samp);
+        unsafe {
+            std::ptr::copy_nonoverlapping(out.beta.as_ptr(), beta_out, out.beta.len());
+            std::ptr::copy_nonoverlapping(out.fitted.as_ptr(), fitted_out, out.fitted.len());
+            std::ptr::copy_nonoverlapping(out.dof.as_ptr(), dof_out, out.dof.len());
+            *fallback = i32::from(out.needs_fallback);
+        }
+        Ok(())
+    })) {
+        Ok(Ok(())) => RB_OK,
+        Ok(Err((code, msg))) => {
+            set_error(msg);
+            code
+        }
+        Err(_) => {
+            set_error("panic in fit_all");
+            RB_ERR_PANIC
+        }
+    }
+}
+
 /// **BLAS calibration.** Solve one least-squares problem the way R's `Cdqrls`
 /// does, under a named BLAS, so R can compare the bits with its own `Cdqrls` and
 /// learn which BLAS it is linked to.

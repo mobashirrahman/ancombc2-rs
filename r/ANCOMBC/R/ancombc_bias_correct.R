@@ -9,6 +9,8 @@
 #   fitted  taxa x sample fitted values, 0 for a sample dropped from the fit
 #   dof     residual degrees of freedom per taxon, 999 when not estimable
 .lm_fit_all = function(x, Ymat, meta_data, tformula) {
+    rust_res = .rust_lm_fit_all(x, Ymat, meta_data, tformula)  # replacement: see rust_dispatch.R
+    if (!is.null(rust_res)) return(rust_res)
     n_tax = nrow(Ymat)
     n_samp = ncol(Ymat)
     p = ncol(x)
@@ -93,6 +95,8 @@
 # rows of an n_samp x p^2 matrix, and accumulated over samples for all taxa
 # together.
 .sandwich_vcov = function(x, eps, fix_eff) {
+    rust_res = .rust_sandwich_vcov(x, eps, fix_eff)  # replacement: see rust_dispatch.R
+    if (!is.null(rust_res)) return(rust_res)
     n_tax = nrow(eps)
     n_samp = ncol(eps)
     p = ncol(x)
@@ -612,6 +616,8 @@
 
 # E-M algorithm
 .bias_em = function(beta, var_hat, tol, max_iter) {
+    rust_res = .rust_bias_em(beta, var_hat, tol, max_iter)  # replacement: see rust_dispatch.R
+    if (!is.null(rust_res)) return(rust_res)
     nu0 = var_hat
     neither_na = !(is.na(beta) | is.na(nu0))
     beta = beta[neither_na]
