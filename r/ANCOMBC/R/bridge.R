@@ -577,3 +577,17 @@ rb_mle_probe <- function(x, y, tol, max_iter) {
                as.double(nrow(y)), as.double(tol), as.double(max_iter))
   .Call(C_ancombc2_rb_fit_probe, args, PACKAGE = "ANCOMBC")
 }
+
+#' The sandwich variance (`.sandwich_vcov`) computed by the pipeline's Rust code.
+#'
+#' `xtx_inv` is `MASS::ginv(t(x_cc) %*% x_cc)`, computed by R: the SVD and the long
+#' inner-dimension product are not reproducible portably, so R supplies them.
+#'
+#' @return `list(vcov_hat, var_hat)` without dimnames.
+rb_sandwich_probe <- function(x, eps, xtx_inv) {
+  storage.mode(x) <- "double"; storage.mode(eps) <- "double"
+  storage.mode(xtx_inv) <- "double"
+  rb_blas_kind()
+  .Call(C_ancombc2_rb_sandwich_probe, unname(x), unname(eps), unname(xtx_inv),
+        PACKAGE = "ANCOMBC")
+}

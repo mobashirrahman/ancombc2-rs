@@ -644,6 +644,56 @@ int32_t ancombc2_rb_reducer(struct rb_reducer *out) {
 }
 
 /* ------------------------------------------------------------------------ */
+/* C_ancombc2_rb_sandwich_probe                                              */
+/* ------------------------------------------------------------------------ */
+
+extern int32_t ancombc2_rb_sandwich_probe(int64_t n_samp, int64_t p, int64_t n_taxa,
+                                          const double *x, const double *eps,
+                                          const double *xtx_inv, double *vcov,
+                                          double *var_hat);
+
+/* Arguments: x (n_samp x p), eps (n_taxa x n_samp), xtx_inv (p x p), all double.
+ * Returns list(vcov_hat = list of p x p matrices, var_hat = n_taxa x p matrix), in the
+ * shapes `.sandwich_vcov` returns (without dimnames, which R restores). */
+SEXP C_ancombc2_rb_sandwich_probe(SEXP x, SEXP eps, SEXP xtx_inv) {
+  if (TYPEOF(x) != REALSXP || TYPEOF(eps) != REALSXP || TYPEOF(xtx_inv) != REALSXP) {
+    Rf_error("sandwich probe takes double matrices");
+  }
+  SEXP dx = Rf_getAttrib(x, R_DimSymbol), de = Rf_getAttrib(eps, R_DimSymbol);
+  if (Rf_length(dx) != 2 || Rf_length(de) != 2) Rf_error("`x` and `eps` must be matrices");
+  int64_t n_samp = INTEGER(dx)[0], p = INTEGER(dx)[1];
+  int64_t n_taxa = INTEGER(de)[0];
+  if (INTEGER(de)[1] != n_samp) Rf_error("`eps` must have one column per sample");
+  if (XLENGTH(xtx_inv) != p * p) Rf_error("`xtx_inv` must be p x p");
+  double *erow = (double *) R_alloc((size_t) (n_taxa * n_samp), sizeof(double));
+  for (int64_t t = 0; t < n_taxa; t++)
+    for (int64_t j = 0; j < n_samp; j++) erow[t * n_samp + j] = REAL(eps)[t + j * n_taxa];
+  double *vc = (double *) R_alloc((size_t) (n_taxa * p * p), sizeof(double));
+  double *vh = (double *) R_alloc((size_t) (n_taxa * p), sizeof(double));
+  int32_t st = ancombc2_rb_sandwich_probe(n_samp, p, n_taxa, REAL(x), erow, REAL(xtx_inv),
+                                          vc, vh);
+  if (st != RB_OK) rb_error(st, "sandwich probe");
+  SEXP list = PROTECT(Rf_allocVector(VECSXP, n_taxa));
+  for (int64_t t = 0; t < n_taxa; t++) {
+    SEXP m = PROTECT(Rf_allocMatrix(REALSXP, (int) p, (int) p));
+    for (int64_t a = 0; a < p; a++)
+      for (int64_t b = 0; b < p; b++) REAL(m)[a + b * p] = vc[t * p * p + a * p + b];
+    SET_VECTOR_ELT(list, t, m);
+    UNPROTECT(1);
+  }
+  SEXP vhat = PROTECT(Rf_allocMatrix(REALSXP, (int) n_taxa, (int) p));
+  for (int64_t t = 0; t < n_taxa; t++)
+    for (int64_t a = 0; a < p; a++) REAL(vhat)[t + a * n_taxa] = vh[t * p + a];
+  SEXP out = PROTECT(Rf_allocVector(VECSXP, 2));
+  SEXP nm = PROTECT(Rf_allocVector(STRSXP, 2));
+  SET_VECTOR_ELT(out, 0, list); SET_STRING_ELT(nm, 0, Rf_mkChar("vcov_hat"));
+  SET_VECTOR_ELT(out, 1, vhat); SET_STRING_ELT(nm, 1, Rf_mkChar("var_hat"));
+  Rf_setAttrib(out, R_NamesSymbol, nm);
+  UNPROTECT(4);
+  return out;
+}
+
+/* ------------------------------------------------------------------------ */
 /* C_ancombc2_rb_dqrls / C_ancombc2_rb_set_blas                              */
 /* ------------------------------------------------------------------------ */
 
@@ -1575,6 +1625,7 @@ static const R_CallMethodDef CallEntries[] = {
   {"C_ancombc2_rb_fit_probe",        (DL_FUNC) &C_ancombc2_rb_fit_probe,        1},
   {"C_ancombc2_rb_dqrls",            (DL_FUNC) &C_ancombc2_rb_dqrls,            4},
   {"C_ancombc2_rb_set_blas",         (DL_FUNC) &C_ancombc2_rb_set_blas,         1},
+  {"C_ancombc2_rb_sandwich_probe",   (DL_FUNC) &C_ancombc2_rb_sandwich_probe,   3},
   {"C_ancombc2_rb_oracle_sha", (DL_FUNC) &C_ancombc2_rb_oracle_sha,  0},
   {"C_ancombc2_rb_version",    (DL_FUNC) &C_ancombc2_rb_version,     0},
   {NULL, NULL, 0}

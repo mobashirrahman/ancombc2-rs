@@ -52,7 +52,7 @@
 //! taxon.
 
 use crate::config::CompatMode;
-use crate::matrix::{ginv, Matrix};
+use crate::matrix::{ginv, matprod_selected, Matrix};
 
 /// Precomputed per-sample outer products `vec(x_j x_j')`, row-major over
 /// samples: `xx[j * p * p + a * p + b] = x_j[a] * x_j[b]`.
@@ -128,9 +128,47 @@ impl OuterProducts {
     }
 }
 
+/// An externally supplied `XTX_inv`, for the R session.
+///
+/// `MASS::ginv` is an LAPACK SVD and `t(x) %*% x` is a long-inner-dimension `dgemm`
+/// that the BLAS blocks; neither is reproducible portably, so the R wrapper computes
+/// the one `XTX_inv` itself (it depends only on the design) and parks it here for the
+/// duration of a call. It is used only when its shape is `p x p` for the design being
+/// asked about, and [`ScopedXtxInverse`] clears it on drop, so it cannot leak into a
+/// later call that has a different design.
+static XTX_OVERRIDE: std::sync::RwLock<Option<Matrix>> = std::sync::RwLock::new(None);
+
+/// Holds an `XTX_inv` override until dropped.
+pub struct ScopedXtxInverse(());
+
+impl ScopedXtxInverse {
+    pub fn set(m: Matrix) -> Self {
+        *XTX_OVERRIDE.write().unwrap_or_else(|e| e.into_inner()) = Some(m);
+        ScopedXtxInverse(())
+    }
+}
+
+impl Drop for ScopedXtxInverse {
+    fn drop(&mut self) {
+        *XTX_OVERRIDE.write().unwrap_or_else(|e| e.into_inner()) = None;
+    }
+}
+
 /// `XTX_inv = MASS::ginv(t(x_cc) %*% x_cc)`, the only place the inverse is
 /// formed: it does not depend on the taxon, so it is computed once per run.
+///
+/// With no [`ScopedXtxInverse`] this is the core's own generalised inverse, which is
+/// approximate relative to R's; inside the R session the override is R's exact value.
 pub fn xtx_inverse(x: &Matrix) -> Matrix {
+    if let Some(m) = XTX_OVERRIDE
+        .read()
+        .unwrap_or_else(|e| e.into_inner())
+        .as_ref()
+    {
+        if m.rows == x.cols && m.cols == x.cols {
+            return m.clone();
+        }
+    }
     // complete design rows only: x[complete.cases(x), ]
     let n = x.rows;
     let keep: Vec<usize> = (0..n)
@@ -256,14 +294,12 @@ pub fn sandwich_all(
         let i1 = (i0 + taxa_block).min(n_taxa);
         for (bi, i) in (i0..i1).enumerate() {
             let a = &acc[bi * p * p..(bi + 1) * p * p];
-            // V = XTX_inv %*% sigma2_xxT %*% XTX_inv
+            // V = XTX_inv %*% sigma2_xxT %*% XTX_inv, left to right, each `%*%` with
+            // R's arithmetic for the linked BLAS. There is **no symmetrisation**: the
+            // reference does not symmetrise, and averaging `V` with its transpose
+            // changes bits wherever the two products differ in the last place.
             let sigma = Matrix::from_vec(p, p, a.to_vec()).expect("p x p");
-            let v = xtx_inv
-                .matmul(&sigma)
-                .expect("matmul")
-                .matmul(xtx_inv)
-                .expect("matmul");
-            let v = v.symmetrise();
+            let v = matprod_selected(&matprod_selected(xtx_inv, &sigma), xtx_inv);
             for a in 0..p {
                 var_hat[i * p + a] = v.get(a, a);
                 for bb in 0..p {
@@ -333,12 +369,7 @@ mod tests {
                 }
             }
             let sigma = Matrix::from_vec(p, p, acc).expect("p x p");
-            let v = xtx_inv
-                .matmul(&sigma)
-                .expect("matmul")
-                .matmul(xtx_inv)
-                .expect("matmul");
-            let v = v.symmetrise();
+            let v = matprod_selected(&matprod_selected(xtx_inv, &sigma), xtx_inv);
             for a in 0..p {
                 var_hat[i * p + a] = v.get(a, a);
                 for b in 0..p {

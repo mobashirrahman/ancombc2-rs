@@ -1,0 +1,45 @@
+python3 scripts/with_profile_r.py --profile validation/exact/profiles/linux-r453-openblas.json \
+    --set-env R_LIBS=/scratch/mdra00001/ancom-bc2-rust/.rlib/replacement \
+    scripts/check_sandwich.R
+
+--- two-group  (8 taxa x 12 samples, p = 2)
+ok    two-group: the probe runs 
+ok    two-group: vcov_hat is byte-identical for every taxon 
+ok    two-group: var_hat is byte-identical 
+
+--- intercept only (p = 1)  (5 taxa x 12 samples, p = 1)
+ok    intercept only (p = 1): the probe runs 
+ok    intercept only (p = 1): vcov_hat is byte-identical for every taxon 
+ok    intercept only (p = 1): var_hat is byte-identical 
+
+--- three-group, missing residuals  (10 taxa x 12 samples, p = 3)
+ok    three-group, missing residuals: the probe runs 
+ok    three-group, missing residuals: vcov_hat is byte-identical for every taxon 
+ok    three-group, missing residuals: var_hat is byte-identical 
+
+--- five-group, 60 taxa  (60 taxa x 40 samples, p = 5)
+ok    five-group, 60 taxa: the probe runs 
+ok    five-group, 60 taxa: vcov_hat is byte-identical for every taxon 
+ok    five-group, 60 taxa: var_hat is byte-identical 
+
+--- incomplete design row  (6 taxa x 12 samples, p = 3)
+ok    incomplete design row: the probe runs 
+ok    incomplete design row: vcov_hat is byte-identical for every taxon 
+ok    incomplete design row: var_hat is byte-identical 
+
+--- singular design (ginv does the work)  (6 taxa x 12 samples, p = 3)
+ok    singular design (ginv does the work): the probe runs 
+ok    singular design (ginv does the work): vcov_hat is byte-identical for every taxon 
+ok    singular design (ginv does the work): var_hat is byte-identical 
+
+--- huge residuals (overflow to Inf)  (6 taxa x 12 samples, p = 2)
+ok    huge residuals (overflow to Inf): the probe runs 
+ok    huge residuals (overflow to Inf): vcov_hat is byte-identical for every taxon 
+ok    huge residuals (overflow to Inf): var_hat is byte-identical 
+
+--- interaction, 200 taxa  (200 taxa x 40 samples, p = 4)
+ok    interaction, 200 taxa: the probe runs 
+ok    interaction, 200 taxa: vcov_hat is byte-identical for every taxon 
+ok    interaction, 200 taxa: var_hat is byte-identical 
+
+24/24 checks passed

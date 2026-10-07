@@ -2592,6 +2592,73 @@ pub unsafe extern "C" fn ancombc2_rb_mle_probe(
     }
 }
 
+/// **Sandwich probe.** Run the pipeline's `OuterProducts` + `sandwich_all` on a given
+/// design, residual matrix and `XTX_inv`, and write `vcov` and `var_hat`.
+///
+/// `eps` is `n_taxa x n_samp` **row-major**, `x` is `n_samp x p` column-major and
+/// `xtx_inv` is `p x p` column-major. `vcov_out` receives `n_taxa * p * p` doubles,
+/// each taxon's block row-major; `var_hat_out` receives `n_taxa * p`.
+///
+/// # Safety
+///
+/// All pointers must be valid for the sizes above.
+#[no_mangle]
+pub unsafe extern "C" fn ancombc2_rb_sandwich_probe(
+    n_samp: i64,
+    p: i64,
+    n_taxa: i64,
+    x: *const f64,
+    eps: *const f64,
+    xtx_inv: *const f64,
+    vcov_out: *mut f64,
+    var_hat_out: *mut f64,
+) -> i32 {
+    use ancombc2_core::config::CompatMode;
+    use ancombc2_core::vcov::{sandwich_all, OuterProducts, ScopedXtxInverse};
+    if x.is_null()
+        || eps.is_null()
+        || xtx_inv.is_null()
+        || vcov_out.is_null()
+        || var_hat_out.is_null()
+    {
+        set_error("a sandwich probe pointer was null");
+        return RB_ERR_ARGS;
+    }
+    if n_samp <= 0 || p <= 0 || n_taxa <= 0 {
+        set_error("an empty sandwich has nothing to measure");
+        return RB_ERR_ARGS;
+    }
+    let (n_samp, p, n_taxa) = (n_samp as usize, p as usize, n_taxa as usize);
+    match catch_unwind(AssertUnwindSafe(|| {
+        let xm = Matrix::from_vec(
+            n_samp,
+            p,
+            std::slice::from_raw_parts(x, n_samp * p).to_vec(),
+        )
+        .map_err(|e| e.to_string())?;
+        let xi = Matrix::from_vec(p, p, std::slice::from_raw_parts(xtx_inv, p * p).to_vec())
+            .map_err(|e| e.to_string())?;
+        let e = std::slice::from_raw_parts(eps, n_taxa * n_samp);
+        let _guard = ScopedXtxInverse::set(xi);
+        let xx = OuterProducts::build(&xm);
+        let inv = ancombc2_core::vcov::xtx_inverse(&xm);
+        let (vcov, var_hat) = sandwich_all(e, n_taxa, n_samp, &xx, &inv, CompatMode::Ancombc2_15);
+        std::ptr::copy_nonoverlapping(vcov.as_ptr(), vcov_out, vcov.len());
+        std::ptr::copy_nonoverlapping(var_hat.as_ptr(), var_hat_out, var_hat.len());
+        Ok::<(), String>(())
+    })) {
+        Ok(Ok(())) => RB_OK,
+        Ok(Err(m)) => {
+            set_error(m);
+            RB_ERR_ARGS
+        }
+        Err(_) => {
+            set_error("panic in the sandwich probe");
+            RB_ERR_PANIC
+        }
+    }
+}
+
 /// **BLAS calibration.** Solve one least-squares problem the way R's `Cdqrls`
 /// does, under a named BLAS, so R can compare the bits with its own `Cdqrls` and
 /// learn which BLAS it is linked to.
