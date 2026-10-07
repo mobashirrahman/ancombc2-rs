@@ -443,5 +443,10 @@ r/ancombc2rs/          the R wrapper package
 
 ## Licence
 
+> **Open decision.** Parts of the exact-replacement work are transcriptions of R's
+> GPL-2.0-or-later sources, which the Artistic-2.0 declaration below does not cover.
+> `NOTICE.md` lists them and the options. Do not cut a release until it is settled.
+
+
 The Rust code is licensed under the same terms as the vendored reference
 (Artistic-2.0); see `LICENSE`.

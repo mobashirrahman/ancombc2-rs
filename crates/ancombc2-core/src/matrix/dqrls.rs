@@ -1,3 +1,8 @@
+//! **Provenance.** Statement-for-statement transcription of R 4.5.3
+//! (`src/appl/dqrdc2.f`, `dqrsl.f`, `dqrls.f`; `src/extra/blas/blas2.f90`), which is
+//! GPL-2.0-or-later, (C) R Core Team. See `NOTICE.md` -- the licence of this file is an
+//! open maintainer decision.
+//!
 //! A transcription of R's `Cdqrls` path: `dqrdc2` + `dqrsl` + `dqrls`.
 //!
 //! `stats::lm.fit` is not a LAPACK call. It is

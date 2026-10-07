@@ -1,3 +1,8 @@
+//! **Provenance.** Transcriptions of R 4.5.3 (`nmath/dnorm.c`, `main/summary.c`,
+//! `stats/src/cov.c`, `stats/R/quantile.R`; GPL-2.0-or-later, (C) R Core Team) and of
+//! NLopt 2.10.0 (`nldrmd.c`, `stop.c`, `options.c`; MIT, (C) MIT and Steven G. Johnson).
+//! See `NOTICE.md` -- the licence of this file is an open maintainer decision.
+//!
 //! R's own numerics, transcribed, for the stages that must be byte-identical.
 //!
 //! Each function here is a statement-for-statement port of a routine in R 4.5.3
