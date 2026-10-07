@@ -360,7 +360,7 @@ exact-env-check:
 # depend on its thread count, so the profile pins one BLAS thread.
 DQRLS_BLAS ?= haswell
 DQRLS_CASES ?= $(CURDIR)/validation/exact/evidence/dqrls_cases_$(PROFILE).bin
-.PHONY: dqrls-vs-r fit-stages mle-trace sandwich-check
+.PHONY: dqrls-vs-r fit-stages mle-trace sandwich-check bias-em-check
 dqrls-vs-r:
 	OPENBLAS_NUM_THREADS=1 $(PYTHON) scripts/with_profile_r.py --profile $(PROFILE_JSON) \
 	    scripts/make_dqrls_cases.R $(DQRLS_CASES)
@@ -549,6 +549,12 @@ sandwich-check:
 	$(PYTHON) scripts/with_profile_r.py --profile $(PROFILE_JSON) \
 	    --set-env R_LIBS=$(REPLACEMENT_LIB) \
 	    scripts/check_sandwich.R
+
+# S11: the E-M bias estimate against the pinned `.bias_em` (real nloptr).
+bias-em-check:
+	$(PYTHON) scripts/with_profile_r.py --profile $(PROFILE_JSON) \
+	    --set-env R_LIBS=$(REPLACEMENT_LIB) \
+	    scripts/check_bias_em.R
 
 # The bridge's own Rust-side checks, which need no R at all.
 r-bridge-rust-tests:

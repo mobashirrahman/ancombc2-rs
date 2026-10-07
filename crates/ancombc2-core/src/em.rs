@@ -32,7 +32,9 @@
 //! the variance offsets from the corresponding sample variances, each with a
 //! documented fallback.
 
-use ancombc2_stats::{dnorm, nelder_mead_scalar, quantile_type7_unsorted, var_unbiased};
+use crate::rnum::{
+    dnorm4, nlopt_nelder_mead, r_mean_narm, r_quantile7_narm, r_sum_narm, r_var_narm, NloptOpts,
+};
 
 use crate::error::{AncombcError, Result};
 
@@ -129,17 +131,23 @@ pub fn bias_em(beta: &[f64], var_hat: &[f64], tol: f64, max_iter: usize) -> Resu
         // ---- M-step ----
         let next = m_step(&b, &nu0, &r0, &r1, &r2, &cur);
 
-        let epsilon = (next.pi0 - cur.pi0).powi(2)
-            + (next.pi1 - cur.pi1).powi(2)
-            + (next.pi2 - cur.pi2).powi(2)
-            + (next.delta - cur.delta).powi(2)
-            + (next.l1 - cur.l1).powi(2)
-            + (next.l2 - cur.l2).powi(2)
-            + (next.kappa1 - cur.kappa1).powi(2)
-            + (next.kappa2 - cur.kappa2).powi(2);
+        // sqrt((pi0_new-pi0)^2 + ... + (kappa2_new-kappa2)^2), left to right, `^2` as x*x.
+        let sq = |a: f64, b: f64| {
+            let d = a - b;
+            d * d
+        };
+        let epsilon = (sq(next.pi0, cur.pi0)
+            + sq(next.pi1, cur.pi1)
+            + sq(next.pi2, cur.pi2)
+            + sq(next.delta, cur.delta)
+            + sq(next.l1, cur.l1)
+            + sq(next.l2, cur.l2)
+            + sq(next.kappa1, cur.kappa1)
+            + sq(next.kappa2, cur.kappa2))
+        .sqrt();
         iterations += 1;
         cur = next;
-        if epsilon.sqrt() <= tol {
+        if epsilon <= tol || epsilon.is_nan() {
             break;
         }
     }
@@ -220,8 +228,9 @@ pub fn m_step_public(
 }
 
 /// The quantile-based starting values, with the reference's fallbacks.
-fn initial_params(beta: &[f64]) -> MixtureParams {
-    let q = |p: f64| quantile_type7_unsorted(beta, p);
+#[doc(hidden)]
+pub fn initial_params(beta: &[f64]) -> MixtureParams {
+    let q = |p: f64| r_quantile7_narm(beta, p);
     let q25 = q(0.25);
     let q75 = q(0.75);
     let q125 = q(0.125);
@@ -253,11 +262,11 @@ fn initial_params(beta: &[f64]) -> MixtureParams {
     }
 
     // kappa: the sample variances of those same tails, with 1 as the fallback
-    let mut kappa1 = var_unbiased(&lo);
+    let mut kappa1 = r_var_narm(&lo);
     if kappa1.is_nan() || kappa1 == 0.0 {
         kappa1 = 1.0;
     }
-    let mut kappa2 = var_unbiased(&hi);
+    let mut kappa2 = r_var_narm(&hi);
     if kappa2.is_nan() || kappa2 == 0.0 {
         kappa2 = 1.0;
     }
@@ -274,33 +283,46 @@ fn initial_params(beta: &[f64]) -> MixtureParams {
     }
 }
 
+/// R's `mean(x, na.rm = TRUE)`.
 fn mean(v: &[f64]) -> f64 {
-    if v.is_empty() {
-        return f64::NAN;
-    }
-    let s: f64 = v.iter().sum();
-    s / v.len() as f64
+    r_mean_narm(v)
 }
 
 /// Responsibilities `r_ki`. `NaN` densities become 0, as `r[is.na(r)] = 0`.
-fn e_step(beta: &[f64], nu0: &[f64], p: &MixtureParams) -> (Vec<f64>, Vec<f64>, Vec<f64>) {
+#[doc(hidden)]
+pub fn e_step(beta: &[f64], nu0: &[f64], p: &MixtureParams) -> (Vec<f64>, Vec<f64>, Vec<f64>) {
     let n = beta.len();
     let mut r0 = vec![0.0; n];
     let mut r1 = vec![0.0; n];
     let mut r2 = vec![0.0; n];
+    let (m1, m2) = (p.delta + p.l1, p.delta + p.l2);
     for i in 0..n {
-        let pdf0 = dnorm(beta[i], p.delta, nu0[i].sqrt());
-        let pdf1 = dnorm(beta[i], p.delta + p.l1, (nu0[i] + p.kappa1).sqrt());
-        let pdf2 = dnorm(beta[i], p.delta + p.l2, (nu0[i] + p.kappa2).sqrt());
+        let pdf0 = dnorm4(beta[i], p.delta, nu0[i].sqrt());
+        let pdf1 = dnorm4(beta[i], m1, (nu0[i] + p.kappa1).sqrt());
+        let pdf2 = dnorm4(beta[i], m2, (nu0[i] + p.kappa2).sqrt());
+        // r0i = pi0*pdf0/(pi0*pdf0 + pi1*pdf1 + pi2*pdf2); r0i[is.na(r0i)] = 0
         let denom = p.pi0 * pdf0 + p.pi1 * pdf1 + p.pi2 * pdf2;
-        if denom.is_nan() || denom == 0.0 {
-            continue;
-        }
-        r0[i] = p.pi0 * pdf0 / denom;
-        r1[i] = p.pi1 * pdf1 / denom;
-        r2[i] = p.pi2 * pdf2 / denom;
+        let fix = |v: f64| if v.is_nan() { 0.0 } else { v };
+        r0[i] = fix(p.pi0 * pdf0 / denom);
+        r1[i] = fix(p.pi1 * pdf1 / denom);
+        r2[i] = fix(p.pi2 * pdf2 / denom);
     }
     (r0, r1, r2)
+}
+
+/// The kappa objective: `-sum(r * log_pdf, na.rm = TRUE)` with
+/// `log_pdf = log(dnorm(beta, loc, sqrt(nu0 + x)))` and infinite entries set to 0.
+fn kappa_objective(beta: &[f64], nu0: &[f64], r: &[f64], loc: f64, x: f64) -> f64 {
+    let terms: Vec<f64> = (0..beta.len())
+        .map(|i| {
+            let mut lp = dnorm4(beta[i], loc, (nu0[i] + x).sqrt()).ln();
+            if lp.is_infinite() {
+                lp = 0.0;
+            }
+            r[i] * lp
+        })
+        .collect();
+    -r_sum_narm(&terms)
 }
 
 fn m_step(
@@ -311,91 +333,63 @@ fn m_step(
     r2: &[f64],
     prev: &MixtureParams,
 ) -> MixtureParams {
-    let n = beta.len() as f64;
+    let n = beta.len();
     let pi0 = mean(r0);
     let pi1 = mean(r1);
     let pi2 = mean(r2);
 
-    let mut num = 0.0;
-    let mut den = 0.0;
-    for i in 0..beta.len() {
-        num += r0[i] * beta[i] / nu0[i]
-            + r1[i] * (beta[i] - prev.l1) / (nu0[i] + prev.kappa1)
-            + r2[i] * (beta[i] - prev.l2) / (nu0[i] + prev.kappa2);
-        den += r0[i] / nu0[i] + r1[i] / (nu0[i] + prev.kappa1) + r2[i] / (nu0[i] + prev.kappa2);
+    // delta_new = sum(r0i*beta/nu0 + r1i*(beta-l1)/(nu0+kappa1) + r2i*(beta-l2)/(nu0+kappa2),
+    //                 na.rm = TRUE) / sum(r0i/nu0 + r1i/(nu0+kappa1) + r2i/(nu0+kappa2), na.rm = TRUE)
+    let mut num = Vec::with_capacity(n);
+    let mut den = Vec::with_capacity(n);
+    for i in 0..n {
+        let (a1, a2) = (nu0[i] + prev.kappa1, nu0[i] + prev.kappa2);
+        num.push(
+            r0[i] * beta[i] / nu0[i]
+                + r1[i] * (beta[i] - prev.l1) / a1
+                + r2[i] * (beta[i] - prev.l2) / a2,
+        );
+        den.push(r0[i] / nu0[i] + r1[i] / a1 + r2[i] / a2);
     }
-    let mut delta = num / den;
-    if delta.is_nan() {
-        delta = prev.delta;
-    }
+    let delta = r_sum_narm(&num) / r_sum_narm(&den);
 
-    // l1 is constrained to be <= 0, l2 to be >= 0: component 1 sits at or below
-    // the centre, component 2 at or above.
-    //
-    // As with the variance objectives below, the centring term is `beta - delta`
-    // with the **previous** iteration's `delta`, not the `delta_new` computed a
-    // few lines above. The reference names the new value `delta_new` and never
-    // reaches for it here, so the location update and the component-location
-    // update are based on different centres. See docs/reference_behavior.md.
-    let mut n1 = 0.0;
-    let mut d1 = 0.0;
-    let mut n2 = 0.0;
-    let mut d2 = 0.0;
-    for i in 0..beta.len() {
-        n1 += r1[i] * (beta[i] - prev.delta) / (nu0[i] + prev.kappa1);
-        d1 += r1[i] / (nu0[i] + prev.kappa1);
-        n2 += r2[i] * (beta[i] - prev.delta) / (nu0[i] + prev.kappa2);
-        d2 += r2[i] / (nu0[i] + prev.kappa2);
+    // l1_new = min(sum(r1i*(beta-delta)/(nu0+kappa1)) / sum(r1i/(nu0+kappa1)), 0), with
+    // the *previous* delta; NA -> 0. l2 likewise with max.
+    let (mut n1, mut d1, mut n2, mut d2) = (Vec::new(), Vec::new(), Vec::new(), Vec::new());
+    for i in 0..n {
+        let (a1, a2) = (nu0[i] + prev.kappa1, nu0[i] + prev.kappa2);
+        n1.push(r1[i] * (beta[i] - prev.delta) / a1);
+        d1.push(r1[i] / a1);
+        n2.push(r2[i] * (beta[i] - prev.delta) / a2);
+        d2.push(r2[i] / a2);
     }
-    let mut l1 = if d1 == 0.0 { 0.0 } else { (n1 / d1).min(0.0) };
-    if l1.is_nan() {
-        l1 = 0.0;
-    }
-    let mut l2 = if d2 == 0.0 { 0.0 } else { (n2 / d2).max(0.0) };
-    if l2.is_nan() {
-        l2 = 0.0;
-    }
+    let q1 = r_sum_narm(&n1) / r_sum_narm(&d1);
+    let l1 = if q1.is_nan() { 0.0 } else { q1.min(0.0) };
+    let q2 = r_sum_narm(&n2) / r_sum_narm(&d2);
+    let l2 = if q2.is_nan() { 0.0 } else { q2.max(0.0) };
 
-    // The two variance offsets are Nelder-Mead problems. R's objective negates
-    // the weighted log-likelihood and maps an infinite log-pdf to 0:
-    //   -sum(r_k * log_pdf),  log_pdf[is.infinite(log_pdf)] = 0
-    // Reproduced literally, because the `is.infinite` substitution changes the
-    // objective on the boundary kappa = 0.
-    //
-    // **The location parameters in that objective are the previous iteration's,
-    // not the ones just computed.** The reference closes over `delta` and `l1` /
-    // `l2` — the values read at the top of the loop — while the freshly updated
-    // ones are named `delta_new`, `l1_new`, `l2_new` and go unused here. Using
-    // the new values gives a *different objective* and moves `kappa1` off the
-    // boundary, which visibly changes `delta_em` (on the fx01 fixture, 9.5e-3
-    // versus 0). It looks like a bug in the reference; it is reproduced
-    // regardless, and recorded in docs/reference_behavior.md.
-    let kappa1 = nelder_mead_scalar(
-        |k| {
-            let mut s = 0.0;
-            for i in 0..beta.len() {
-                let lp = dnorm(beta[i], prev.delta + prev.l1, (nu0[i] + k).sqrt()).ln();
-                s += r1[i] * if lp.is_infinite() { 0.0 } else { lp };
-            }
-            -s
-        },
-        prev.kappa1,
-        Some(0.0),
-    );
-    let kappa2 = nelder_mead_scalar(
-        |k| {
-            let mut s = 0.0;
-            for i in 0..beta.len() {
-                let lp = dnorm(beta[i], prev.delta + prev.l2, (nu0[i] + k).sqrt()).ln();
-                s += r2[i] * if lp.is_infinite() { 0.0 } else { lp };
-            }
-            -s
-        },
-        prev.kappa2,
-        Some(0.0),
-    );
+    // The two variance offsets are NLopt Nelder-Mead problems, evaluated with the
+    // **previous** iteration's `delta`, `l1` and `l2` -- the reference's closures
+    // capture the values read at the top of the loop, and the freshly updated ones
+    // (`delta_new`, ...) go unused. See docs/reference_behavior.md.
+    let loc1 = prev.delta + prev.l1;
+    let loc2 = prev.delta + prev.l2;
+    let (lb, ub) = ([0.0], [f64::INFINITY]);
+    let kappa1 = nlopt_nelder_mead(
+        &mut |x: &[f64]| kappa_objective(beta, nu0, r1, loc1, x[0]),
+        &[prev.kappa1],
+        &lb,
+        &ub,
+        NloptOpts::default(),
+    )[0];
+    let kappa2 = nlopt_nelder_mead(
+        &mut |x: &[f64]| kappa_objective(beta, nu0, r2, loc2, x[0]),
+        &[prev.kappa2],
+        &lb,
+        &ub,
+        NloptOpts::default(),
+    )[0];
 
-    let _ = n;
     MixtureParams {
         pi0,
         pi1,
@@ -416,36 +410,44 @@ fn m_step(
 /// weighted mean.
 fn wls_estimators(beta: &[f64], nu0: &[f64], p: &MixtureParams) -> (f64, f64, f64) {
     let delta_em = p.delta;
+    let q_lo = r_quantile7_narm(beta, p.pi1);
+    let q_hi = r_quantile7_narm(beta, 1.0 - p.pi2);
+    let n = beta.len();
 
-    let q_lo = quantile_type7_unsorted(beta, p.pi1);
-    let q_hi = quantile_type7_unsorted(beta, 1.0 - p.pi2);
-
+    // Cluster 1: beta < q_lo.  Cluster 2: beta >= q_hi.  Cluster 0: the rest.
     let mut nu = nu0.to_vec();
-    for i in 0..beta.len() {
+    for i in 0..n {
         if beta[i] < q_lo {
             nu[i] += p.kappa1;
-        } else if beta[i] >= q_hi {
+        }
+    }
+    for i in 0..n {
+        if beta[i] >= q_hi {
             nu[i] += p.kappa2;
         }
     }
-
-    let mut wls_deno = 0.0;
-    let mut wls_nume = 0.0;
-    for i in 0..beta.len() {
-        let w = 1.0 / nu[i];
-        wls_deno += w;
-        // R computes `wls_nume <- 1/nu` and then *overwrites* the cluster
-        // members with `(wls_nume * (beta - l_k))`, i.e. the weight times the
-        // component-centred value.
-        let c = if beta[i] < q_lo {
-            beta[i] - p.l1
-        } else if beta[i] >= q_hi {
-            beta[i] - p.l2
-        } else {
-            beta[i]
-        };
-        wls_nume += w * c;
+    // wls_deno = sum(1 / nu); no na.rm, so a NaN propagates.
+    let inv: Vec<f64> = nu.iter().map(|v| 1.0 / v).collect();
+    let wls_deno = crate::reduce::long_double_reduce(&inv, None);
+    // wls_nume = 1/nu, then the cluster members overwritten by (1/nu) * (beta - l_k).
+    let mut nume = inv.clone();
+    for i in 0..n {
+        if beta[i] >= q_lo && beta[i] < q_hi {
+            nume[i] = inv[i] * beta[i];
+        }
     }
+    for i in 0..n {
+        if beta[i] < q_lo {
+            nume[i] = inv[i] * (beta[i] - p.l1);
+        }
+    }
+    for i in 0..n {
+        if beta[i] >= q_hi {
+            nume[i] = inv[i] * (beta[i] - p.l2);
+        }
+    }
+    let wls_nume = crate::reduce::long_double_reduce(&nume, None);
+
     let delta_wls = wls_nume / wls_deno;
     let var_delta = 1.0 / wls_deno;
     let var_delta = if var_delta.is_nan() { 0.0 } else { var_delta };
@@ -684,8 +686,8 @@ mod tests {
         let r = bias_em(&b, &v, 1e-5, 100).unwrap();
         // Recompute the weighted sum independently from the final parameters.
         let p = r.params;
-        let q_lo = quantile_type7_unsorted(&b, p.pi1);
-        let q_hi = quantile_type7_unsorted(&b, 1.0 - p.pi2);
+        let q_lo = r_quantile7_narm(&b, p.pi1);
+        let q_hi = r_quantile7_narm(&b, 1.0 - p.pi2);
         let mut denom = 0.0;
         for i in 0..b.len() {
             let mut nu = v[i];

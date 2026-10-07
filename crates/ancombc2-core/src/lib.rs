@@ -40,6 +40,7 @@ pub mod parallel;
 pub mod pipeline;
 pub mod preprocess;
 pub mod reduce;
+pub mod rnum;
 pub mod sens;
 pub mod stats;
 pub mod test_mod;

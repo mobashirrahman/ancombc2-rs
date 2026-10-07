@@ -2659,6 +2659,129 @@ pub unsafe extern "C" fn ancombc2_rb_sandwich_probe(
     }
 }
 
+/// **E-M probe.** Run the pipeline's `bias_em` for one coefficient and write
+/// `delta_em`, `delta_wls`, `var_delta` (three doubles) and the final mixture
+/// parameters `pi0, pi1, pi2, delta, l1, l2, kappa1, kappa2` (eight) plus the
+/// iteration count.
+///
+/// # Safety
+///
+/// `beta` and `var_hat` must hold `n` doubles; `out3` three, `params8` eight and
+/// `iters` one.
+#[no_mangle]
+pub unsafe extern "C" fn ancombc2_rb_em_probe(
+    n: i64,
+    beta: *const f64,
+    var_hat: *const f64,
+    tol: f64,
+    max_iter: i64,
+    out3: *mut f64,
+    params8: *mut f64,
+    iters: *mut i32,
+) -> i32 {
+    if beta.is_null() || var_hat.is_null() || out3.is_null() || params8.is_null() || iters.is_null()
+    {
+        set_error("an E-M probe pointer was null");
+        return RB_ERR_ARGS;
+    }
+    if n <= 0 || max_iter < 0 {
+        set_error("an empty E-M has nothing to measure");
+        return RB_ERR_ARGS;
+    }
+    match catch_unwind(AssertUnwindSafe(|| {
+        let b = std::slice::from_raw_parts(beta, n as usize);
+        let v = std::slice::from_raw_parts(var_hat, n as usize);
+        let r =
+            ancombc2_core::em::bias_em(b, v, tol, max_iter as usize).map_err(|e| e.to_string())?;
+        let o = std::slice::from_raw_parts_mut(out3, 3);
+        o.copy_from_slice(&[r.delta_em, r.delta_wls, r.var_delta]);
+        let p = std::slice::from_raw_parts_mut(params8, 8);
+        let m = r.params;
+        p.copy_from_slice(&[m.pi0, m.pi1, m.pi2, m.delta, m.l1, m.l2, m.kappa1, m.kappa2]);
+        *iters = r.iterations as i32;
+        Ok::<(), String>(())
+    })) {
+        Ok(Ok(())) => RB_OK,
+        Ok(Err(m)) => {
+            set_error(m);
+            RB_ERR_STAGE
+        }
+        Err(_) => {
+            set_error("panic in the E-M probe");
+            RB_ERR_PANIC
+        }
+    }
+}
+
+/// **E-M stage probe.** `which = 0`: the starting parameters for `beta` (eight
+/// doubles into `out`). `which = 1`: one E-step at the eight parameters in `params8`,
+/// writing `r0`, `r1`, `r2` (`3 * n` doubles) into `out`.
+///
+/// # Safety
+///
+/// `beta`, `var_hat` hold `n` doubles; `params8` eight (read when `which == 1`); `out`
+/// is large enough for the stage asked for.
+#[no_mangle]
+pub unsafe extern "C" fn ancombc2_rb_em_stage(
+    which: i32,
+    n: i64,
+    beta: *const f64,
+    var_hat: *const f64,
+    params8: *const f64,
+    out: *mut f64,
+) -> i32 {
+    use ancombc2_core::em::{e_step, initial_params, MixtureParams};
+    if beta.is_null() || var_hat.is_null() || out.is_null() || n <= 0 {
+        set_error("bad E-M stage arguments");
+        return RB_ERR_ARGS;
+    }
+    match catch_unwind(AssertUnwindSafe(|| {
+        let b = std::slice::from_raw_parts(beta, n as usize);
+        let v = std::slice::from_raw_parts(var_hat, n as usize);
+        match which {
+            0 => {
+                let m = initial_params(b);
+                std::slice::from_raw_parts_mut(out, 8).copy_from_slice(&[
+                    m.pi0, m.pi1, m.pi2, m.delta, m.l1, m.l2, m.kappa1, m.kappa2,
+                ]);
+            }
+            1 => {
+                if params8.is_null() {
+                    return Err("the E-step needs parameters".to_string());
+                }
+                let q = std::slice::from_raw_parts(params8, 8);
+                let m = MixtureParams {
+                    pi0: q[0],
+                    pi1: q[1],
+                    pi2: q[2],
+                    delta: q[3],
+                    l1: q[4],
+                    l2: q[5],
+                    kappa1: q[6],
+                    kappa2: q[7],
+                };
+                let (r0, r1, r2) = e_step(b, v, &m);
+                let o = std::slice::from_raw_parts_mut(out, 3 * n as usize);
+                o[..n as usize].copy_from_slice(&r0);
+                o[n as usize..2 * n as usize].copy_from_slice(&r1);
+                o[2 * n as usize..].copy_from_slice(&r2);
+            }
+            _ => return Err(format!("unknown E-M stage {which}")),
+        }
+        Ok::<(), String>(())
+    })) {
+        Ok(Ok(())) => RB_OK,
+        Ok(Err(m)) => {
+            set_error(m);
+            RB_ERR_ARGS
+        }
+        Err(_) => {
+            set_error("panic in the E-M stage probe");
+            RB_ERR_PANIC
+        }
+    }
+}
+
 /// **BLAS calibration.** Solve one least-squares problem the way R's `Cdqrls`
 /// does, under a named BLAS, so R can compare the bits with its own `Cdqrls` and
 /// learn which BLAS it is linked to.

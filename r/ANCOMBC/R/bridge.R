@@ -591,3 +591,20 @@ rb_sandwich_probe <- function(x, eps, xtx_inv) {
   .Call(C_ancombc2_rb_sandwich_probe, unname(x), unname(eps), unname(xtx_inv),
         PACKAGE = "ANCOMBC")
 }
+
+#' The E-M bias estimate (`.bias_em`) computed by the pipeline's Rust code, for one
+#' coefficient.
+#'
+#' @return `list(out = c(delta_em, delta_wls, var_delta), params, iterations)`.
+rb_em_probe <- function(beta, var_hat, tol, max_iter) {
+  rb_blas_kind()
+  .Call(C_ancombc2_rb_em_probe, as.double(beta), as.double(var_hat), as.double(tol),
+        as.double(max_iter), PACKAGE = "ANCOMBC")
+}
+
+#' One E-M stage in Rust: `which = 0` the starting parameters, `which = 1` one E-step at
+#' `params` (returns `r0`, `r1`, `r2` concatenated).
+rb_em_stage <- function(which, beta, var_hat, params = NULL) {
+  .Call(C_ancombc2_rb_em_stage, as.double(which), as.double(beta), as.double(var_hat),
+        if (is.null(params)) NULL else as.double(params), PACKAGE = "ANCOMBC")
+}

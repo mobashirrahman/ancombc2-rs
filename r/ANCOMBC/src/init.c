@@ -694,6 +694,66 @@ SEXP C_ancombc2_rb_sandwich_probe(SEXP x, SEXP eps, SEXP xtx_inv) {
 }
 
 /* ------------------------------------------------------------------------ */
+/* C_ancombc2_rb_em_probe                                                    */
+/* ------------------------------------------------------------------------ */
+
+extern int32_t ancombc2_rb_em_probe(int64_t n, const double *beta, const double *var_hat,
+                                    double tol, int64_t max_iter, double *out3,
+                                    double *params8, int32_t *iters);
+
+/* Arguments: beta, var_hat (double vectors, same length), tol, max_iter.
+ * Returns list(out = c(delta_em, delta_wls, var_delta), params = c(pi0, pi1, pi2, delta,
+ * l1, l2, kappa1, kappa2), iterations). */
+SEXP C_ancombc2_rb_em_probe(SEXP beta, SEXP var_hat, SEXP tol, SEXP max_iter) {
+  if (TYPEOF(beta) != REALSXP || TYPEOF(var_hat) != REALSXP || XLENGTH(beta) != XLENGTH(var_hat)) {
+    Rf_error("E-M probe takes two double vectors of the same length");
+  }
+  SEXP out3 = PROTECT(Rf_allocVector(REALSXP, 3));
+  SEXP p8 = PROTECT(Rf_allocVector(REALSXP, 8));
+  int32_t iters = 0;
+  int32_t st = ancombc2_rb_em_probe((int64_t) XLENGTH(beta), REAL(beta), REAL(var_hat),
+                                    scalar_real(tol, "tol"),
+                                    (int64_t) scalar_real(max_iter, "max_iter"),
+                                    REAL(out3), REAL(p8), &iters);
+  if (st != RB_OK) { UNPROTECT(2); rb_error(st, "E-M probe"); }
+  SEXP out = PROTECT(Rf_allocVector(VECSXP, 3));
+  SEXP nm = PROTECT(Rf_allocVector(STRSXP, 3));
+  SET_VECTOR_ELT(out, 0, out3); SET_STRING_ELT(nm, 0, Rf_mkChar("out"));
+  SET_VECTOR_ELT(out, 1, p8); SET_STRING_ELT(nm, 1, Rf_mkChar("params"));
+  SET_VECTOR_ELT(out, 2, Rf_ScalarInteger(iters)); SET_STRING_ELT(nm, 2, Rf_mkChar("iterations"));
+  Rf_setAttrib(out, R_NamesSymbol, nm);
+  UNPROTECT(4);
+  return out;
+}
+
+/* ------------------------------------------------------------------------ */
+/* C_ancombc2_rb_em_stage                                                    */
+/* ------------------------------------------------------------------------ */
+
+extern int32_t ancombc2_rb_em_stage(int32_t which, int64_t n, const double *beta,
+                                    const double *var_hat, const double *params8,
+                                    double *out);
+
+/* Arguments: which (0 initial values, 1 one E-step), beta, var_hat, params (length 8 or
+ * NULL). Returns the stage's doubles: 8 for `which == 0`, 3 * n for `which == 1`. */
+SEXP C_ancombc2_rb_em_stage(SEXP which, SEXP beta, SEXP var_hat, SEXP params) {
+  int w = (int) scalar_real(which, "which");
+  if (TYPEOF(beta) != REALSXP || TYPEOF(var_hat) != REALSXP || XLENGTH(beta) != XLENGTH(var_hat))
+    Rf_error("E-M stage takes two double vectors of the same length");
+  int64_t n = (int64_t) XLENGTH(beta);
+  const double *pp = NULL;
+  if (w == 1) {
+    if (TYPEOF(params) != REALSXP || XLENGTH(params) != 8) Rf_error("`params` must be 8 doubles");
+    pp = REAL(params);
+  }
+  SEXP out = PROTECT(Rf_allocVector(REALSXP, w == 0 ? 8 : 3 * n));
+  int32_t st = ancombc2_rb_em_stage(w, n, REAL(beta), REAL(var_hat), pp, REAL(out));
+  if (st != RB_OK) { UNPROTECT(1); rb_error(st, "E-M stage"); }
+  UNPROTECT(1);
+  return out;
+}
+
+/* ------------------------------------------------------------------------ */
 /* C_ancombc2_rb_dqrls / C_ancombc2_rb_set_blas                              */
 /* ------------------------------------------------------------------------ */
 
@@ -1626,6 +1686,8 @@ static const R_CallMethodDef CallEntries[] = {
   {"C_ancombc2_rb_dqrls",            (DL_FUNC) &C_ancombc2_rb_dqrls,            4},
   {"C_ancombc2_rb_set_blas",         (DL_FUNC) &C_ancombc2_rb_set_blas,         1},
   {"C_ancombc2_rb_sandwich_probe",   (DL_FUNC) &C_ancombc2_rb_sandwich_probe,   3},
+  {"C_ancombc2_rb_em_probe",         (DL_FUNC) &C_ancombc2_rb_em_probe,         4},
+  {"C_ancombc2_rb_em_stage",         (DL_FUNC) &C_ancombc2_rb_em_stage,         4},
   {"C_ancombc2_rb_oracle_sha", (DL_FUNC) &C_ancombc2_rb_oracle_sha,  0},
   {"C_ancombc2_rb_version",    (DL_FUNC) &C_ancombc2_rb_version,     0},
   {NULL, NULL, 0}

@@ -1,0 +1,68 @@
+python3 scripts/with_profile_r.py --profile validation/exact/profiles/linux-r453-openblas.json \
+    --set-env R_LIBS=/scratch/mdra00001/ancom-bc2-rust/.rlib/replacement \
+    scripts/check_bias_em.R
+
+--- 30 taxa  (n = 30, tol 1e-05, max_iter 100)
+ok    30 taxa: the probe runs 
+ok    30 taxa: delta_em, delta_wls, var_delta are byte-identical 
+ok    30 taxa: agrees at every iteration cap 1..12 (56 iterations) 
+
+--- 200 taxa  (n = 200, tol 1e-05, max_iter 100)
+ok    200 taxa: the probe runs 
+ok    200 taxa: delta_em, delta_wls, var_delta are byte-identical 
+ok    200 taxa: agrees at every iteration cap 1..12 (82 iterations) 
+
+--- 200 taxa, tight tol  (n = 200, tol 1e-09, max_iter 200)
+ok    200 taxa, tight tol: the probe runs 
+ok    200 taxa, tight tol: delta_em, delta_wls, var_delta are byte-identical 
+ok    200 taxa, tight tol: agrees at every iteration cap 1..12 (28 iterations) 
+
+--- 2000 taxa  (n = 2000, tol 1e-05, max_iter 100)
+ok    2000 taxa: the probe runs 
+ok    2000 taxa: delta_em, delta_wls, var_delta are byte-identical 
+ok    2000 taxa: agrees at every iteration cap 1..12 (21 iterations) 
+
+--- 500 taxa, almost no outliers  (n = 500, tol 1e-05, max_iter 100)
+ok    500 taxa, almost no outliers: the probe runs 
+ok    500 taxa, almost no outliers: delta_em, delta_wls, var_delta are byte-identical 
+ok    500 taxa, almost no outliers: agrees at every iteration cap 1..12 (25 iterations) 
+
+--- 500 taxa, half outliers  (n = 500, tol 1e-05, max_iter 100)
+ok    500 taxa, half outliers: the probe runs 
+ok    500 taxa, half outliers: delta_em, delta_wls, var_delta are byte-identical 
+ok    500 taxa, half outliers: agrees at every iteration cap 1..12 (25 iterations) 
+
+--- 60 taxa with NA beta / NA variance  (n = 60, tol 1e-05, max_iter 100)
+ok    60 taxa with NA beta / NA variance: the probe runs 
+ok    60 taxa with NA beta / NA variance: delta_em, delta_wls, var_delta are byte-identical 
+ok    60 taxa with NA beta / NA variance: agrees at every iteration cap 1..12 (90 iterations) 
+
+--- 12 taxa  (n = 12, tol 1e-05, max_iter 100)
+ok    12 taxa: the probe runs 
+ok    12 taxa: delta_em, delta_wls, var_delta are byte-identical 
+ok    12 taxa: agrees at every iteration cap 1..12 (64 iterations) 
+
+--- 8 taxa  (n = 8, tol 1e-05, max_iter 100)
+ok    8 taxa: the probe runs 
+ok    8 taxa: delta_em, delta_wls, var_delta are byte-identical 
+ok    8 taxa: agrees at every iteration cap 1..12 (13 iterations) 
+
+--- 100 taxa, heavy ties  (n = 100, tol 1e-05, max_iter 100)
+ok    100 taxa, heavy ties: the probe runs 
+ok    100 taxa, heavy ties: delta_em, delta_wls, var_delta are byte-identical 
+ok    100 taxa, heavy ties: agrees at every iteration cap 1..12 (24 iterations) 
+
+--- identical beta (every fallback fires)  (n = 20, tol 1e-05, max_iter 100)
+ok    identical beta (every fallback fires): the probe runs 
+ok    identical beta (every fallback fires): delta_em, delta_wls, var_delta are byte-identical 
+ok    identical beta (every fallback fires): agrees at every iteration cap 1..8 (8 iterations) 
+
+--- a zero variance (reference stops)  (n = 50, tol 1e-05, max_iter 100)
+ok    a zero variance (reference stops): reference errors, so must the candidate 
+
+--- max_iter = 3 (non-convergence)  (n = 300, tol 1e-12, max_iter 3)
+ok    max_iter = 3 (non-convergence): the probe runs 
+ok    max_iter = 3 (non-convergence): delta_em, delta_wls, var_delta are byte-identical 
+ok    max_iter = 3 (non-convergence): agrees at every iteration cap 1..3 (3 iterations) 
+
+37/37 checks passed
