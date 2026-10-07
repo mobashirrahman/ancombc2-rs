@@ -1,0 +1,11 @@
+DIAGNOSTIC, NOT A GATE (IMPROVED_PLAN B1/P1-P5 are still pending).
+One host (8 physical cores, 1 thread used), profile linux-r453-openblas, OPENBLAS_NUM_THREADS=1,
+synthetic negative-binomial data, one ancombc2() call (fix_formula='group', pseudo_sens=FALSE), 3 reps.
+Each pair is the pinned original vs the replacement with ANCOMBC_RUST=1; the result md5 must match.
+
+baseline      200 x 40    median 0.329s  min 0.327s  (3 reps)  result md5 f56765107bc2
+replacement+   200 x 40    median 0.046s  min 0.046s  (3 reps)  result md5 f56765107bc2
+baseline     1000 x 100   median 0.936s  min 0.831s  (3 reps)  result md5 c7f52a35ef9f
+replacement+  1000 x 100   median 0.451s  min 0.442s  (3 reps)  result md5 c7f52a35ef9f
+baseline     3000 x 200   median 2.703s  min 2.672s  (3 reps)  result md5 ac08e72c761c
+replacement+  3000 x 200   median 1.838s  min 1.835s  (3 reps)  result md5 ac08e72c761c
