@@ -66,6 +66,14 @@ rb_backend_counts <- function() list(ran = .rust_state$calls, declined = .rust_s
 .rust_sandwich_vcov <- function(x, eps, fix_eff) {
   if (!.rust_enabled()) return(NULL)
   if (ncol(eps) > 10000L) return(.rust_decline("sandwich_vcov"))
+  # R's `%*%` is OpenBLAS `dgemm`, and its kernel computes a leftover odd final column
+  # with a different accumulation order from the rest. Measured against R over 200
+  # random products per size: every even order matches the Rust emulation, 3 matches,
+  # and every odd order from 5 up differs in that last column. Rust does not vouch for
+  # those, so an odd design width above 3 runs the original R code (found by the matrix
+  # cells `covariates-10-interaction` and `int-5group-10cov-binary`).
+  p_cols <- ncol(x)
+  if (p_cols > 3L && p_cols %% 2L == 1L) return(.rust_decline("sandwich_vcov"))
   # The two statements the reference starts with. `ginv` is an LAPACK SVD and the Gram
   # product is a blocked `dgemm`, so R computes them and Rust takes the result.
   x_cc <- x[stats::complete.cases(x), ]

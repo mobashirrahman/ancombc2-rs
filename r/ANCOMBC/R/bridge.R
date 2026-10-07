@@ -629,3 +629,6 @@ rb_padjust_probe <- function(p, method, n = length(p)) {
   .Call(C_ancombc2_rb_padjust_probe, as.double(p), as.double(k), as.double(n),
         PACKAGE = "ANCOMBC")
 }
+
+#' `a %*% b` with the Rust implementation of R's matrix product for the calibrated BLAS.
+rb_matprod <- function(a, b) { rb_blas_kind(); .Call(C_ancombc2_rb_matprod, a, b, PACKAGE = "ANCOMBC") }

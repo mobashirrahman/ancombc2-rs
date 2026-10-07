@@ -1,0 +1,977 @@
+{
+  "schema": "ancombc2-exact-input-index/1",
+  "spec": "validation/exact/fixtures_matrix_real.json",
+  "out_dir": "validation/exact/inputs_matrix_real",
+  "profile": "linux-r453-openblas",
+  "builder": "scripts/make_exact_inputs.R",
+  "hashed_by": "scripts/check_exact_inputs.py (this file carries no digests, ",
+  "hashing_note": "because R has no base sha256 and two implementations of ",
+  "cases": [
+    {
+      "id": "matrix-shape-10x10",
+      "input": "validation/exact/inputs_matrix_real/matrix-shape-10x10.rds",
+      "input_bytes": 1384,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["matrix", "shape-10x10"],
+      "source": {
+        "dir": "validation/matrix/fixtures/shape-10x10",
+        "counts": "validation/matrix/fixtures/shape-10x10/counts.tsv",
+        "meta": "validation/matrix/fixtures/shape-10x10/meta.tsv",
+        "config": "validation/matrix/fixtures/shape-10x10/config-shape-10x10.json"
+      },
+      "n_tax": 10,
+      "n_samp": 10,
+      "overrides": [],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "matrix-shape-100x30",
+      "input": "validation/exact/inputs_matrix_real/matrix-shape-100x30.rds",
+      "input_bytes": 8289,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["matrix", "shape-100x30"],
+      "source": {
+        "dir": "validation/matrix/fixtures/shape-100x30",
+        "counts": "validation/matrix/fixtures/shape-100x30/counts.tsv",
+        "meta": "validation/matrix/fixtures/shape-100x30/meta.tsv",
+        "config": "validation/matrix/fixtures/shape-100x30/config-shape-100x30.json"
+      },
+      "n_tax": 100,
+      "n_samp": 30,
+      "overrides": [],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "matrix-shape-1000x100",
+      "input": "validation/exact/inputs_matrix_real/matrix-shape-1000x100.rds",
+      "input_bytes": 209828,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["matrix", "shape-1000x100"],
+      "source": {
+        "dir": "validation/matrix/fixtures/shape-1000x100",
+        "counts": "validation/matrix/fixtures/shape-1000x100/counts.tsv",
+        "meta": "validation/matrix/fixtures/shape-1000x100/meta.tsv",
+        "config": "validation/matrix/fixtures/shape-1000x100/config-shape-1000x100.json"
+      },
+      "n_tax": 1000,
+      "n_samp": 100,
+      "overrides": [],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "matrix-shape-10000x500",
+      "input": "validation/exact/inputs_matrix_real/matrix-shape-10000x500.rds",
+      "input_bytes": 10090111,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["matrix", "shape-10000x500"],
+      "source": {
+        "dir": "validation/matrix/fixtures/shape-10000x500",
+        "counts": "validation/matrix/fixtures/shape-10000x500/counts.tsv",
+        "meta": "validation/matrix/fixtures/shape-10000x500/meta.tsv",
+        "config": "validation/matrix/fixtures/shape-10000x500/config-shape-10000x500.json"
+      },
+      "n_tax": 10000,
+      "n_samp": 500,
+      "overrides": [],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "matrix-sparsity-000",
+      "input": "validation/exact/inputs_matrix_real/matrix-sparsity-000.rds",
+      "input_bytes": 8240,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["matrix", "sparsity-000"],
+      "source": {
+        "dir": "validation/matrix/fixtures/sparsity-000",
+        "counts": "validation/matrix/fixtures/sparsity-000/counts.tsv",
+        "meta": "validation/matrix/fixtures/sparsity-000/meta.tsv",
+        "config": "validation/matrix/fixtures/sparsity-000/config-sparsity-000.json"
+      },
+      "n_tax": 100,
+      "n_samp": 30,
+      "overrides": [],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "matrix-sparsity-010",
+      "input": "validation/exact/inputs_matrix_real/matrix-sparsity-010.rds",
+      "input_bytes": 7875,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["matrix", "sparsity-010"],
+      "source": {
+        "dir": "validation/matrix/fixtures/sparsity-010",
+        "counts": "validation/matrix/fixtures/sparsity-010/counts.tsv",
+        "meta": "validation/matrix/fixtures/sparsity-010/meta.tsv",
+        "config": "validation/matrix/fixtures/sparsity-010/config-sparsity-010.json"
+      },
+      "n_tax": 100,
+      "n_samp": 30,
+      "overrides": [],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "matrix-sparsity-050",
+      "input": "validation/exact/inputs_matrix_real/matrix-sparsity-050.rds",
+      "input_bytes": 5799,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["matrix", "sparsity-050"],
+      "source": {
+        "dir": "validation/matrix/fixtures/sparsity-050",
+        "counts": "validation/matrix/fixtures/sparsity-050/counts.tsv",
+        "meta": "validation/matrix/fixtures/sparsity-050/meta.tsv",
+        "config": "validation/matrix/fixtures/sparsity-050/config-sparsity-050.json"
+      },
+      "n_tax": 100,
+      "n_samp": 30,
+      "overrides": [],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "matrix-sparsity-090",
+      "input": "validation/exact/inputs_matrix_real/matrix-sparsity-090.rds",
+      "input_bytes": 2944,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["matrix", "sparsity-090"],
+      "source": {
+        "dir": "validation/matrix/fixtures/sparsity-090",
+        "counts": "validation/matrix/fixtures/sparsity-090/counts.tsv",
+        "meta": "validation/matrix/fixtures/sparsity-090/meta.tsv",
+        "config": "validation/matrix/fixtures/sparsity-090/config-sparsity-090.json"
+      },
+      "n_tax": 100,
+      "n_samp": 30,
+      "overrides": [],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "matrix-predictor-continuous",
+      "input": "validation/exact/inputs_matrix_real/matrix-predictor-continuous.rds",
+      "input_bytes": 8184,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["matrix", "predictor-continuous"],
+      "source": {
+        "dir": "validation/matrix/fixtures/predictor-continuous",
+        "counts": "validation/matrix/fixtures/predictor-continuous/counts.tsv",
+        "meta": "validation/matrix/fixtures/predictor-continuous/meta.tsv",
+        "config": "validation/matrix/fixtures/predictor-continuous/config-predictor-continuous.json"
+      },
+      "n_tax": 100,
+      "n_samp": 30,
+      "overrides": [],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "matrix-predictor-binary",
+      "input": "validation/exact/inputs_matrix_real/matrix-predictor-binary.rds",
+      "input_bytes": 7886,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["matrix", "predictor-binary"],
+      "source": {
+        "dir": "validation/matrix/fixtures/predictor-binary",
+        "counts": "validation/matrix/fixtures/predictor-binary/counts.tsv",
+        "meta": "validation/matrix/fixtures/predictor-binary/meta.tsv",
+        "config": "validation/matrix/fixtures/predictor-binary/config-predictor-binary.json"
+      },
+      "n_tax": 100,
+      "n_samp": 30,
+      "overrides": [],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "matrix-predictor-3group",
+      "input": "validation/exact/inputs_matrix_real/matrix-predictor-3group.rds",
+      "input_bytes": 8203,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["matrix", "predictor-3group"],
+      "source": {
+        "dir": "validation/matrix/fixtures/predictor-3group",
+        "counts": "validation/matrix/fixtures/predictor-3group/counts.tsv",
+        "meta": "validation/matrix/fixtures/predictor-3group/meta.tsv",
+        "config": "validation/matrix/fixtures/predictor-3group/config-predictor-3group.json"
+      },
+      "n_tax": 100,
+      "n_samp": 30,
+      "overrides": [],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "matrix-predictor-5group",
+      "input": "validation/exact/inputs_matrix_real/matrix-predictor-5group.rds",
+      "input_bytes": 8372,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["matrix", "predictor-5group"],
+      "source": {
+        "dir": "validation/matrix/fixtures/predictor-5group",
+        "counts": "validation/matrix/fixtures/predictor-5group/counts.tsv",
+        "meta": "validation/matrix/fixtures/predictor-5group/meta.tsv",
+        "config": "validation/matrix/fixtures/predictor-5group/config-predictor-5group.json"
+      },
+      "n_tax": 100,
+      "n_samp": 30,
+      "overrides": [],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "matrix-covariates-1",
+      "input": "validation/exact/inputs_matrix_real/matrix-covariates-1.rds",
+      "input_bytes": 8156,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["matrix", "covariates-1"],
+      "source": {
+        "dir": "validation/matrix/fixtures/covariates-1",
+        "counts": "validation/matrix/fixtures/covariates-1/counts.tsv",
+        "meta": "validation/matrix/fixtures/covariates-1/meta.tsv",
+        "config": "validation/matrix/fixtures/covariates-1/config-covariates-1.json"
+      },
+      "n_tax": 100,
+      "n_samp": 30,
+      "overrides": [],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "matrix-covariates-5",
+      "input": "validation/exact/inputs_matrix_real/matrix-covariates-5.rds",
+      "input_bytes": 9451,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["matrix", "covariates-5"],
+      "source": {
+        "dir": "validation/matrix/fixtures/covariates-5",
+        "counts": "validation/matrix/fixtures/covariates-5/counts.tsv",
+        "meta": "validation/matrix/fixtures/covariates-5/meta.tsv",
+        "config": "validation/matrix/fixtures/covariates-5/config-covariates-5.json"
+      },
+      "n_tax": 100,
+      "n_samp": 30,
+      "overrides": [],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "matrix-covariates-10",
+      "input": "validation/exact/inputs_matrix_real/matrix-covariates-10.rds",
+      "input_bytes": 10734,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["matrix", "covariates-10"],
+      "source": {
+        "dir": "validation/matrix/fixtures/covariates-10",
+        "counts": "validation/matrix/fixtures/covariates-10/counts.tsv",
+        "meta": "validation/matrix/fixtures/covariates-10/meta.tsv",
+        "config": "validation/matrix/fixtures/covariates-10/config-covariates-10.json"
+      },
+      "n_tax": 100,
+      "n_samp": 30,
+      "overrides": [],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "matrix-covariates-10-interaction",
+      "input": "validation/exact/inputs_matrix_real/matrix-covariates-10-interaction.rds",
+      "input_bytes": 10769,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["matrix", "covariates-10-interaction"],
+      "source": {
+        "dir": "validation/matrix/fixtures/covariates-10-interaction",
+        "counts": "validation/matrix/fixtures/covariates-10-interaction/counts.tsv",
+        "meta": "validation/matrix/fixtures/covariates-10-interaction/meta.tsv",
+        "config": "validation/matrix/fixtures/covariates-10-interaction/config-covariates-10-interaction.json"
+      },
+      "n_tax": 100,
+      "n_samp": 30,
+      "overrides": [],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "matrix-groups-balanced",
+      "input": "validation/exact/inputs_matrix_real/matrix-groups-balanced.rds",
+      "input_bytes": 8261,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["matrix", "groups-balanced"],
+      "source": {
+        "dir": "validation/matrix/fixtures/groups-balanced",
+        "counts": "validation/matrix/fixtures/groups-balanced/counts.tsv",
+        "meta": "validation/matrix/fixtures/groups-balanced/meta.tsv",
+        "config": "validation/matrix/fixtures/groups-balanced/config-groups-balanced.json"
+      },
+      "n_tax": 100,
+      "n_samp": 30,
+      "overrides": [],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "matrix-groups-unbalanced",
+      "input": "validation/exact/inputs_matrix_real/matrix-groups-unbalanced.rds",
+      "input_bytes": 8309,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["matrix", "groups-unbalanced"],
+      "source": {
+        "dir": "validation/matrix/fixtures/groups-unbalanced",
+        "counts": "validation/matrix/fixtures/groups-unbalanced/counts.tsv",
+        "meta": "validation/matrix/fixtures/groups-unbalanced/meta.tsv",
+        "config": "validation/matrix/fixtures/groups-unbalanced/config-groups-unbalanced.json"
+      },
+      "n_tax": 100,
+      "n_samp": 30,
+      "overrides": [],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "matrix-struczero-absent",
+      "input": "validation/exact/inputs_matrix_real/matrix-struczero-absent.rds",
+      "input_bytes": 8217,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["matrix", "struczero-absent"],
+      "source": {
+        "dir": "validation/matrix/fixtures/struczero-absent",
+        "counts": "validation/matrix/fixtures/struczero-absent/counts.tsv",
+        "meta": "validation/matrix/fixtures/struczero-absent/meta.tsv",
+        "config": "validation/matrix/fixtures/struczero-absent/config-struczero-absent.json"
+      },
+      "n_tax": 100,
+      "n_samp": 30,
+      "overrides": [],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "matrix-struczero-present",
+      "input": "validation/exact/inputs_matrix_real/matrix-struczero-present.rds",
+      "input_bytes": 8252,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["matrix", "struczero-present"],
+      "source": {
+        "dir": "validation/matrix/fixtures/struczero-present",
+        "counts": "validation/matrix/fixtures/struczero-present/counts.tsv",
+        "meta": "validation/matrix/fixtures/struczero-present/meta.tsv",
+        "config": "validation/matrix/fixtures/struczero-present/config-struczero-present.json"
+      },
+      "n_tax": 100,
+      "n_samp": 30,
+      "overrides": [],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "matrix-pseudo-0",
+      "input": "validation/exact/inputs_matrix_real/matrix-pseudo-0.rds",
+      "input_bytes": 8054,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["matrix", "pseudo-0"],
+      "source": {
+        "dir": "validation/matrix/fixtures/pseudo-0",
+        "counts": "validation/matrix/fixtures/pseudo-0/counts.tsv",
+        "meta": "validation/matrix/fixtures/pseudo-0/meta.tsv",
+        "config": "validation/matrix/fixtures/pseudo-0/config-pseudo-0.json"
+      },
+      "n_tax": 100,
+      "n_samp": 30,
+      "overrides": [],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "matrix-pseudo-0.1",
+      "input": "validation/exact/inputs_matrix_real/matrix-pseudo-0.1.rds",
+      "input_bytes": 8055,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["matrix", "pseudo-0.1"],
+      "source": {
+        "dir": "validation/matrix/fixtures/pseudo-0",
+        "counts": "validation/matrix/fixtures/pseudo-0/counts.tsv",
+        "meta": "validation/matrix/fixtures/pseudo-0/meta.tsv",
+        "config": "validation/matrix/fixtures/pseudo-0/config-pseudo-0.1.json"
+      },
+      "n_tax": 100,
+      "n_samp": 30,
+      "overrides": [],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "matrix-pseudo-0.5",
+      "input": "validation/exact/inputs_matrix_real/matrix-pseudo-0.5.rds",
+      "input_bytes": 8061,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["matrix", "pseudo-0.5"],
+      "source": {
+        "dir": "validation/matrix/fixtures/pseudo-0",
+        "counts": "validation/matrix/fixtures/pseudo-0/counts.tsv",
+        "meta": "validation/matrix/fixtures/pseudo-0/meta.tsv",
+        "config": "validation/matrix/fixtures/pseudo-0/config-pseudo-0.5.json"
+      },
+      "n_tax": 100,
+      "n_samp": 30,
+      "overrides": [],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "matrix-pseudo-1",
+      "input": "validation/exact/inputs_matrix_real/matrix-pseudo-1.rds",
+      "input_bytes": 8056,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["matrix", "pseudo-1"],
+      "source": {
+        "dir": "validation/matrix/fixtures/pseudo-0",
+        "counts": "validation/matrix/fixtures/pseudo-0/counts.tsv",
+        "meta": "validation/matrix/fixtures/pseudo-0/meta.tsv",
+        "config": "validation/matrix/fixtures/pseudo-0/config-pseudo-1.json"
+      },
+      "n_tax": 100,
+      "n_samp": 30,
+      "overrides": [],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "matrix-sensitivity-off",
+      "input": "validation/exact/inputs_matrix_real/matrix-sensitivity-off.rds",
+      "input_bytes": 8283,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["matrix", "sensitivity-off"],
+      "source": {
+        "dir": "validation/matrix/fixtures/sensitivity-off",
+        "counts": "validation/matrix/fixtures/sensitivity-off/counts.tsv",
+        "meta": "validation/matrix/fixtures/sensitivity-off/meta.tsv",
+        "config": "validation/matrix/fixtures/sensitivity-off/config-sensitivity-off.json"
+      },
+      "n_tax": 100,
+      "n_samp": 30,
+      "overrides": [],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "matrix-sensitivity-on-conservative",
+      "input": "validation/exact/inputs_matrix_real/matrix-sensitivity-on-conservative.rds",
+      "input_bytes": 8205,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["matrix", "sensitivity-on-conservative"],
+      "source": {
+        "dir": "validation/matrix/fixtures/sensitivity-on-conservative",
+        "counts": "validation/matrix/fixtures/sensitivity-on-conservative/counts.tsv",
+        "meta": "validation/matrix/fixtures/sensitivity-on-conservative/meta.tsv",
+        "config": "validation/matrix/fixtures/sensitivity-on-conservative/config-sensitivity-on-conservative.json"
+      },
+      "n_tax": 100,
+      "n_samp": 30,
+      "overrides": [],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "matrix-sensitivity-on-nonconservative",
+      "input": "validation/exact/inputs_matrix_real/matrix-sensitivity-on-nonconservative.rds",
+      "input_bytes": 8245,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["matrix", "sensitivity-on-nonconservative"],
+      "source": {
+        "dir": "validation/matrix/fixtures/sensitivity-on-nonconservative",
+        "counts": "validation/matrix/fixtures/sensitivity-on-nonconservative/counts.tsv",
+        "meta": "validation/matrix/fixtures/sensitivity-on-nonconservative/meta.tsv",
+        "config": "validation/matrix/fixtures/sensitivity-on-nonconservative/config-sensitivity-on-nonconservative.json"
+      },
+      "n_tax": 100,
+      "n_samp": 30,
+      "overrides": [],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "matrix-adjust-holm",
+      "input": "validation/exact/inputs_matrix_real/matrix-adjust-holm.rds",
+      "input_bytes": 8059,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["matrix", "adjust-holm"],
+      "source": {
+        "dir": "validation/matrix/fixtures/pseudo-0",
+        "counts": "validation/matrix/fixtures/pseudo-0/counts.tsv",
+        "meta": "validation/matrix/fixtures/pseudo-0/meta.tsv",
+        "config": "validation/matrix/fixtures/pseudo-0/config-adjust-holm.json"
+      },
+      "n_tax": 100,
+      "n_samp": 30,
+      "overrides": [],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "matrix-adjust-hochberg",
+      "input": "validation/exact/inputs_matrix_real/matrix-adjust-hochberg.rds",
+      "input_bytes": 8069,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["matrix", "adjust-hochberg"],
+      "source": {
+        "dir": "validation/matrix/fixtures/pseudo-0",
+        "counts": "validation/matrix/fixtures/pseudo-0/counts.tsv",
+        "meta": "validation/matrix/fixtures/pseudo-0/meta.tsv",
+        "config": "validation/matrix/fixtures/pseudo-0/config-adjust-hochberg.json"
+      },
+      "n_tax": 100,
+      "n_samp": 30,
+      "overrides": [],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "matrix-adjust-hommel",
+      "input": "validation/exact/inputs_matrix_real/matrix-adjust-hommel.rds",
+      "input_bytes": 8065,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["matrix", "adjust-hommel"],
+      "source": {
+        "dir": "validation/matrix/fixtures/pseudo-0",
+        "counts": "validation/matrix/fixtures/pseudo-0/counts.tsv",
+        "meta": "validation/matrix/fixtures/pseudo-0/meta.tsv",
+        "config": "validation/matrix/fixtures/pseudo-0/config-adjust-hommel.json"
+      },
+      "n_tax": 100,
+      "n_samp": 30,
+      "overrides": [],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "matrix-adjust-bonferroni",
+      "input": "validation/exact/inputs_matrix_real/matrix-adjust-bonferroni.rds",
+      "input_bytes": 8070,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["matrix", "adjust-bonferroni"],
+      "source": {
+        "dir": "validation/matrix/fixtures/pseudo-0",
+        "counts": "validation/matrix/fixtures/pseudo-0/counts.tsv",
+        "meta": "validation/matrix/fixtures/pseudo-0/meta.tsv",
+        "config": "validation/matrix/fixtures/pseudo-0/config-adjust-bonferroni.json"
+      },
+      "n_tax": 100,
+      "n_samp": 30,
+      "overrides": [],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "matrix-adjust-BH",
+      "input": "validation/exact/inputs_matrix_real/matrix-adjust-BH.rds",
+      "input_bytes": 8062,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["matrix", "adjust-BH"],
+      "source": {
+        "dir": "validation/matrix/fixtures/pseudo-0",
+        "counts": "validation/matrix/fixtures/pseudo-0/counts.tsv",
+        "meta": "validation/matrix/fixtures/pseudo-0/meta.tsv",
+        "config": "validation/matrix/fixtures/pseudo-0/config-adjust-BH.json"
+      },
+      "n_tax": 100,
+      "n_samp": 30,
+      "overrides": [],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "matrix-adjust-BY",
+      "input": "validation/exact/inputs_matrix_real/matrix-adjust-BY.rds",
+      "input_bytes": 8061,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["matrix", "adjust-BY"],
+      "source": {
+        "dir": "validation/matrix/fixtures/pseudo-0",
+        "counts": "validation/matrix/fixtures/pseudo-0/counts.tsv",
+        "meta": "validation/matrix/fixtures/pseudo-0/meta.tsv",
+        "config": "validation/matrix/fixtures/pseudo-0/config-adjust-BY.json"
+      },
+      "n_tax": 100,
+      "n_samp": 30,
+      "overrides": [],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "matrix-adjust-none",
+      "input": "validation/exact/inputs_matrix_real/matrix-adjust-none.rds",
+      "input_bytes": 8062,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["matrix", "adjust-none"],
+      "source": {
+        "dir": "validation/matrix/fixtures/pseudo-0",
+        "counts": "validation/matrix/fixtures/pseudo-0/counts.tsv",
+        "meta": "validation/matrix/fixtures/pseudo-0/meta.tsv",
+        "config": "validation/matrix/fixtures/pseudo-0/config-adjust-none.json"
+      },
+      "n_tax": 100,
+      "n_samp": 30,
+      "overrides": [],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "matrix-int-5group-10cov-binary",
+      "input": "validation/exact/inputs_matrix_real/matrix-int-5group-10cov-binary.rds",
+      "input_bytes": 8157,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["matrix", "int-5group-10cov-binary"],
+      "source": {
+        "dir": "validation/matrix/fixtures/int-5group-10cov-binary",
+        "counts": "validation/matrix/fixtures/int-5group-10cov-binary/counts.tsv",
+        "meta": "validation/matrix/fixtures/int-5group-10cov-binary/meta.tsv",
+        "config": "validation/matrix/fixtures/int-5group-10cov-binary/config-int-5group-10cov-binary.json"
+      },
+      "n_tax": 100,
+      "n_samp": 30,
+      "overrides": [],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "matrix-int-struczero-sparsity",
+      "input": "validation/exact/inputs_matrix_real/matrix-int-struczero-sparsity.rds",
+      "input_bytes": 5843,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["matrix", "int-struczero-sparsity"],
+      "source": {
+        "dir": "validation/matrix/fixtures/int-struczero-sparsity",
+        "counts": "validation/matrix/fixtures/int-struczero-sparsity/counts.tsv",
+        "meta": "validation/matrix/fixtures/int-struczero-sparsity/meta.tsv",
+        "config": "validation/matrix/fixtures/int-struczero-sparsity/config-int-struczero-sparsity.json"
+      },
+      "n_tax": 100,
+      "n_samp": 30,
+      "overrides": [],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "matrix-int-sparsity90-5group",
+      "input": "validation/exact/inputs_matrix_real/matrix-int-sparsity90-5group.rds",
+      "input_bytes": 3005,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["matrix", "int-sparsity90-5group"],
+      "source": {
+        "dir": "validation/matrix/fixtures/int-sparsity90-5group",
+        "counts": "validation/matrix/fixtures/int-sparsity90-5group/counts.tsv",
+        "meta": "validation/matrix/fixtures/int-sparsity90-5group/meta.tsv",
+        "config": "validation/matrix/fixtures/int-sparsity90-5group/config-int-sparsity90-5group.json"
+      },
+      "n_tax": 100,
+      "n_samp": 30,
+      "overrides": [],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "matrix-int-nonconservative-binary",
+      "input": "validation/exact/inputs_matrix_real/matrix-int-nonconservative-binary.rds",
+      "input_bytes": 7911,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["matrix", "int-nonconservative-binary"],
+      "source": {
+        "dir": "validation/matrix/fixtures/int-nonconservative-binary",
+        "counts": "validation/matrix/fixtures/int-nonconservative-binary/counts.tsv",
+        "meta": "validation/matrix/fixtures/int-nonconservative-binary/meta.tsv",
+        "config": "validation/matrix/fixtures/int-nonconservative-binary/config-int-nonconservative-binary.json"
+      },
+      "n_tax": 100,
+      "n_samp": 30,
+      "overrides": [],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "real-atlas1006",
+      "input": "validation/exact/inputs_matrix_real/real-atlas1006.rds",
+      "input_bytes": 189696,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["realdata", "atlas1006"],
+      "source": {
+        "dir": "validation/realdata/atlas1006",
+        "counts": "validation/realdata/atlas1006/counts.tsv",
+        "meta": "validation/realdata/atlas1006/meta.tsv",
+        "config": "validation/realdata/atlas1006/analysis.tsv"
+      },
+      "n_tax": 130,
+      "n_samp": 1151,
+      "overrides": [],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "real-dietswap",
+      "input": "validation/exact/inputs_matrix_real/real-dietswap.rds",
+      "input_bytes": 37136,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["realdata", "dietswap"],
+      "source": {
+        "dir": "validation/realdata/dietswap",
+        "counts": "validation/realdata/dietswap/counts.tsv",
+        "meta": "validation/realdata/dietswap/meta.tsv",
+        "config": "validation/realdata/dietswap/analysis.tsv"
+      },
+      "n_tax": 130,
+      "n_samp": 222,
+      "overrides": [],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "real-qmp-real",
+      "input": "validation/exact/inputs_matrix_real/real-qmp-real.rds",
+      "input_bytes": 48877,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["realdata", "qmp-real"],
+      "source": {
+        "dir": "validation/realdata/qmp-real",
+        "counts": "validation/realdata/qmp-real/counts.tsv",
+        "meta": "validation/realdata/qmp-real/meta.tsv",
+        "config": "validation/realdata/qmp-real/analysis.tsv"
+      },
+      "n_tax": 91,
+      "n_samp": 106,
+      "overrides": [],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "real-qmp-vignette",
+      "input": "validation/exact/inputs_matrix_real/real-qmp-vignette.rds",
+      "input_bytes": 45342,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["realdata", "qmp-vignette"],
+      "source": {
+        "dir": "validation/realdata/qmp-vignette",
+        "counts": "validation/realdata/qmp-vignette/counts.tsv",
+        "meta": "validation/realdata/qmp-vignette/meta.tsv",
+        "config": "validation/realdata/qmp-vignette/analysis.tsv"
+      },
+      "n_tax": 91,
+      "n_samp": 150,
+      "overrides": [],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    }
+  ]
+}

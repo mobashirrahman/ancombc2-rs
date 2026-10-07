@@ -791,6 +791,26 @@ SEXP C_ancombc2_rb_padjust_probe(SEXP pv, SEXP method, SEXP n) {
 }
 
 /* ------------------------------------------------------------------------ */
+/* C_ancombc2_rb_matprod                                                     */
+/* ------------------------------------------------------------------------ */
+
+extern int32_t ancombc2_rb_matprod(int64_t m, int64_t k, int64_t n, const double *a,
+                                   const double *b, double *out);
+
+SEXP C_ancombc2_rb_matprod(SEXP a, SEXP b) {
+  SEXP da = Rf_getAttrib(a, R_DimSymbol), db = Rf_getAttrib(b, R_DimSymbol);
+  if (TYPEOF(a) != REALSXP || TYPEOF(b) != REALSXP || Rf_length(da) != 2 || Rf_length(db) != 2 ||
+      INTEGER(da)[1] != INTEGER(db)[0])
+    Rf_error("matprod probe takes conformable double matrices");
+  int64_t m = INTEGER(da)[0], k = INTEGER(da)[1], n = INTEGER(db)[1];
+  SEXP out = PROTECT(Rf_allocMatrix(REALSXP, (int) m, (int) n));
+  int32_t st = ancombc2_rb_matprod(m, k, n, REAL(a), REAL(b), REAL(out));
+  if (st != RB_OK) { UNPROTECT(1); rb_error(st, "matprod probe"); }
+  UNPROTECT(1);
+  return out;
+}
+
+/* ------------------------------------------------------------------------ */
 /* C_ancombc2_rb_dqrls / C_ancombc2_rb_set_blas                              */
 /* ------------------------------------------------------------------------ */
 
@@ -1755,6 +1775,7 @@ static const R_CallMethodDef CallEntries[] = {
   {"C_ancombc2_rb_em_probe",         (DL_FUNC) &C_ancombc2_rb_em_probe,         4},
   {"C_ancombc2_rb_em_stage",         (DL_FUNC) &C_ancombc2_rb_em_stage,         4},
   {"C_ancombc2_rb_post_probe",       (DL_FUNC) &C_ancombc2_rb_post_probe,       6},
+  {"C_ancombc2_rb_matprod",          (DL_FUNC) &C_ancombc2_rb_matprod,          2},
   {"C_ancombc2_rb_padjust_probe",    (DL_FUNC) &C_ancombc2_rb_padjust_probe,    3},
   {"C_ancombc2_rb_oracle_sha", (DL_FUNC) &C_ancombc2_rb_oracle_sha,  0},
   {"C_ancombc2_rb_version",    (DL_FUNC) &C_ancombc2_rb_version,     0},

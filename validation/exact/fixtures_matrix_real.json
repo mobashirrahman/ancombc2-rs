@@ -1,0 +1,838 @@
+{
+  "schema": "ancombc2-exact-fixtures/1",
+  "note": "The 38 fixture-matrix cells and the four real datasets, with their committed inputs and configs. Not part of the required 114-case manifest.",
+  "formal_order": [
+    "data",
+    "taxa_are_rows",
+    "assay.type",
+    "assay_name",
+    "rank",
+    "tax_level",
+    "aggregate_data",
+    "meta_data",
+    "fix_formula",
+    "rand_formula",
+    "p_adj_method",
+    "pseudo",
+    "pseudo_sens",
+    "conservative",
+    "prv_cut",
+    "lib_cut",
+    "s0_perc",
+    "group",
+    "struc_zero",
+    "neg_lb",
+    "alpha",
+    "n_cl",
+    "verbose",
+    "global",
+    "pairwise",
+    "dunnet",
+    "trend",
+    "iter_control",
+    "em_control",
+    "lme_control",
+    "mdfdr_control",
+    "trend_control"
+  ],
+  "cases": [
+    {
+      "id": "matrix-shape-10x10",
+      "source": {
+        "dir": "validation/matrix/fixtures/shape-10x10",
+        "config": "config-shape-10x10.json"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "matrix",
+        "shape-10x10"
+      ]
+    },
+    {
+      "id": "matrix-shape-100x30",
+      "source": {
+        "dir": "validation/matrix/fixtures/shape-100x30",
+        "config": "config-shape-100x30.json"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "matrix",
+        "shape-100x30"
+      ]
+    },
+    {
+      "id": "matrix-shape-1000x100",
+      "source": {
+        "dir": "validation/matrix/fixtures/shape-1000x100",
+        "config": "config-shape-1000x100.json"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "matrix",
+        "shape-1000x100"
+      ]
+    },
+    {
+      "id": "matrix-shape-10000x500",
+      "source": {
+        "dir": "validation/matrix/fixtures/shape-10000x500",
+        "config": "config-shape-10000x500.json"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "matrix",
+        "shape-10000x500"
+      ]
+    },
+    {
+      "id": "matrix-sparsity-000",
+      "source": {
+        "dir": "validation/matrix/fixtures/sparsity-000",
+        "config": "config-sparsity-000.json"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "matrix",
+        "sparsity-000"
+      ]
+    },
+    {
+      "id": "matrix-sparsity-010",
+      "source": {
+        "dir": "validation/matrix/fixtures/sparsity-010",
+        "config": "config-sparsity-010.json"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "matrix",
+        "sparsity-010"
+      ]
+    },
+    {
+      "id": "matrix-sparsity-050",
+      "source": {
+        "dir": "validation/matrix/fixtures/sparsity-050",
+        "config": "config-sparsity-050.json"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "matrix",
+        "sparsity-050"
+      ]
+    },
+    {
+      "id": "matrix-sparsity-090",
+      "source": {
+        "dir": "validation/matrix/fixtures/sparsity-090",
+        "config": "config-sparsity-090.json"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "matrix",
+        "sparsity-090"
+      ]
+    },
+    {
+      "id": "matrix-predictor-continuous",
+      "source": {
+        "dir": "validation/matrix/fixtures/predictor-continuous",
+        "config": "config-predictor-continuous.json"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "matrix",
+        "predictor-continuous"
+      ]
+    },
+    {
+      "id": "matrix-predictor-binary",
+      "source": {
+        "dir": "validation/matrix/fixtures/predictor-binary",
+        "config": "config-predictor-binary.json"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "matrix",
+        "predictor-binary"
+      ]
+    },
+    {
+      "id": "matrix-predictor-3group",
+      "source": {
+        "dir": "validation/matrix/fixtures/predictor-3group",
+        "config": "config-predictor-3group.json"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "matrix",
+        "predictor-3group"
+      ]
+    },
+    {
+      "id": "matrix-predictor-5group",
+      "source": {
+        "dir": "validation/matrix/fixtures/predictor-5group",
+        "config": "config-predictor-5group.json"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "matrix",
+        "predictor-5group"
+      ]
+    },
+    {
+      "id": "matrix-covariates-1",
+      "source": {
+        "dir": "validation/matrix/fixtures/covariates-1",
+        "config": "config-covariates-1.json"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "matrix",
+        "covariates-1"
+      ]
+    },
+    {
+      "id": "matrix-covariates-5",
+      "source": {
+        "dir": "validation/matrix/fixtures/covariates-5",
+        "config": "config-covariates-5.json"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "matrix",
+        "covariates-5"
+      ]
+    },
+    {
+      "id": "matrix-covariates-10",
+      "source": {
+        "dir": "validation/matrix/fixtures/covariates-10",
+        "config": "config-covariates-10.json"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "matrix",
+        "covariates-10"
+      ]
+    },
+    {
+      "id": "matrix-covariates-10-interaction",
+      "source": {
+        "dir": "validation/matrix/fixtures/covariates-10-interaction",
+        "config": "config-covariates-10-interaction.json"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "matrix",
+        "covariates-10-interaction"
+      ]
+    },
+    {
+      "id": "matrix-groups-balanced",
+      "source": {
+        "dir": "validation/matrix/fixtures/groups-balanced",
+        "config": "config-groups-balanced.json"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "matrix",
+        "groups-balanced"
+      ]
+    },
+    {
+      "id": "matrix-groups-unbalanced",
+      "source": {
+        "dir": "validation/matrix/fixtures/groups-unbalanced",
+        "config": "config-groups-unbalanced.json"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "matrix",
+        "groups-unbalanced"
+      ]
+    },
+    {
+      "id": "matrix-struczero-absent",
+      "source": {
+        "dir": "validation/matrix/fixtures/struczero-absent",
+        "config": "config-struczero-absent.json"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "matrix",
+        "struczero-absent"
+      ]
+    },
+    {
+      "id": "matrix-struczero-present",
+      "source": {
+        "dir": "validation/matrix/fixtures/struczero-present",
+        "config": "config-struczero-present.json"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "matrix",
+        "struczero-present"
+      ]
+    },
+    {
+      "id": "matrix-pseudo-0",
+      "source": {
+        "dir": "validation/matrix/fixtures/pseudo-0",
+        "config": "config-pseudo-0.json"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "matrix",
+        "pseudo-0"
+      ]
+    },
+    {
+      "id": "matrix-pseudo-0.1",
+      "source": {
+        "dir": "validation/matrix/fixtures/pseudo-0",
+        "config": "config-pseudo-0.1.json"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "matrix",
+        "pseudo-0.1"
+      ]
+    },
+    {
+      "id": "matrix-pseudo-0.5",
+      "source": {
+        "dir": "validation/matrix/fixtures/pseudo-0",
+        "config": "config-pseudo-0.5.json"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "matrix",
+        "pseudo-0.5"
+      ]
+    },
+    {
+      "id": "matrix-pseudo-1",
+      "source": {
+        "dir": "validation/matrix/fixtures/pseudo-0",
+        "config": "config-pseudo-1.json"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "matrix",
+        "pseudo-1"
+      ]
+    },
+    {
+      "id": "matrix-sensitivity-off",
+      "source": {
+        "dir": "validation/matrix/fixtures/sensitivity-off",
+        "config": "config-sensitivity-off.json"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "matrix",
+        "sensitivity-off"
+      ]
+    },
+    {
+      "id": "matrix-sensitivity-on-conservative",
+      "source": {
+        "dir": "validation/matrix/fixtures/sensitivity-on-conservative",
+        "config": "config-sensitivity-on-conservative.json"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "matrix",
+        "sensitivity-on-conservative"
+      ]
+    },
+    {
+      "id": "matrix-sensitivity-on-nonconservative",
+      "source": {
+        "dir": "validation/matrix/fixtures/sensitivity-on-nonconservative",
+        "config": "config-sensitivity-on-nonconservative.json"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "matrix",
+        "sensitivity-on-nonconservative"
+      ]
+    },
+    {
+      "id": "matrix-adjust-holm",
+      "source": {
+        "dir": "validation/matrix/fixtures/pseudo-0",
+        "config": "config-adjust-holm.json"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "matrix",
+        "adjust-holm"
+      ]
+    },
+    {
+      "id": "matrix-adjust-hochberg",
+      "source": {
+        "dir": "validation/matrix/fixtures/pseudo-0",
+        "config": "config-adjust-hochberg.json"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "matrix",
+        "adjust-hochberg"
+      ]
+    },
+    {
+      "id": "matrix-adjust-hommel",
+      "source": {
+        "dir": "validation/matrix/fixtures/pseudo-0",
+        "config": "config-adjust-hommel.json"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "matrix",
+        "adjust-hommel"
+      ]
+    },
+    {
+      "id": "matrix-adjust-bonferroni",
+      "source": {
+        "dir": "validation/matrix/fixtures/pseudo-0",
+        "config": "config-adjust-bonferroni.json"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "matrix",
+        "adjust-bonferroni"
+      ]
+    },
+    {
+      "id": "matrix-adjust-BH",
+      "source": {
+        "dir": "validation/matrix/fixtures/pseudo-0",
+        "config": "config-adjust-BH.json"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "matrix",
+        "adjust-BH"
+      ]
+    },
+    {
+      "id": "matrix-adjust-BY",
+      "source": {
+        "dir": "validation/matrix/fixtures/pseudo-0",
+        "config": "config-adjust-BY.json"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "matrix",
+        "adjust-BY"
+      ]
+    },
+    {
+      "id": "matrix-adjust-none",
+      "source": {
+        "dir": "validation/matrix/fixtures/pseudo-0",
+        "config": "config-adjust-none.json"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "matrix",
+        "adjust-none"
+      ]
+    },
+    {
+      "id": "matrix-int-5group-10cov-binary",
+      "source": {
+        "dir": "validation/matrix/fixtures/int-5group-10cov-binary",
+        "config": "config-int-5group-10cov-binary.json"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "matrix",
+        "int-5group-10cov-binary"
+      ]
+    },
+    {
+      "id": "matrix-int-struczero-sparsity",
+      "source": {
+        "dir": "validation/matrix/fixtures/int-struczero-sparsity",
+        "config": "config-int-struczero-sparsity.json"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "matrix",
+        "int-struczero-sparsity"
+      ]
+    },
+    {
+      "id": "matrix-int-sparsity90-5group",
+      "source": {
+        "dir": "validation/matrix/fixtures/int-sparsity90-5group",
+        "config": "config-int-sparsity90-5group.json"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "matrix",
+        "int-sparsity90-5group"
+      ]
+    },
+    {
+      "id": "matrix-int-nonconservative-binary",
+      "source": {
+        "dir": "validation/matrix/fixtures/int-nonconservative-binary",
+        "config": "config-int-nonconservative-binary.json"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "matrix",
+        "int-nonconservative-binary"
+      ]
+    },
+    {
+      "id": "real-atlas1006",
+      "source": {
+        "dir": "validation/realdata/atlas1006",
+        "config": "analysis.tsv"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "realdata",
+        "atlas1006"
+      ]
+    },
+    {
+      "id": "real-dietswap",
+      "source": {
+        "dir": "validation/realdata/dietswap",
+        "config": "analysis.tsv"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "realdata",
+        "dietswap"
+      ]
+    },
+    {
+      "id": "real-qmp-real",
+      "source": {
+        "dir": "validation/realdata/qmp-real",
+        "config": "analysis.tsv"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "realdata",
+        "qmp-real"
+      ]
+    },
+    {
+      "id": "real-qmp-vignette",
+      "source": {
+        "dir": "validation/realdata/qmp-vignette",
+        "config": "analysis.tsv"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "realdata",
+        "qmp-vignette"
+      ]
+    }
+  ]
+}

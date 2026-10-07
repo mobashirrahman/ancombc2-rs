@@ -11,8 +11,12 @@
 //!   and does one *fused* multiply-add per inner index, in order.
 //!
 //! The OpenBLAS statement holds while the inner dimension fits one cache block (the
-//! kernel then makes a single pass); the sandwich's `p x p` products have `p` far
-//! below that. A long inner dimension is blocked by the BLAS and is not claimed here
+//! kernel then makes a single pass), **and only for the columns the main kernel
+//! computes**: a leftover odd final column goes through a different kernel with a
+//! different accumulation order, which this does not reproduce. Measured against R,
+//! square products of every even order and of order 3 are bit-identical and every odd
+//! order from 5 up differs in that last column, so callers must not rely on this for
+//! odd widths above 3 (the R wrapper declines those). A long inner dimension is blocked by the BLAS and is not claimed here
 //! -- the one such product, `t(x) %*% x`, is asked of R instead.
 
 use super::{blas_kind, BlasKind, Matrix};

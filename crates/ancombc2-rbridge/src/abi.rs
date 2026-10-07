@@ -2962,6 +2962,48 @@ pub unsafe extern "C" fn ancombc2_rb_fit_all(
     }
 }
 
+/// **`%*%` probe.** `a` is `m x k`, `b` is `k x n`, both column-major; `out` is `m x n`.
+/// Uses the process's selected BLAS semantics ([`ancombc2_rb_set_blas`]).
+///
+/// # Safety
+///
+/// Buffers must hold `m*k`, `k*n` and `m*n` doubles.
+#[no_mangle]
+pub unsafe extern "C" fn ancombc2_rb_matprod(
+    m: i64,
+    k: i64,
+    n: i64,
+    a: *const f64,
+    b: *const f64,
+    out: *mut f64,
+) -> i32 {
+    use ancombc2_core::matrix::{matprod_selected, Matrix};
+    if a.is_null() || b.is_null() || out.is_null() || m <= 0 || k <= 0 || n <= 0 {
+        set_error("bad matprod arguments");
+        return RB_ERR_ARGS;
+    }
+    let (m, k, n) = (m as usize, k as usize, n as usize);
+    match catch_unwind(AssertUnwindSafe(|| {
+        let am = Matrix::from_vec(m, k, std::slice::from_raw_parts(a, m * k).to_vec())
+            .map_err(|e| e.to_string())?;
+        let bm = Matrix::from_vec(k, n, std::slice::from_raw_parts(b, k * n).to_vec())
+            .map_err(|e| e.to_string())?;
+        let r = matprod_selected(&am, &bm);
+        std::slice::from_raw_parts_mut(out, m * n).copy_from_slice(&r.data);
+        Ok::<(), String>(())
+    })) {
+        Ok(Ok(())) => RB_OK,
+        Ok(Err(e)) => {
+            set_error(e);
+            RB_ERR_ARGS
+        }
+        Err(_) => {
+            set_error("panic in matprod");
+            RB_ERR_PANIC
+        }
+    }
+}
+
 /// **BLAS calibration.** Solve one least-squares problem the way R's `Cdqrls`
 /// does, under a named BLAS, so R can compare the bits with its own `Cdqrls` and
 /// learn which BLAS it is linked to.
