@@ -22,7 +22,7 @@
 //! twice a geometric mean, which is exactly `(sqrt(a) + sqrt(b))^2`. Writing it
 //! that way in Rust is algebraically identical and much easier to check.
 
-use ancombc2_stats::{p_adjust_n, quantile_type7_unsorted, t_two_sided};
+use ancombc2_stats::{p_adjust_n, t_two_sided};
 
 use crate::config::{AdjustMethod, CompatMode};
 use crate::matrix::Matrix;
@@ -134,33 +134,15 @@ pub fn add_bias_variance(var_hat: &[f64], n_taxa: usize, p: usize, var_delta: &[
     let mut out = var_hat.to_vec();
     for k in 0..p {
         let vd = var_delta[k];
-        let s = if vd.is_finite() && vd >= 0.0 {
-            vd.sqrt()
-        } else {
-            f64::NAN
-        };
         for i in 0..n_taxa {
             let v = out[i * p + k];
-            // The reference's expression, term by term:
-            //   `v + vd + 2 * sqrt(v * vd)`
-            // and *not* its algebraically equal rearrangement `(sqrt(v) +
-            // sqrt(vd))^2`. The two agree mathematically and can differ by several
-            // ulp, because the rearrangement forces the dominant term through a
-            // square: when `var_delta` is much larger than `v`, the reference adds
-            // `var_delta` itself and gets that term exactly, while the
-            // rearrangement computes `sqrt(var_delta)` and squares it, paying the
-            // rounding of the square on the largest contribution to the sum.
-            //
-            // At the contract's `s0` tolerance of `rtol 1e-9` that is not noise:
-            // `s0` is a quantile of this very column, so an error introduced here
-            // is carried straight into `s0` with no averaging-out over taxa. This
-            // was measured, not assumed -- see `add_bias_variance_matches_the_
-            // reference_expression_bit_for_bit`.
-            if v.is_finite() && s.is_finite() {
-                out[i * p + k] = v + vd + 2.0 * (v * vd).sqrt();
-            } else {
-                out[i * p + k] = f64::NAN;
-            }
+            // The reference's expression, term by term and in its order:
+            //   `(v + vd) + 2 * sqrt(v * vd)`
+            // and *not* its algebraically equal rearrangement `(sqrt(v) + sqrt(vd))^2`,
+            // which can differ by several ulp (the dominant term is forced through a
+            // square). Plain arithmetic: a `NaN` operand keeps its payload (`NA_real_`
+            // stays `NA_real_`) and an infinity stays an infinity, as in R.
+            out[i * p + k] = v + vd + 2.0 * crate::reduce::r_sqrt(v * vd);
         }
     }
     out
@@ -179,11 +161,8 @@ pub fn s0_per_column(var_hat: &[f64], n_taxa: usize, p: usize, s0_perc: Option<f
         None => vec![0.0; p],
         Some(perc) => (0..p)
             .map(|k| {
-                let col: Vec<f64> = (0..n_taxa)
-                    .map(|i| var_hat[i * p + k])
-                    .filter(|v| !v.is_nan())
-                    .collect();
-                quantile_type7_unsorted(&col, perc)
+                let col: Vec<f64> = (0..n_taxa).map(|i| var_hat[i * p + k]).collect();
+                crate::rnum::r_quantile7_narm(&col, perc)
             })
             .collect(),
     }
@@ -198,26 +177,27 @@ pub fn regularised_variances(
     s0_perc: Option<f64>,
 ) -> (Vec<f64>, Vec<f64>) {
     let s02 = s0_per_column(var_hat, n_taxa, p, s0_perc);
+    // R: var_hat <- t(t(var_hat) + s02); var_hat[is.na(beta_hat)] <- NA; se <- sqrt(var_hat)
     let mut var = var_hat.to_vec();
     for k in 0..p {
         for i in 0..n_taxa {
-            let v = var[i * p + k];
-            var[i * p + k] = if v.is_finite() { v + s02[k] } else { f64::NAN };
+            var[i * p + k] += s02[k];
         }
     }
-    // R: var_hat[is.na(beta_hat)] = NA, then se_hat <- sqrt(var_hat)
     for i in 0..n_taxa {
         for k in 0..p {
             if beta_hat[i * p + k].is_nan() {
-                var[i * p + k] = f64::NAN;
+                var[i * p + k] = crate::reduce::na_real();
             }
         }
     }
-    let se: Vec<f64> = var
-        .iter()
-        .map(|v| if v.is_finite() { v.sqrt() } else { f64::NAN })
-        .collect();
+    let se: Vec<f64> = var.iter().map(|&v| crate::reduce::r_sqrt(v)).collect();
     (var, se)
+}
+
+/// `W = beta_hat / se_hat`, plain division as in R (`x / 0` is `Inf`, `0 / 0` is `NaN`).
+pub fn wald_statistics(beta_hat: &[f64], se: &[f64]) -> Vec<f64> {
+    beta_hat.iter().zip(se).map(|(b, s)| b / s).collect()
 }
 
 /// Step 6: the primary inference.
@@ -245,34 +225,20 @@ pub fn primary_inference(
     method: AdjustMethod,
     alpha: f64,
 ) -> PrimaryInference {
-    let mut w = vec![f64::NAN; n_taxa * p];
+    let w = wald_statistics(beta_hat, se);
     let mut pv = vec![1.0f64; n_taxa * p];
-    for i in 0..n_taxa {
-        for k in 0..p {
-            let b = beta_hat[i * p + k];
-            let s = se[i * p + k];
-            let d = dof[i * p + k];
-            let idx = i * p + k;
-            if b.is_nan() || s.is_nan() || s == 0.0 {
-                w[idx] = f64::NAN;
-                pv[idx] = 1.0;
-                continue;
-            }
-            let stat = b / s;
-            w[idx] = stat;
-            // R: p_hat <- 2 * pt(abs(W), df = dof, lower.tail = FALSE)
-            //     p_hat[is.na(p_hat)] <- 1
-            let t = if d.is_finite() {
-                t_two_sided(stat, d)
-            } else {
-                f64::NAN
-            };
-            pv[idx] = if t.is_finite() {
-                t.clamp(0.0, 1.0)
-            } else {
-                1.0
-            };
-        }
+    for idx in 0..n_taxa * p {
+        // R: p_hat <- 2 * pt(abs(W), df = dof, lower.tail = FALSE); p_hat[is.na(p_hat)] <- 1.
+        // An infinite statistic has an upper tail of exactly 0 (`pt(Inf, lower = FALSE)`).
+        let (stat, d) = (w[idx], dof[idx]);
+        let t = if stat.is_nan() || d.is_nan() {
+            f64::NAN
+        } else if stat.is_infinite() {
+            0.0
+        } else {
+            t_two_sided(stat, d)
+        };
+        pv[idx] = if t.is_nan() { 1.0 } else { t };
     }
 
     // q is adjusted within each coefficient column
@@ -489,8 +455,12 @@ mod tests {
     }
 
     #[test]
-    fn a_zero_standard_error_gives_p_of_one() {
+    fn a_zero_standard_error_follows_r_division() {
+        // R: W = 1/0 = Inf, so 2 * pt(Inf, lower.tail = FALSE) = 0; and W = 0/0 = NaN,
+        // so p is NA and becomes 1.
         let r = primary_inference(&[1.0], &[0.0], &[10.0], 1, 1, AdjustMethod::None, 0.05);
+        assert_eq!(r.p[0], 0.0);
+        let r = primary_inference(&[0.0], &[0.0], &[10.0], 1, 1, AdjustMethod::None, 0.05);
         assert_eq!(r.p[0], 1.0);
     }
 

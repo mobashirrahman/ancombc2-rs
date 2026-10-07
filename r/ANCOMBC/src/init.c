@@ -754,6 +754,43 @@ SEXP C_ancombc2_rb_em_stage(SEXP which, SEXP beta, SEXP var_hat, SEXP params) {
 }
 
 /* ------------------------------------------------------------------------ */
+/* C_ancombc2_rb_post_probe / C_ancombc2_rb_padjust_probe                    */
+/* ------------------------------------------------------------------------ */
+
+extern int32_t ancombc2_rb_post_probe(int64_t n_taxa, int64_t p, const double *beta,
+                                      const double *var_hat, const double *var_delta,
+                                      double s0_perc, double *outs);
+extern int32_t ancombc2_rb_padjust_probe(int64_t len, const double *p_in, int32_t method,
+                                         double n, double *out);
+
+/* beta, var_hat: row-major flat doubles (n_taxa * p); var_delta: p doubles; s0_perc
+ * (negative = NULL); n_taxa; p. Returns one double vector `var_bc | var | se | W | s02`. */
+SEXP C_ancombc2_rb_post_probe(SEXP beta, SEXP var_hat, SEXP var_delta, SEXP s0, SEXP n_taxa,
+                              SEXP p) {
+  int64_t n = (int64_t) scalar_real(n_taxa, "n_taxa"), k = (int64_t) scalar_real(p, "p");
+  if (TYPEOF(beta) != REALSXP || TYPEOF(var_hat) != REALSXP || TYPEOF(var_delta) != REALSXP ||
+      XLENGTH(beta) != n * k || XLENGTH(var_hat) != n * k || XLENGTH(var_delta) != k)
+    Rf_error("post-E-M probe: inconsistent sizes");
+  SEXP out = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t) (4 * n * k + k)));
+  int32_t st = ancombc2_rb_post_probe(n, k, REAL(beta), REAL(var_hat), REAL(var_delta),
+                                      scalar_real(s0, "s0_perc"), REAL(out));
+  if (st != RB_OK) { UNPROTECT(1); rb_error(st, "post-E-M probe"); }
+  UNPROTECT(1);
+  return out;
+}
+
+SEXP C_ancombc2_rb_padjust_probe(SEXP pv, SEXP method, SEXP n) {
+  if (TYPEOF(pv) != REALSXP) Rf_error("p.adjust probe takes a double vector");
+  SEXP out = PROTECT(Rf_allocVector(REALSXP, XLENGTH(pv)));
+  int32_t st = ancombc2_rb_padjust_probe((int64_t) XLENGTH(pv), REAL(pv),
+                                         (int32_t) scalar_real(method, "method"),
+                                         scalar_real(n, "n"), REAL(out));
+  if (st != RB_OK) { UNPROTECT(1); rb_error(st, "p.adjust probe"); }
+  UNPROTECT(1);
+  return out;
+}
+
+/* ------------------------------------------------------------------------ */
 /* C_ancombc2_rb_dqrls / C_ancombc2_rb_set_blas                              */
 /* ------------------------------------------------------------------------ */
 
@@ -1688,6 +1725,8 @@ static const R_CallMethodDef CallEntries[] = {
   {"C_ancombc2_rb_sandwich_probe",   (DL_FUNC) &C_ancombc2_rb_sandwich_probe,   3},
   {"C_ancombc2_rb_em_probe",         (DL_FUNC) &C_ancombc2_rb_em_probe,         4},
   {"C_ancombc2_rb_em_stage",         (DL_FUNC) &C_ancombc2_rb_em_stage,         4},
+  {"C_ancombc2_rb_post_probe",       (DL_FUNC) &C_ancombc2_rb_post_probe,       6},
+  {"C_ancombc2_rb_padjust_probe",    (DL_FUNC) &C_ancombc2_rb_padjust_probe,    3},
   {"C_ancombc2_rb_oracle_sha", (DL_FUNC) &C_ancombc2_rb_oracle_sha,  0},
   {"C_ancombc2_rb_version",    (DL_FUNC) &C_ancombc2_rb_version,     0},
   {NULL, NULL, 0}

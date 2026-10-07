@@ -8,6 +8,7 @@
 //! compatibility bug, not a harmless detail.
 
 pub mod dist;
+pub mod ld;
 pub mod nelder_mead;
 pub mod padjust;
 pub mod quantile;

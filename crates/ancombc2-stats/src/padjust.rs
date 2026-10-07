@@ -153,7 +153,10 @@ pub fn p_adjust_n(p: &[f64], method: AdjustMethod, n: f64) -> Vec<f64> {
             let q: f64 = if method == AdjustMethod::By {
                 // `q = sum(1 / (1:n))` over the number of *tested* hypotheses,
                 // which is `lp`, not `n`.
-                (1..=lp).map(|k| 1.0 / k as f64).sum()
+                {
+                    let inv: Vec<f64> = (1..=lp).map(|k| 1.0 / k as f64).collect();
+                    crate::ld::long_double_reduce(&inv, None)
+                }
             } else {
                 1.0
             };

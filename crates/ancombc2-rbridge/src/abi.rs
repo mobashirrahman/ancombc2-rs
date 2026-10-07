@@ -2782,6 +2782,108 @@ pub unsafe extern "C" fn ancombc2_rb_em_stage(
     }
 }
 
+/// **Post-E-M stage probe.** From `beta_hat` and the second MLE's `var_hat` (both
+/// `n_taxa x p`, **row-major**) and `var_delta` (`p`), compute what
+/// `ancombc_prep.R:222-246` computes: the bias-adjusted variance, `s02`, the regularised
+/// variance, `se_hat` and `W`. `s0_perc` negative means `NULL`.
+///
+/// `outs` points at `3 * n_taxa * p + n_taxa * p + p` doubles, laid out as
+/// `var_bc | var | se | W | s02`.
+///
+/// # Safety
+///
+/// All pointers must be valid for the sizes above.
+#[no_mangle]
+pub unsafe extern "C" fn ancombc2_rb_post_probe(
+    n_taxa: i64,
+    p: i64,
+    beta: *const f64,
+    var_hat: *const f64,
+    var_delta: *const f64,
+    s0_perc: f64,
+    outs: *mut f64,
+) -> i32 {
+    use ancombc2_core::correct::{
+        add_bias_variance, regularised_variances, s0_per_column, wald_statistics,
+    };
+    if beta.is_null() || var_hat.is_null() || var_delta.is_null() || outs.is_null() {
+        set_error("a post-E-M probe pointer was null");
+        return RB_ERR_ARGS;
+    }
+    if n_taxa <= 0 || p <= 0 {
+        set_error("an empty post-E-M stage has nothing to measure");
+        return RB_ERR_ARGS;
+    }
+    let (n, p) = (n_taxa as usize, p as usize);
+    match catch_unwind(AssertUnwindSafe(|| {
+        let b = std::slice::from_raw_parts(beta, n * p);
+        let v = std::slice::from_raw_parts(var_hat, n * p);
+        let vd = std::slice::from_raw_parts(var_delta, p);
+        let perc = if s0_perc < 0.0 { None } else { Some(s0_perc) };
+        let var_bc = add_bias_variance(v, n, p, vd);
+        let s02 = s0_per_column(&var_bc, n, p, perc);
+        let (var, se) = regularised_variances(&var_bc, b, n, p, perc);
+        let w = wald_statistics(b, &se);
+        let o = std::slice::from_raw_parts_mut(outs, 4 * n * p + p);
+        o[..n * p].copy_from_slice(&var_bc);
+        o[n * p..2 * n * p].copy_from_slice(&var);
+        o[2 * n * p..3 * n * p].copy_from_slice(&se);
+        o[3 * n * p..4 * n * p].copy_from_slice(&w);
+        o[4 * n * p..].copy_from_slice(&s02);
+    })) {
+        Ok(()) => RB_OK,
+        Err(_) => {
+            set_error("panic in the post-E-M probe");
+            RB_ERR_PANIC
+        }
+    }
+}
+
+/// **`p.adjust` probe.** `method`: 0 holm, 1 hochberg, 2 hommel, 3 bonferroni, 4 BH,
+/// 5 BY, 6 none. `n` is `p.adjust`'s `n` argument.
+///
+/// # Safety
+///
+/// `p_in` and `out` hold `len` doubles.
+#[no_mangle]
+pub unsafe extern "C" fn ancombc2_rb_padjust_probe(
+    len: i64,
+    p_in: *const f64,
+    method: i32,
+    n: f64,
+    out: *mut f64,
+) -> i32 {
+    use ancombc2_core::stats::{p_adjust_n, AdjustMethod};
+    if p_in.is_null() || out.is_null() || len < 0 {
+        set_error("bad p.adjust probe arguments");
+        return RB_ERR_ARGS;
+    }
+    let m = match method {
+        0 => AdjustMethod::Holm,
+        1 => AdjustMethod::Hochberg,
+        2 => AdjustMethod::Hommel,
+        3 => AdjustMethod::Bonferroni,
+        4 => AdjustMethod::Bh,
+        5 => AdjustMethod::By,
+        6 => AdjustMethod::None,
+        _ => {
+            set_error("unknown p.adjust method");
+            return RB_ERR_ARGS;
+        }
+    };
+    match catch_unwind(AssertUnwindSafe(|| {
+        let p = std::slice::from_raw_parts(p_in, len as usize);
+        let r = p_adjust_n(p, m, n);
+        std::slice::from_raw_parts_mut(out, len as usize).copy_from_slice(&r);
+    })) {
+        Ok(()) => RB_OK,
+        Err(_) => {
+            set_error("panic in the p.adjust probe");
+            RB_ERR_PANIC
+        }
+    }
+}
+
 /// **BLAS calibration.** Solve one least-squares problem the way R's `Cdqrls`
 /// does, under a named BLAS, so R can compare the bits with its own `Cdqrls` and
 /// learn which BLAS it is linked to.

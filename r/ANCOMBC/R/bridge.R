@@ -608,3 +608,24 @@ rb_em_stage <- function(which, beta, var_hat, params = NULL) {
   .Call(C_ancombc2_rb_em_stage, as.double(which), as.double(beta), as.double(var_hat),
         if (is.null(params)) NULL else as.double(params), PACKAGE = "ANCOMBC")
 }
+
+#' The post-E-M arithmetic (`ancombc_prep.R:222-246`) in Rust. Matrices are `n_taxa x p`.
+#' @return list(var_bc, var, se, W, s02) with matrices in R's shape.
+rb_post_probe <- function(beta, var_hat, var_delta, s0_perc) {
+  rb_blas_kind()
+  n <- nrow(beta); p <- ncol(beta)
+  o <- .Call(C_ancombc2_rb_post_probe, as.double(as.vector(t(beta))),
+             as.double(as.vector(t(var_hat))), as.double(var_delta),
+             if (is.null(s0_perc)) -1 else as.double(s0_perc), as.double(n), as.double(p),
+             PACKAGE = "ANCOMBC")
+  m <- function(i) matrix(o[(i * n * p + 1):((i + 1) * n * p)], n, p, byrow = TRUE)
+  list(var_bc = m(0), var = m(1), se = m(2), W = m(3), s02 = o[(4 * n * p + 1):(4 * n * p + p)])
+}
+
+#' `p.adjust` in Rust; `method` is one of `p.adjust.methods` without "fdr".
+rb_padjust_probe <- function(p, method, n = length(p)) {
+  k <- match(method, c("holm", "hochberg", "hommel", "bonferroni", "BH", "BY", "none")) - 1L
+  stopifnot(!is.na(k))
+  .Call(C_ancombc2_rb_padjust_probe, as.double(p), as.double(k), as.double(n),
+        PACKAGE = "ANCOMBC")
+}
