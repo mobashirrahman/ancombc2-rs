@@ -4,7 +4,7 @@
 # `NULL`, in which case the caller runs the original R code unchanged. `NULL` is the
 # answer whenever Rust cannot vouch for byte identity:
 #
-#   * the backend is off (`ANCOMBC_RUST` is not "1" and `options(ANCOMBC.rust)` is unset);
+#   * the backend is switched off (`ANCOMBC_RUST=0` or `options(ANCOMBC.rust = FALSE)`);
 #   * the native bridge is not loaded;
 #   * R's BLAS is neither of the two the calibration recognises (`rb_blas_kind()` is NA);
 #   * the problem is large enough (> 10000 samples) for OpenBLAS to thread `ddot`/`daxpy`,
@@ -21,7 +21,12 @@
 .rust_state$declined <- c(lm_fit_all = 0L, sandwich_vcov = 0L, bias_em = 0L)
 
 .rust_enabled <- function() {
-  on <- isTRUE(getOption("ANCOMBC.rust")) || identical(Sys.getenv("ANCOMBC_RUST"), "1")
+  # On by default. Off with `ANCOMBC_RUST=0` or `options(ANCOMBC.rust = FALSE)`; an
+  # explicit option wins over the environment. Every wrapper below still declines to the
+  # original R code whenever Rust cannot vouch for byte identity, so "on" means "Rust
+  # where it is verified", never "Rust at the cost of a different answer".
+  opt <- getOption("ANCOMBC.rust")
+  on <- if (!is.null(opt)) isTRUE(opt) else !identical(Sys.getenv("ANCOMBC_RUST"), "0")
   if (!on) return(FALSE)
   if (is.null(.rust_state$ready)) {
     .rust_state$ready <- tryCatch(isTRUE(rb_available()) && !is.na(rb_blas_kind()),
