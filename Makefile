@@ -562,6 +562,16 @@ post-em-check:
 	    --set-env R_LIBS=$(REPLACEMENT_LIB) \
 	    scripts/check_post_em.R
 
+# S12: R's nmath distribution functions (pt, pf, pbeta / TOMS 708), transcribed
+# into ancombc2-stats::rmath, against the profile's R on ~7.6M points, bit for bit.
+RMATH_CASES ?= $(CURDIR)/target/rmath_cases.bin
+.PHONY: rmath-check
+rmath-check:
+	mkdir -p $(dir $(RMATH_CASES))
+	$(PYTHON) scripts/with_profile_r.py --profile $(PROFILE_JSON) \
+	    scripts/gen_rmath_cases.R $(RMATH_CASES) 200000
+	$(CARGO) run --release -p ancombc2-stats --example rmath_check -- $(RMATH_CASES)
+
 # The bridge's own Rust-side checks, which need no R at all.
 r-bridge-rust-tests:
 	$(CARGO) test --release -p ancombc2-rbridge

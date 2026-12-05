@@ -15,6 +15,7 @@ and the Rust files transcribing them are distributed under the same terms.
 | Rust | Transcribed from (R-4.5.3) |
 | --- | --- |
 | `crates/ancombc2-core/src/matrix/dqrls.rs` (`dqrdc2`, `dqrsl`, `dqrls`, reference `dnrm2`) | `src/appl/dqrdc2.f`, `src/appl/dqrsl.f`, `src/appl/dqrls.f`, `src/extra/blas/blas2.f90` |
+| `crates/ancombc2-stats/src/rmath/` (`pt`, `pf`, `pbeta`, `bratio` and the TOMS 708 helpers, `lbeta`, `gammafn`, `lgammafn`, `lgammacor`, `stirlerr`, `chebyshev_eval`, `sinpi`, `logspace_add`) | `src/nmath/pt.c`, `pf.c`, `pbeta.c`, `toms708.c`, `lbeta.c`, `gamma.c`, `lgamma.c`, `lgammacor.c`, `stirlerr.c`, `chebyshev.c`, `cospi.c`, `pgamma.c` |
 | `crates/ancombc2-core/src/rnum.rs` (`dnorm4`, `r_mean`, `r_var_narm`, `r_quantile7_narm`, `r_sum_narm`) | `src/nmath/dnorm.c`, `src/main/summary.c`, `src/library/stats/src/cov.c`, `src/library/stats/R/quantile.R` |
 
 ## Translation of NLopt

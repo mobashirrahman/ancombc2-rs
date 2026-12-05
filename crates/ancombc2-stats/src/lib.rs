@@ -12,6 +12,7 @@ pub mod ld;
 pub mod nelder_mead;
 pub mod padjust;
 pub mod quantile;
+pub mod rmath;
 
 pub use dist::{
     chisq_lower, chisq_upper, dnorm, erf, erfc, f_upper, pgamma_lower, pgamma_upper, t_two_sided,

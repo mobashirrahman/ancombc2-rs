@@ -1,0 +1,11 @@
+mkdir -p /scratch/mdra00001/ancom-bc2-rust/target/
+python3 scripts/with_profile_r.py --profile validation/exact/profiles/linux-r453-openblas.json \
+    scripts/gen_rmath_cases.R /scratch/mdra00001/ancom-bc2-rust/target/rmath_cases.bin 200000
+wrote 7600086 records to /scratch/mdra00001/ancom-bc2-rust/target/rmath_cases.bin
+cargo run --release -p ancombc2-stats --example rmath_check -- /scratch/mdra00001/ancom-bc2-rust/target/rmath_cases.bin
+    Finished `release` profile [optimized] target(s) in 0.17s
+     Running `target/release/examples/rmath_check /scratch/mdra00001/ancom-bc2-rust/target/rmath_cases.bin`
+pt       3600080 records,       0 differ
+pf        800006 records,       0 differ
+pbeta    3200000 records,       0 differ
+RMATH CHECK: PASS (every value bit-identical to R)
