@@ -510,7 +510,8 @@ rb_row_sums_na_rm <- function(x) base::rowSums(x, na.rm = TRUE)
   })
 }
 
-#' Which BLAS family is R linked to, by bit-for-bit calibration against `Cdqrls`.
+#' Which BLAS family is R linked to, by bit-for-bit calibration against `Cdqrls`
+#' (through `stats::.lm.fit`, its exported entry point).
 #'
 #' @return `0L` (netlib reference), `1L` (OpenBLAS Haswell/Zen kernels) or `NA_integer_`
 #'   when neither reproduces R's own `Cdqrls` on every case. The answer is cached
@@ -519,7 +520,7 @@ rb_blas_kind <- function() {
   if (!is.null(.rb_state$kind)) return(.rb_state$kind)
   battery <- .rb_battery()
   r_ref <- lapply(battery, function(b) {
-    z <- .Call(stats:::C_Cdqrls, b$x, b$y, 1e-7, FALSE)
+    z <- stats::.lm.fit(b$x, b$y, tol = 1e-7)  # the exported wrapper of Cdqrls
     list(coef = z$coefficients, resid = z$residuals, rank = z$rank)
   })
   bits <- function(v) serialize(as.double(v), NULL, ascii = FALSE, xdr = FALSE, version = 3)

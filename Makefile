@@ -360,7 +360,8 @@ exact-env-check:
 # depend on its thread count, so the profile pins one BLAS thread.
 DQRLS_BLAS ?= haswell
 DQRLS_CASES ?= $(CURDIR)/validation/exact/evidence/dqrls_cases_$(PROFILE).bin
-.PHONY: dqrls-vs-r fit-stages mle-trace sandwich-check bias-em-check post-em-check exact-trend
+.PHONY: dqrls-vs-r fit-stages mle-trace sandwich-check bias-em-check post-em-check exact-trend \
+        replacement-archive replacement-standalone
 dqrls-vs-r:
 	OPENBLAS_NUM_THREADS=1 $(PYTHON) scripts/with_profile_r.py --profile $(PROFILE_JSON) \
 	    scripts/make_dqrls_cases.R $(DQRLS_CASES)
@@ -447,6 +448,33 @@ replacement-build:
 	mkdir -p $(REPLACEMENT_LIB)
 	$(PYTHON) scripts/with_profile_r.py --profile $(PROFILE_JSON) --r-cmd \
 	    R CMD INSTALL --library=$(REPLACEMENT_LIB) r/ANCOMBC
+
+# S20: the distributable archive. `replacement-archive` stages the package with its
+# Rust sources, Cargo.lock and vendored crates (scripts/stage_rust_sources.sh) and
+# runs R CMD build. `replacement-standalone` installs that archive outside the
+# checkout, offline and with an empty CARGO_HOME, into a fresh timestamped library
+# (never reused, so nothing is deleted), and fails if cargo fetched any crate.
+ARCHIVE_DIR ?= $(CURDIR)/target/r-archive
+ifndef STANDALONE_DIR
+STANDALONE_DIR := $(CURDIR)/target/r-standalone/$(shell date +%Y%m%dT%H%M%S)
+endif
+R_CMD_ARGV = $(shell $(PYTHON) -c "import json,shlex;print(shlex.join(json.load(open('$(PROFILE_JSON)'))['runtime']['r_cmd_argv']))")
+CARGO_BIN_DIR = $(dir $(shell rustup which cargo 2>/dev/null || command -v cargo))
+
+replacement-archive:
+	scripts/stage_rust_sources.sh $(ARCHIVE_DIR) $(R_CMD_ARGV)
+	sha256sum $(ARCHIVE_DIR)/ANCOMBC_*.tar.gz
+
+replacement-standalone: replacement-archive
+	mkdir -p $(STANDALONE_DIR)/lib $(STANDALONE_DIR)/cargo-home $(STANDALONE_DIR)/work
+	cp $(ARCHIVE_DIR)/ANCOMBC_*.tar.gz $(STANDALONE_DIR)/work/
+	cd $(STANDALONE_DIR)/work && env -u R_LIBS -u R_LIBS_USER \
+	    CARGO_HOME=$(STANDALONE_DIR)/cargo-home CARGO_NET_OFFLINE=true \
+	    PATH=$(CARGO_BIN_DIR):$$PATH \
+	    $(R_CMD_ARGV) CMD INSTALL --library=$(STANDALONE_DIR)/lib ANCOMBC_*.tar.gz
+	@test -z "$$(find $(STANDALONE_DIR)/cargo-home -name '*.crate')" \
+	    || { echo "standalone install fetched crates from a registry"; exit 1; }
+	@echo "standalone library: $(STANDALONE_DIR)/lib"
 
 replacement-check:
 	$(PYTHON) scripts/with_profile_r.py --profile $(PROFILE_JSON) \

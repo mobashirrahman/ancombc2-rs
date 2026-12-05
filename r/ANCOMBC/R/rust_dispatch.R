@@ -101,13 +101,18 @@ rb_backend_counts <- function() list(ran = .rust_state$calls, declined = .rust_s
   c(delta_em = got$out[1L], delta_wls = got$out[2L], var_delta = got$out[3L])
 }
 
+# The per-process backend report (ANCOMBC_RUST_REPORT=1): one stderr line at exit,
+# which the exact harness reads from each candidate arm. A diagnostic for the
+# harness, not a startup message.
+.rust_report <- function(e) {
+  kv <- function(v) paste(sprintf("%s=%d", names(v), v), collapse = " ")
+  cat(sprintf("ANCOMBC-RUST-BACKEND ran %s declined %s\n", kv(e$calls), kv(e$declined)),
+      file = stderr())
+}
+
 .onLoad <- function(libname, pkgname) {
   if (identical(Sys.getenv("ANCOMBC_RUST_REPORT"), "1")) {
-    reg.finalizer(.rust_state, function(e) {
-      kv <- function(v) paste(sprintf("%s=%d", names(v), v), collapse = " ")
-      cat(sprintf("ANCOMBC-RUST-BACKEND ran %s declined %s\n", kv(e$calls), kv(e$declined)),
-          file = stderr())
-    }, onexit = TRUE)
+    reg.finalizer(.rust_state, .rust_report, onexit = TRUE)
   }
 }
 

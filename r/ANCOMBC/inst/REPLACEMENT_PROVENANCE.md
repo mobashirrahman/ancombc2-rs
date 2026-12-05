@@ -39,7 +39,7 @@ upstream files keep their own terms, recorded in `X-Upstream-License`.
 
 | file | why |
 | --- | --- |
-| `DESCRIPTION` | the upstream fields verbatim except `License` (see above), plus `X-Replacement-Of`, `X-Build-Provenance` and `X-Upstream-License`, so the installed package does not misrepresent its build provenance. |
+| `DESCRIPTION` | the upstream fields verbatim except `License` (see above), plus `SystemRequirements` (Cargo, rustc, GNU make: the Rust bridge is compiled at install), `X-Replacement-Of`, `X-Build-Provenance` and `X-Upstream-License`, so the installed package does not misrepresent its build provenance. |
 | `inst/REPLACEMENT_PROVENANCE.md` | this file. Its presence is what lets `scripts/exact_runner.R` refuse to run the original under the candidate's name. |
 | `inst/UPSTREAM_MANIFEST.sha256` | the per-file provenance record, with a verification script. |
 | `NAMESPACE` | upstream's, plus one `useDynLib(ANCOMBC, .registration = TRUE)` line. The only change to a retained upstream file, and the reason is in the next section. |

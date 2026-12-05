@@ -13,6 +13,8 @@ if (!ANCOMBC:::rb_available()) {
 }
 
 src <- system.file("tests", "bridge_selftest.R", package = "ANCOMBC")
+# Under `R CMD check` the package's tests/ directory is the working directory.
+if (!nzchar(src) && file.exists("bridge_selftest.R")) src <- normalizePath("bridge_selftest.R")
 if (!nzchar(src)) {
   # `tests/` is not installed, so run the file from the source tree when there is
   # one, and otherwise say so rather than passing silently.

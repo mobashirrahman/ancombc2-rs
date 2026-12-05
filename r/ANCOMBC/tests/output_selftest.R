@@ -43,6 +43,12 @@ same_bytes <- function(x, y) {
 }
 
 payload_path <- Sys.getenv("ANCOMBC_PAYLOAD_RDS", "validation/exact/payloads/tiny-defaults.rds")
+# Under `R CMD check` the working directory is the package's tests/, which ships a
+# byte-identical copy of the checkout's payload (3 KB) so the checks run there too.
+if (!nzchar(Sys.getenv("ANCOMBC_PAYLOAD_RDS")) && !file.exists(payload_path) &&
+    file.exists("tiny-defaults.rds")) {
+  payload_path <- "tiny-defaults.rds"
+}
 if (!file.exists(payload_path)) {
   cat(sprintf("FAIL  the payload fixture %s does not exist\n", payload_path))
   cat("       These payloads are captured from the pinned original and are not\n",
