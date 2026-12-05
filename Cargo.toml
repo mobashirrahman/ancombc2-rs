@@ -14,7 +14,7 @@ members = [
 version = "0.1.0"
 edition = "2021"
 rust-version = "1.75"
-license = "Artistic-2.0"
+license = "GPL-2.0-or-later"
 repository = "https://github.com/FrederickHuangLin/ANCOMBC"
 authors = ["ancombc2-rs contributors"]
 

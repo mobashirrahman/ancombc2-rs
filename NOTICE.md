@@ -2,14 +2,15 @@
 
 This file records which code in this repository is a translation of, or was written
 against, third-party source, and under what terms that source is distributed. **It
-flags an open licensing decision for the maintainer** (see "Open decision").
+records the licensing decision** (see "Licensing decision").
 
 ## Translations of R's own sources
 
 The "exact replacement" work (`IMPROVED_PLAN.md`) reproduces R's arithmetic
 bit for bit, and for that the routines below are statement-for-statement
 transcriptions of files in the R 4.5.3 distribution. R's own sources are licensed
-**GPL-2.0-or-later** (GPL-2 | GPL-3), copyright the R Core Team and contributors.
+**GPL-2.0-or-later** (GPL-2 | GPL-3), copyright the R Core Team and contributors,
+and the Rust files transcribing them are distributed under the same terms.
 
 | Rust | Transcribed from (R-4.5.3) |
 | --- | --- |
@@ -42,17 +43,12 @@ transcriptions of files in the R 4.5.3 distribution. R's own sources are license
 `reference/ANCOMBC/` and `r/ANCOMBC/` carry the upstream package's R sources
 (Artistic-2.0, as the upstream `DESCRIPTION` states).
 
-## Open decision (maintainer)
+## Licensing decision (2026-12-05)
 
-The workspace and the R wrapper declare **Artistic-2.0**. GPL-2.0-or-later code cannot
-be relicensed under Artistic-2.0, so the two R-derived rows above are not covered by
-the current declaration. Artistic-2.0 is GPL-compatible, so the straightforward
-resolution is to license the *combined* Rust workspace as **GPL-2.0-or-later** (and keep
-the Artistic-2.0 text for the vendored upstream R code). The alternative is to remove the
-R-derived transcriptions and obtain the same arithmetic by calling R at run time, as the
-row-reduction and `XTX_inv` seams already do; that keeps the Rust code free of R's
-sources but gives up speed on those stages.
-
-**Do not publish a release until this is decided.** No further R C/Fortran sources
-(for example `toms708.c` for an exact `pt`, or `pgamma.c` for `pchisq`) should be
-transcribed until it is.
+The maintainer decided to license the Rust workspace under **GPL-2.0-or-later**,
+so R's own sources may be transcribed. Crates with no GPL-derived code
+(`ancombc2-io`, `ancombc2-sim`) are additionally offered under MIT
+(`GPL-2.0-or-later OR MIT`). The NLopt transcription keeps its MIT notice above.
+The replacement R package links the bridge and is therefore declared
+`GPL (>= 2)`; its retained upstream R sources keep Artistic-2.0, which is
+GPL-compatible. Licence texts are in `LICENSES/`; the summary is `LICENSE`.

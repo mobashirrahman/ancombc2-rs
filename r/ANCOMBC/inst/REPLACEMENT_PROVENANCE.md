@@ -27,14 +27,19 @@ with no edits. `inst/UPSTREAM_MANIFEST.sha256` lists every file in this package
 with the SHA-256 of the copy here and of the pinned checkout, and marks which
 files upstream's own digest list covers.
 
-Attribution is unchanged: `Authors@R`, `License` and `inst/CITATION` are
-upstream's. This build adds no licence terms and removes none.
+Attribution is unchanged: `Authors@R` and `inst/CITATION` are upstream's, and
+the retained upstream R sources stay under upstream's Artistic-2.0. The
+`License` field is `GPL (>= 2)` because the package as built links the Rust
+bridge, which contains statement-for-statement transcriptions of R's own
+GPL-2.0-or-later sources (see the repository's `NOTICE.md`). Artistic-2.0 is
+GPL-compatible, so the combined package is distributed under the GPL while the
+upstream files keep their own terms, recorded in `X-Upstream-License`.
 
 ## What this build adds
 
 | file | why |
 | --- | --- |
-| `DESCRIPTION` | the upstream fields verbatim, plus `X-Replacement-Of`, `X-Build-Provenance` and `X-Upstream-License`, so the installed package does not misrepresent its build provenance. |
+| `DESCRIPTION` | the upstream fields verbatim except `License` (see above), plus `X-Replacement-Of`, `X-Build-Provenance` and `X-Upstream-License`, so the installed package does not misrepresent its build provenance. |
 | `inst/REPLACEMENT_PROVENANCE.md` | this file. Its presence is what lets `scripts/exact_runner.R` refuse to run the original under the candidate's name. |
 | `inst/UPSTREAM_MANIFEST.sha256` | the per-file provenance record, with a verification script. |
 | `NAMESPACE` | upstream's, plus one `useDynLib(ANCOMBC, .registration = TRUE)` line. The only change to a retained upstream file, and the reason is in the next section. |
