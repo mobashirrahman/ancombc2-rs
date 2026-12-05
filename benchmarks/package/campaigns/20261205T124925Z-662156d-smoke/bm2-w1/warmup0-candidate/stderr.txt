@@ -1,0 +1,8 @@
+The imported data is in a generic 'matrix'/'data.frame' format.
+Loading required package: foreach
+Loading required package: rngtools
+Sensitivity analysis is currently turned off.
+Since sensitivity analysis is essential for reducing false positives,
+it is highly recommended to enable it unless your primary focus is power.
+Are you sure you want to proceed without it?
+ANCOMBC-RUST-BACKEND ran lm_fit_all=5 sandwich_vcov=2 bias_em=8 primary=1 global_F=1 pairwise=1 declined lm_fit_all=0 sandwich_vcov=0 bias_em=0

@@ -27,6 +27,7 @@
 # scripts/verify_profile.py uses, so there is one definition of "same package".
 # This script stays on base R so a missing package cannot stop the capture.
 
+t_start <- proc.time()[["elapsed"]]
 args <- commandArgs(trailingOnly = TRUE)
 opt <- list()
 i <- 1L
@@ -185,6 +186,29 @@ call_args <- input$args
 # different, shifted call. "named" keeps them.
 if (identical(input$call_style %||% "named", "positional")) names(call_args) <- NULL
 
+# Stage boundaries (ANCOMBC_STAGE_TIMING=1, set by scripts/bench_pkg.py): the
+# first `.ancombc2_core` call is the primary analysis ("kernel"); everything after
+# its return is sensitivity analysis and assembly. Both packages keep upstream's
+# internal names, so the same boundary is placed in both arms. The tracer is a
+# closure carried inside the traced call: nothing is written to the global
+# environment, which is part of the compared post-call state.
+stage <- new.env()
+stage$enter <- NA_real_
+stage$exit <- NA_real_
+stage$calls <- 0L
+if (identical(Sys.getenv("ANCOMBC_STAGE_TIMING"), "1") && identical(input$fn, "ancombc2") &&
+    exists(".ancombc2_core", envir = asNamespace("ANCOMBC"), inherits = FALSE)) {
+  on_enter <- function() {
+    stage$calls <- stage$calls + 1L
+    if (is.na(stage$enter)) stage$enter <- proc.time()[["elapsed"]]
+  }
+  on_exit <- function() {
+    if (is.na(stage$exit)) stage$exit <- proc.time()[["elapsed"]]
+  }
+  suppressMessages(trace(".ancombc2_core", where = asNamespace("ANCOMBC"), print = FALSE,
+                         tracer = bquote(.(on_enter)()), exit = bquote(.(on_exit)())))
+}
+
 outcome <- "success"
 err_obj <- NULL
 t0 <- proc.time()[["elapsed"]]
@@ -199,6 +223,13 @@ result <- withCallingHandlers(
   message = record
 )
 t1 <- proc.time()[["elapsed"]]
+# This process's own peak resident set (kB) as the kernel records it. Workers
+# (n_cl > 1) are separate processes and are NOT in it; the benchmark driver
+# samples the process tree for those and labels that figure as a diagnostic.
+vm_hwm_kb <- tryCatch({
+  st <- readLines("/proc/self/status", warn = FALSE)
+  as.numeric(sub("^VmHWM:\\s*([0-9]+) kB$", "\\1", grep("^VmHWM:", st, value = TRUE)))
+}, error = function(e) NA_real_)
 
 after <- observe()
 
@@ -239,6 +270,19 @@ writeLines(
     sprintf("export_names=%s", paste(sort(getNamespaceExports("ANCOMBC")),
                                      collapse = ",")),
     sprintf("n_conditions=%d", length(cond_log)),
+    sprintf("call_seconds=%.6f", t1 - t0),
+    sprintf("kernel_seconds=%s", if (is.na(stage$exit)) "NA" else sprintf("%.6f", stage$exit - stage$enter)),
+    sprintf("post_kernel_seconds=%s", if (is.na(stage$exit)) "NA" else sprintf("%.6f", t1 - stage$exit)),
+    sprintf("core_calls_main_process=%d", stage$calls),
+    # Work-presence evidence for the benchmark driver: which result tables exist
+    # and how many sensitivity columns the primary table carries.
+    sprintf("result_tables=%s", if (is.list(result))
+      paste(names(result)[!vapply(result, is.null, logical(1))], collapse = ",") else ""),
+    sprintf("passed_ss_columns=%d", if (is.list(result) && is.data.frame(result$res))
+      sum(grepl("^passed_ss", names(result$res))) else 0L),
+    sprintf("pre_call_seconds=%.6f", t0 - t_start),
+    sprintf("vm_hwm_kb=%s", format(vm_hwm_kb, scientific = FALSE)),
+    sprintf("n_cl=%s", if (is.null(call_args$n_cl)) "default" else format(call_args$n_cl)),
     sprintf("r_version=%s", R.version.string),
     sprintf("r_platform=%s", R.version$platform),
     sprintf("blas=%s", tryCatch(extSoftVersion()[["BLAS"]],

@@ -1,0 +1,106 @@
+{
+  "schema": "ancombc2-bench-campaign/1",
+  "campaign_id": "20261205T124925Z-662156d-smoke",
+  "cases": [
+    {
+      "case": "bm1-w1",
+      "workers": 1,
+      "exact": true,
+      "problems": [],
+      "median_kernel_seconds": {
+        "original": 0.2445,
+        "candidate": 0.07100000000000001
+      },
+      "median_post_kernel_seconds": {
+        "original": 0.0,
+        "candidate": 0.0005
+      },
+      "valid": true,
+      "median_call_seconds": {
+        "original": 0.2645,
+        "candidate": 0.091
+      },
+      "median_vm_hwm_kb": {
+        "original": 340556.0,
+        "candidate": 309090.0
+      },
+      "speedup_call": 2.906593406593407,
+      "speedup_kernel": 3.4436619718309855
+    },
+    {
+      "case": "bm1-defaults",
+      "workers": 1,
+      "exact": true,
+      "problems": [],
+      "median_kernel_seconds": {
+        "original": 0.218,
+        "candidate": 0.0625
+      },
+      "median_post_kernel_seconds": {
+        "original": 1.188,
+        "candidate": 0.2365
+      },
+      "valid": true,
+      "median_call_seconds": {
+        "original": 1.4325,
+        "candidate": 0.3255
+      },
+      "median_vm_hwm_kb": {
+        "original": 395780.0,
+        "candidate": 374474.0
+      },
+      "speedup_call": 4.400921658986175,
+      "speedup_kernel": 3.488
+    },
+    {
+      "case": "bm2-w1",
+      "workers": 1,
+      "exact": true,
+      "problems": [],
+      "median_kernel_seconds": {
+        "original": 0.744,
+        "candidate": 0.23
+      },
+      "median_post_kernel_seconds": {
+        "original": 0.0,
+        "candidate": 0.0
+      },
+      "valid": true,
+      "median_call_seconds": {
+        "original": 0.827,
+        "candidate": 0.3115
+      },
+      "median_vm_hwm_kb": {
+        "original": 405756.0,
+        "candidate": 357892.0
+      },
+      "speedup_call": 2.654895666131621,
+      "speedup_kernel": 3.234782608695652
+    },
+    {
+      "case": "bm2-w8",
+      "workers": 8,
+      "exact": true,
+      "problems": [],
+      "median_kernel_seconds": {
+        "original": 3.301,
+        "candidate": 3.047
+      },
+      "median_post_kernel_seconds": {
+        "original": 0.066,
+        "candidate": 0.0655
+      },
+      "valid": true,
+      "median_call_seconds": {
+        "original": 3.6310000000000002,
+        "candidate": 3.3725
+      },
+      "median_vm_hwm_kb": {
+        "original": 359646.0,
+        "candidate": 372176.0
+      },
+      "speedup_call": 1.0766493699036324,
+      "speedup_kernel": 1.083360682638661
+    }
+  ]
+}

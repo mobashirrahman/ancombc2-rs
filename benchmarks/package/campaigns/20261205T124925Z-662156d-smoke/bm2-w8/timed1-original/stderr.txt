@@ -1,0 +1,5 @@
+The imported data is in a generic 'matrix'/'data.frame' format.
+Sensitivity analysis is currently turned off.
+Since sensitivity analysis is essential for reducing false positives,
+it is highly recommended to enable it unless your primary focus is power.
+Are you sure you want to proceed without it?

@@ -361,6 +361,7 @@ exact-env-check:
 DQRLS_BLAS ?= haswell
 DQRLS_CASES ?= $(CURDIR)/validation/exact/evidence/dqrls_cases_$(PROFILE).bin
 .PHONY: dqrls-vs-r fit-stages mle-trace sandwich-check bias-em-check post-em-check exact-trend \
+        bench-cases bench-inputs bench-validate bench-campaign \
         replacement-archive replacement-standalone
 dqrls-vs-r:
 	OPENBLAS_NUM_THREADS=1 $(PYTHON) scripts/with_profile_r.py --profile $(PROFILE_JSON) \
@@ -515,6 +516,37 @@ exact-trend:
 	    --repeats $(or $(REPEATS),2) \
 	    $(if $(OUT),--out $(OUT),) \
 	    --json-out $(or $(JSON_OUT),validation/exact/two_arm_trend.json)
+
+# S15/S16: package-vs-package benchmarks. Each dataset's config becomes ONE
+# argument object both arms load (scripts/make_bench_cases.py, then the exact input
+# builder); scripts/bench_pkg.py times both installed packages under the exact
+# harness's launch, checks every run's result digest, and scores a ratio only for
+# a valid case. BENCH_CASES selects cases (default: all built); inputs are rebuilt,
+# not committed (bm5 alone is 10^8 cells).
+BENCH_CASES ?=
+bench-cases:
+	$(PYTHON) scripts/make_bench_cases.py
+
+bench-inputs: bench-cases
+	$(PYTHON) scripts/with_profile_r.py --profile $(PROFILE_JSON) \
+	    scripts/make_exact_inputs.R --spec benchmarks/package/fixtures_bench.json \
+	    --out-dir benchmarks/package/inputs --index benchmarks/package/inputs/built.json \
+	    $(if $(BENCH_CASES),--only $(BENCH_CASES),)
+
+# The driver's own negative checks (judge + synthetic process-tree sampler), then a
+# small paired smoke campaign. Needs `make bench-inputs` (it does not rebuild a
+# subset: --only rewrites built.json with just those cases).
+bench-validate:
+	$(PYTHON) scripts/bench_pkg.py --selftest
+	@test -f benchmarks/package/inputs/built.json || { echo "run make bench-inputs first"; exit 1; }
+	$(PYTHON) scripts/bench_pkg.py --profile $(PROFILE_JSON) \
+	    --cases bm1-w1,bm1-defaults,bm2-w1,bm2-w8 --repeats 2 --warmups 1 --label smoke
+
+bench-campaign:
+	$(PYTHON) scripts/bench_pkg.py --profile $(PROFILE_JSON) \
+	    $(if $(BENCH_CASES),--cases $(BENCH_CASES),) \
+	    --repeats $(or $(REPEATS),3) --warmups $(or $(WARMUPS),1) \
+	    $(if $(LABEL),--label $(LABEL),)
 
 # The 25-case `small` set, as its own campaign with its own observed file. Used as
 # the quick regression after a task that touched the installed package; the full
