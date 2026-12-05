@@ -170,6 +170,7 @@ def run_once(profile: dict, arm: str, case_id: str, inp: Path, out: Path,
     extra["ANCOMBC_RUST_REPORT"] = "1"
     extra["ANCOMBC_STAGE_TIMING"] = "0" if NO_STAGE_TIMING else "1"
     argv, env = arm_command(profile, arm, inp, out, extra)
+    load_before = os.getloadavg()[0]
     t0 = time.perf_counter()
     t_epoch = time.time()
     proc = subprocess.Popen(argv, cwd=str(REPO), env=env, stdout=subprocess.PIPE,
@@ -196,6 +197,7 @@ def run_once(profile: dict, arm: str, case_id: str, inp: Path, out: Path,
         "call_seconds": float(meta["call_seconds"]) if "call_seconds" in meta else None,
         "pre_call_seconds": float(meta["pre_call_seconds"]) if "pre_call_seconds" in meta else None,
         "wall_seconds": wall,
+        "loadavg_1m_before": load_before, "loadavg_1m_after": os.getloadavg()[0],
         "kernel_seconds": float(meta["kernel_seconds"]) if meta.get("kernel_seconds", "NA") != "NA" else None,
         "post_kernel_seconds": float(meta["post_kernel_seconds"]) if meta.get("post_kernel_seconds", "NA") != "NA" else None,
         "core_calls_main_process": int(meta.get("core_calls_main_process", "0") or 0),

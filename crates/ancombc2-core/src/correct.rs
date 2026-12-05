@@ -117,10 +117,17 @@ fn sampling_fraction_one(
             }
         }
         let fit = crate::reduce::long_double_reduce(&prods, None);
-        terms.push(yv - fit);
+        // `colMeans(na.rm = TRUE)` skips every NaN term, including a finite `y`
+        // whose fit is NaN (opposite infinities in the row sum).
+        let term = yv - fit;
+        if !term.is_nan() {
+            terms.push(term);
+        }
     }
     if terms.is_empty() {
-        f64::NAN
+        // R divides the `long double` sum by a zero count: x87's default NaN, which
+        // has the sign bit set (`ff f8 00 ...` under `writeBin`), not `f64::NAN`.
+        f64::from_bits(0xfff8_0000_0000_0000)
     } else {
         crate::reduce::long_double_reduce(&terms, Some(terms.len()))
     }

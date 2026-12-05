@@ -360,7 +360,7 @@ exact-env-check:
 # depend on its thread count, so the profile pins one BLAS thread.
 DQRLS_BLAS ?= haswell
 DQRLS_CASES ?= $(CURDIR)/validation/exact/evidence/dqrls_cases_$(PROFILE).bin
-.PHONY: dqrls-vs-r fit-stages mle-trace sandwich-check bias-em-check post-em-check exact-trend \
+.PHONY: dqrls-vs-r fit-stages mle-trace sandwich-check bias-em-check theta-hat-check post-em-check exact-trend \
         bench-cases bench-inputs bench-validate bench-campaign \
         replacement-archive replacement-standalone
 dqrls-vs-r:
@@ -629,6 +629,12 @@ bias-em-check:
 	$(PYTHON) scripts/with_profile_r.py --profile $(PROFILE_JSON) \
 	    --set-env R_LIBS=$(REPLACEMENT_LIB) \
 	    scripts/check_bias_em.R
+
+# The Rust sampling fractions and the sanity-check fast path against the original code.
+theta-hat-check:
+	$(PYTHON) scripts/with_profile_r.py --profile $(PROFILE_JSON) \
+	    --set-env R_LIBS=$(REPLACEMENT_LIB) \
+	    scripts/check_theta_hat.R
 
 # S12 (part): post-E-M arithmetic and p.adjust against the pinned statements / stats::p.adjust.
 post-em-check:

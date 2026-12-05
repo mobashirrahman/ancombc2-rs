@@ -1,0 +1,400 @@
+{
+  "schema": "ancombc2-bench-report/1",
+  "campaign_id": "20261205T124925Z-662156d-smoke",
+  "certified": false,
+  "protocol_ok": false,
+  "git_dirty": true,
+  "contended_runs": 0,
+  "gates": {
+    "P1": {
+      "target": ">= 3x bm5 one-worker kernel",
+      "case": "bm5-w1",
+      "estimate": null,
+      "status": "not-measured"
+    },
+    "P2": {
+      "target": ">= 2x one-worker complete call on bm4, bm5, bm6",
+      "estimates": {
+        "bm4-w1": null,
+        "bm5-w1": null,
+        "bm6-w1": null
+      },
+      "status": "not-measured"
+    },
+    "P3": {
+      "target": ">= 5x bm6 sensitivity stage at 16 workers",
+      "status": "blocked (ENV-1)",
+      "diagnostic_bm6_w8_post_kernel": null
+    },
+    "P4": {
+      "target": "<= 70% of original peak cgroup memory on bm5 at 1 and 16 workers",
+      "status": "blocked (ENV-2: no cgroup v2 delegation)",
+      "diagnostic_bm5_w1_vm_hwm_ratio": null
+    },
+    "P5": {
+      "target": "T(1)/(16 T(16)) >= 0.70 on bm5 and bm6",
+      "status": "blocked (ENV-1)"
+    }
+  },
+  "cases": {
+    "bm1-w1": {
+      "valid": true,
+      "problems": [],
+      "workers": 1,
+      "call_seconds": {
+        "point": 2.906593406593407,
+        "ci95": [
+          2.838709677419355,
+          2.977528089887641
+        ],
+        "n_pairs": 2,
+        "original": {
+          "median": 0.2645,
+          "iqr": [
+            0.26425,
+            0.26475000000000004
+          ]
+        },
+        "candidate": {
+          "median": 0.091,
+          "iqr": [
+            0.09,
+            0.092
+          ]
+        }
+      },
+      "kernel_seconds": {
+        "point": 3.4436619718309855,
+        "ci95": [
+          3.3888888888888893,
+          3.4999999999999996
+        ],
+        "n_pairs": 2,
+        "original": {
+          "median": 0.2445,
+          "iqr": [
+            0.24425,
+            0.24475
+          ]
+        },
+        "candidate": {
+          "median": 0.07100000000000001,
+          "iqr": [
+            0.07050000000000001,
+            0.0715
+          ]
+        }
+      },
+      "post_kernel_seconds": {
+        "point": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "n_pairs": 1,
+        "original": {
+          "median": 0.0,
+          "iqr": [
+            0.0,
+            0.0
+          ]
+        },
+        "candidate": {
+          "median": 0.001,
+          "iqr": [
+            0.001,
+            0.001
+          ]
+        }
+      },
+      "pre_call_seconds": {
+        "point": 0.9952394287314478,
+        "ci95": [
+          0.9910364145658264,
+          0.9994400895856662
+        ],
+        "n_pairs": 2,
+        "original": {
+          "median": 1.777,
+          "iqr": [
+            1.773,
+            1.781
+          ]
+        },
+        "candidate": {
+          "median": 1.7854999999999999,
+          "iqr": [
+            1.78525,
+            1.7857500000000002
+          ]
+        }
+      },
+      "vm_hwm_ratio_median": 0.9076040424230415
+    },
+    "bm1-defaults": {
+      "valid": true,
+      "problems": [],
+      "workers": 1,
+      "call_seconds": {
+        "point": 4.400921658986175,
+        "ci95": [
+          4.3993808049535605,
+          4.402439024390244
+        ],
+        "n_pairs": 2,
+        "original": {
+          "median": 1.4325,
+          "iqr": [
+            1.42675,
+            1.43825
+          ]
+        },
+        "candidate": {
+          "median": 0.3255,
+          "iqr": [
+            0.32425000000000004,
+            0.32675
+          ]
+        }
+      },
+      "kernel_seconds": {
+        "point": 3.488,
+        "ci95": [
+          3.4603174603174605,
+          3.5161290322580645
+        ],
+        "n_pairs": 2,
+        "original": {
+          "median": 0.218,
+          "iqr": [
+            0.218,
+            0.218
+          ]
+        },
+        "candidate": {
+          "median": 0.0625,
+          "iqr": [
+            0.06225,
+            0.06275
+          ]
+        }
+      },
+      "post_kernel_seconds": {
+        "point": 5.023255813953488,
+        "ci95": [
+          5.004255319148936,
+          5.042016806722689
+        ],
+        "n_pairs": 2,
+        "original": {
+          "median": 1.188,
+          "iqr": [
+            1.182,
+            1.194
+          ]
+        },
+        "candidate": {
+          "median": 0.2365,
+          "iqr": [
+            0.23575,
+            0.23725
+          ]
+        }
+      },
+      "pre_call_seconds": {
+        "point": 0.9927272727272727,
+        "ci95": [
+          0.9828539823008848,
+          1.0028296547821167
+        ],
+        "n_pairs": 2,
+        "original": {
+          "median": 1.7745,
+          "iqr": [
+            1.77325,
+            1.77575
+          ]
+        },
+        "candidate": {
+          "median": 1.7875,
+          "iqr": [
+            1.77725,
+            1.7977500000000002
+          ]
+        }
+      },
+      "vm_hwm_ratio_median": 0.9461670711776269
+    },
+    "bm2-w1": {
+      "valid": true,
+      "problems": [],
+      "workers": 1,
+      "call_seconds": {
+        "point": 2.654895666131621,
+        "ci95": [
+          2.644230769230769,
+          2.665594855305466
+        ],
+        "n_pairs": 2,
+        "original": {
+          "median": 0.827,
+          "iqr": [
+            0.8259999999999998,
+            0.8280000000000001
+          ]
+        },
+        "candidate": {
+          "median": 0.3115,
+          "iqr": [
+            0.31125,
+            0.31174999999999997
+          ]
+        }
+      },
+      "kernel_seconds": {
+        "point": 3.234782608695652,
+        "ci95": [
+          3.2217391304347824,
+          3.2478260869565214
+        ],
+        "n_pairs": 2,
+        "original": {
+          "median": 0.744,
+          "iqr": [
+            0.7424999999999999,
+            0.7455
+          ]
+        },
+        "candidate": {
+          "median": 0.23,
+          "iqr": [
+            0.23,
+            0.23
+          ]
+        }
+      },
+      "pre_call_seconds": {
+        "point": 0.9966178128523112,
+        "ci95": [
+          0.9955156950672646,
+          0.9977324263038548
+        ],
+        "n_pairs": 2,
+        "original": {
+          "median": 1.768,
+          "iqr": [
+            1.764,
+            1.772
+          ]
+        },
+        "candidate": {
+          "median": 1.774,
+          "iqr": [
+            1.769,
+            1.7790000000000001
+          ]
+        }
+      },
+      "vm_hwm_ratio_median": 0.8820374797672871
+    },
+    "bm2-w8": {
+      "valid": true,
+      "problems": [],
+      "workers": 8,
+      "call_seconds": {
+        "point": 1.0766493699036324,
+        "ci95": [
+          1.0515734265734267,
+          1.1026260187141563
+        ],
+        "n_pairs": 2,
+        "original": {
+          "median": 3.6310000000000002,
+          "iqr": [
+            3.62,
+            3.642
+          ]
+        },
+        "candidate": {
+          "median": 3.3725,
+          "iqr": [
+            3.34275,
+            3.40225
+          ]
+        }
+      },
+      "kernel_seconds": {
+        "point": 1.083360682638661,
+        "ci95": [
+          1.0563788659793814,
+          1.1113712374581939
+        ],
+        "n_pairs": 2,
+        "original": {
+          "median": 3.301,
+          "iqr": [
+            3.29,
+            3.312
+          ]
+        },
+        "candidate": {
+          "median": 3.047,
+          "iqr": [
+            3.0185000000000004,
+            3.0755000000000003
+          ]
+        }
+      },
+      "post_kernel_seconds": {
+        "point": 1.0076335877862594,
+        "ci95": [
+          1.0,
+          1.0151515151515151
+        ],
+        "n_pairs": 2,
+        "original": {
+          "median": 0.066,
+          "iqr": [
+            0.0655,
+            0.0665
+          ]
+        },
+        "candidate": {
+          "median": 0.0655,
+          "iqr": [
+            0.06525,
+            0.06575
+          ]
+        }
+      },
+      "pre_call_seconds": {
+        "point": 0.9797839933536416,
+        "ci95": [
+          0.9745434421693414,
+          0.9850332594235033
+        ],
+        "n_pairs": 2,
+        "original": {
+          "median": 1.769,
+          "iqr": [
+            1.765,
+            1.773
+          ]
+        },
+        "candidate": {
+          "median": 1.8054999999999999,
+          "iqr": [
+            1.8047499999999999,
+            1.80625
+          ]
+        }
+      },
+      "vm_hwm_ratio_median": 1.0348398567470296
+    }
+  },
+  "regressions_over_5pct": [],
+  "statistics": {
+    "bootstrap_seed": 20261205,
+    "resamples": 10000
+  }
+}

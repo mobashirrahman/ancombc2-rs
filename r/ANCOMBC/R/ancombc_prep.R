@@ -178,6 +178,9 @@
 
     # Obtain the final estimates for sample-specific biases
     beta1 = t(t(beta1) - delta_em)
+    n_samp = nrow(x)
+    theta_hat = .rust_theta_hat(x, y1, beta1)  # replacement: see rust_dispatch.R
+    if (is.null(theta_hat)) {
     theta_hat = matrix(NA, nrow = nrow(y1), ncol = ncol(y1))
     n_samp = nrow(x)
     for (i in seq_len(nrow(y1))) {
@@ -185,6 +188,7 @@
             base::rowSums(x * rep(beta1[i, ], each = n_samp), na.rm = TRUE)
     }
     theta_hat = colMeans(theta_hat, na.rm = TRUE)
+    }
     names(theta_hat) = colnames(y1)
 
     if (any(is.na(theta_hat))) {

@@ -2643,7 +2643,9 @@ pub unsafe extern "C" fn ancombc2_rb_sandwich_probe(
         let e = std::slice::from_raw_parts(eps, n_taxa * n_samp);
         let xx = OuterProducts::build(&xm);
         let inv = ancombc2_core::vcov::xtx_inverse(&xm);
-        let (vcov, var_hat) = sandwich_all(e, n_taxa, n_samp, &xx, &inv, CompatMode::Ancombc2_15);
+        let (vcov, var_hat) = ancombc2_core::parallel::with_thread_budget(thread_budget(), || {
+            sandwich_all(e, n_taxa, n_samp, &xx, &inv, CompatMode::Ancombc2_15)
+        });
         std::ptr::copy_nonoverlapping(vcov.as_ptr(), vcov_out, vcov.len());
         std::ptr::copy_nonoverlapping(var_hat.as_ptr(), var_hat_out, var_hat.len());
         Ok::<(), String>(())
@@ -2951,7 +2953,9 @@ pub unsafe extern "C" fn ancombc2_rb_fit_all(
         }
         // No group columns: the fallback is not reproduced here, it is reported.
         let cache = DesignCache::build(&obs, n_taxa, n_samp, &x, &[]);
-        let out = lm_fit_all(&cache, &y, n_taxa, n_samp);
+        let out = ancombc2_core::parallel::with_thread_budget(thread_budget(), || {
+            lm_fit_all(&cache, &y, n_taxa, n_samp)
+        });
         unsafe {
             std::ptr::copy_nonoverlapping(out.beta.as_ptr(), beta_out, out.beta.len());
             std::ptr::copy_nonoverlapping(out.fitted.as_ptr(), fitted_out, out.fitted.len());
@@ -3091,6 +3095,76 @@ pub extern "C" fn ancombc2_rb_set_blas(kind: i32) -> i32 {
     RB_OK
 }
 
+/// The thread budget the R wrapper sets before each parallel stage: the registered
+/// `foreach` worker count (1 under `registerDoSEQ`, `n_cl` inside `ancombc2()`), so
+/// the Rust work never uses more cores than the call asked for.
+static THREAD_BUDGET: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(1);
+
+/// Set the thread budget used by the fit and sandwich stages (values < 1 mean 1).
+#[no_mangle]
+pub extern "C" fn ancombc2_rb_set_threads(n: i32) -> i32 {
+    THREAD_BUDGET.store(n.max(1) as usize, std::sync::atomic::Ordering::Relaxed);
+    RB_OK
+}
+
+pub(crate) fn thread_budget() -> usize {
+    THREAD_BUDGET.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+/// **The sampling fractions** `theta_hat` of `.ancombc2_core`: per sample, the
+/// `colMeans(na.rm = TRUE)` over taxa of `y1[i, ] - rowSums(x * beta1[i, ], na.rm = TRUE)`,
+/// with R's `long double` accumulations ([`ancombc2_core::correct::sampling_fractions`]).
+/// `x` is `n_samp x p` column-major, `y1` and `beta` are row-major (`n_taxa x n_samp`,
+/// `n_taxa x p`); `out` receives `n_samp` doubles.
+///
+/// # Safety
+///
+/// Every pointer must hold the number of doubles stated above.
+#[no_mangle]
+pub unsafe extern "C" fn ancombc2_rb_theta_hat(
+    n_taxa: i64,
+    n_samp: i64,
+    p: i64,
+    x: *const f64,
+    y1: *const f64,
+    beta: *const f64,
+    out: *mut f64,
+) -> i32 {
+    use ancombc2_core::workspace::RMatrix;
+    if x.is_null()
+        || y1.is_null()
+        || beta.is_null()
+        || out.is_null()
+        || n_taxa < 1
+        || n_samp < 1
+        || p < 1
+    {
+        set_error("bad theta_hat arguments");
+        return RB_ERR_ARGS;
+    }
+    let (nt, ns, k) = (n_taxa as usize, n_samp as usize, p as usize);
+    match catch_unwind(AssertUnwindSafe(|| {
+        let xm = Matrix::from_vec(ns, k, std::slice::from_raw_parts(x, ns * k).to_vec())
+            .expect("conformable design");
+        let y = RMatrix {
+            rows: nt,
+            cols: ns,
+            data: std::slice::from_raw_parts(y1, nt * ns).to_vec(),
+        };
+        let b = std::slice::from_raw_parts(beta, nt * k);
+        let th = ancombc2_core::parallel::with_thread_budget(thread_budget(), || {
+            ancombc2_core::correct::sampling_fractions(&y, &xm, b, nt, k)
+        });
+        std::slice::from_raw_parts_mut(out, ns).copy_from_slice(&th);
+    })) {
+        Ok(()) => RB_OK,
+        Err(_) => {
+            set_error("panic in theta_hat");
+            RB_ERR_PANIC
+        }
+    }
+}
+
 /// **Least-squares probe.** Run the pipeline's own `lm_fit_all` and write its three
 /// outputs into the caller's buffers.
 ///
@@ -3166,7 +3240,9 @@ pub unsafe extern "C" fn ancombc2_rb_fit_probe(
         }
         let group_cols: Vec<usize> = (1..p).collect();
         let cache = DesignCache::build(&obs, n_taxa, n_samp, &x, &group_cols);
-        let out = lm_fit_all(&cache, &y, n_taxa, n_samp);
+        let out = ancombc2_core::parallel::with_thread_budget(thread_budget(), || {
+            lm_fit_all(&cache, &y, n_taxa, n_samp)
+        });
 
         unsafe {
             std::ptr::copy_nonoverlapping(out.beta.as_ptr(), beta_out, out.beta.len());

@@ -7,8 +7,10 @@
 #   * the backend is switched off (`ANCOMBC_RUST=0` or `options(ANCOMBC.rust = FALSE)`);
 #   * the native bridge is not loaded;
 #   * R's BLAS is neither of the two the calibration recognises (`rb_blas_kind()` is NA);
-#   * the problem is large enough (> 10000 samples) for OpenBLAS to thread `ddot`/`daxpy`,
-#     where R's own answer depends on its thread count;
+#   * (no sample-count limit: the fit's ddot/daxpy/dnrm2 and every product are R's own
+#     BLAS through the native seam, so they thread -- or not -- exactly as R's do;
+#     above 10000 samples, where OpenBLAS may thread level-1 calls, the Rust stages run
+#     on one thread so those calls are made one at a time, as R makes them);
 #   * the case needs the per-taxon `lm()` fallback, or a reference error path that quotes
 #     taxon names.
 #
@@ -50,10 +52,19 @@
 #' How many times each Rust-backed stage ran, and how many times it declined.
 rb_backend_counts <- function() list(ran = .rust_state$calls, declined = .rust_state$declined)
 
+# The Rust thread budget for a stage: the registered foreach worker count, which is 1
+# under registerDoSEQ() and n_cl inside ancombc2(); 1 above 10000 samples (see top).
+.rust_threads <- function(n_samp) {
+  if (n_samp > 10000L) return(1L)
+  k <- tryCatch(as.integer(foreach::getDoParWorkers()), error = function(e) 1L)
+  if (length(k) != 1L || is.na(k) || k < 1L) 1L else k
+}
+
 .rust_lm_fit_all <- function(x, Ymat, meta_data, tformula) {
   if (!.rust_enabled()) return(NULL)
   n_samp <- ncol(Ymat)
-  if (n_samp > 10000L || !is.numeric(x) || !is.numeric(Ymat)) return(.rust_decline("lm_fit_all"))
+  if (!is.numeric(x) || !is.numeric(Ymat)) return(.rust_decline("lm_fit_all"))
+  .Call(C_ancombc2_rb_set_threads, .rust_threads(n_samp), PACKAGE = "ANCOMBC")
   storage.mode(x) <- "double"
   y <- Ymat; storage.mode(y) <- "double"
   observed <- matrix(is.finite(y), nrow(y), ncol(y))
@@ -74,7 +85,7 @@ rb_backend_counts <- function() list(ran = .rust_state$calls, declined = .rust_s
 
 .rust_sandwich_vcov <- function(x, eps, fix_eff) {
   if (!.rust_enabled()) return(NULL)
-  if (ncol(eps) > 10000L) return(.rust_decline("sandwich_vcov"))
+  .Call(C_ancombc2_rb_set_threads, .rust_threads(ncol(eps)), PACKAGE = "ANCOMBC")
   # `XTX_inv = MASS::ginv(t(x_cc) %*% x_cc)` and every `%*%` of the sandwich are
   # formed in Rust on R's own BLAS/LAPACK with R's dispatch (`matrix::native`), so
   # they are R's bits for any design width. A single complete design row is left to
@@ -345,4 +356,61 @@ rb_backend_counts <- function() list(ran = .rust_state$calls, declined = .rust_s
   if (is.null(out)) return(decline())
   .rust_count("sens_fit")
   out
+}
+
+# `.ancombc2_core`'s sampling fractions: per sample, colMeans(na.rm = TRUE) over taxa
+# of y1[i, ] - rowSums(x * rep(beta1[i, ], each = n_samp), na.rm = TRUE). Returns the
+# unnamed double vector the original's colMeans() returns, or NULL. Declines outside
+# the shapes the original's loop handles as plain double matrices (no taxa leaves the
+# original's logical NA matrix in place; a beta width other than ncol(x) recycles).
+.rust_theta_hat <- function(x, y1, beta1) {
+  if (!.rust_enabled()) return(NULL)
+  ok <- is.matrix(x) && is.matrix(y1) && is.matrix(beta1) &&
+    is.double(x) && is.double(y1) && is.double(beta1) &&
+    nrow(y1) >= 1L && ncol(x) >= 1L && nrow(x) >= 1L &&
+    ncol(y1) == nrow(x) && nrow(beta1) == nrow(y1) && ncol(beta1) == ncol(x)
+  if (!ok) return(.rust_decline("theta_hat"))
+  .Call(C_ancombc2_rb_set_threads, .rust_threads(nrow(x)), PACKAGE = "ANCOMBC")
+  out <- .Call(C_ancombc2_rb_theta_hat, unname(x), as.vector(t(y1)), as.vector(t(beta1)),
+               PACKAGE = "ANCOMBC")
+  .rust_count("theta_hat")
+  out
+}
+
+# `data_sanity_check`'s `vapply(feature_table, function(col) !is.numeric(col), logical(1))`
+# visits every *element* of the matrix (10 million closure calls on a 1000 x 10000
+# table). For a plain atomic matrix every element `X[[i]]` has the matrix's own type,
+# so the answer is that one test repeated. Anything with a class or names (where
+# `[[` or `USE.NAMES` could behave differently) gets NULL: run the original. Pure R.
+.rust_non_numeric <- function(feature_table) {
+  if (!.rust_enabled()) return(NULL)
+  if (!is.atomic(feature_table) || is.object(feature_table) || !is.null(names(feature_table)))
+    return(NULL)
+  rep(!is.numeric(feature_table), length(feature_table))
+}
+
+# The hook for that check cannot live in `data_sanity_check`'s body: `ancombc2()` reaches
+# it through `do.call`, so its error conditions carry the *deparsed function literal* as
+# their call, and an edited body would change every such error. Instead this namespace
+# binding shadows `base::vapply` for the package's own code:
+#   * the one call expression above, written exactly so, takes `.rust_non_numeric`
+#     when that applies (its argument is a variable, so forcing it twice is harmless);
+#   * every other call -- and that one when the fast path declines -- is re-evaluated
+#     *unforced, as written* in the caller's frame with `vapply` bound to `base::vapply`,
+#     so arguments are evaluated once and the frame's call, hence any error's call, is
+#     the original's own `vapply(...)` expression.
+.rust_sanity_vapply <- function(cl) {
+  length(cl) == 4L && is.null(names(cl)) && identical(cl[[2L]], quote(feature_table)) &&
+    identical(cl[[4L]], quote(logical(1))) && is.call(cl[[3L]]) &&
+    identical(deparse(cl[[3L]][[3L]]), "!is.numeric(col)") &&
+    identical(names(cl[[3L]][[2L]]), "col")
+}
+vapply <- function(X, FUN, FUN.VALUE, ..., USE.NAMES = TRUE) {
+  cl <- sys.call()
+  env <- parent.frame()
+  if (.rust_sanity_vapply(cl) && identical(cl[[3L]][[1L]], as.name("function"))) {
+    got <- .rust_non_numeric(get("feature_table", envir = env))
+    if (!is.null(got)) return(got)
+  }
+  eval(cl, list(vapply = base::vapply), env)
 }

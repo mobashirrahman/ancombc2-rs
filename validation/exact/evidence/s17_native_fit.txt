@@ -1,0 +1,20 @@
+S17/S19: native-BLAS fit, thread budget, Rust theta_hat, sanity-check fast path
+date: 2026-12-05T15:47:02Z  base: e8f8857 + working tree (this commit)
+
+Exact suites (ANCOMBC_RUST_REPORT=1, profile linux-r453-openblas):
+  ex6: 114 match, 0 problems
+  mr6: 42 match, 0 problems
+  gen6: 120 match, 0 problems
+  tr6: 9 match, 0 problems
+  (ex=required 114, mr=matrix+real 42, gen=generated 120, tr=trend 9)
+
+Stage checks: fit-stages 191/191, sandwich-check 24/24, mle-trace 88/88,
+bias-em-check 37/37, theta-hat-check 202/202, r-output-selftest 43/43,
+r-bridge-selftest and replacement-check 0 FAIL; cargo test/clippy clean.
+
+Earlier run with a hook in data_sanity_check's body: 113/114 -- smoke-data-sane-bad-formula
+differed because its error call deparses the function literal; the file is now pristine
+and the fast path lives in a namespace vapply.
+
+bm4-w1 single-run profile (candidate): 69 s -> 14.0 s; fit 50.7 s -> 7.7 s;
+data_sanity_check 10.4 s -> 0.2 s; theta_hat loop 4.3 s -> 0.5 s. Original ~59 s.

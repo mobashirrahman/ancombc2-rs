@@ -1,0 +1,81 @@
+{
+  "schema": "ancombc2-bench-campaign/1",
+  "campaign_id": "20261205T125137Z-e8f8857-probe",
+  "cases": [
+    {
+      "case": "bm3-w1",
+      "workers": 1,
+      "exact": true,
+      "problems": [],
+      "median_kernel_seconds": {
+        "original": 7.575,
+        "candidate": 3.864
+      },
+      "median_post_kernel_seconds": {
+        "original": 0.0,
+        "candidate": 0.0
+      },
+      "valid": true,
+      "median_call_seconds": {
+        "original": 10.444,
+        "candidate": 6.202
+      },
+      "median_vm_hwm_kb": {
+        "original": 753156.0,
+        "candidate": 803948.0
+      },
+      "speedup_call": 1.6839729119638827,
+      "speedup_kernel": 1.9604037267080747
+    },
+    {
+      "case": "bm4-w1",
+      "workers": 1,
+      "exact": true,
+      "problems": [],
+      "median_kernel_seconds": {
+        "original": 51.105,
+        "candidate": 43.548
+      },
+      "median_post_kernel_seconds": {
+        "original": 0.0,
+        "candidate": 0.0
+      },
+      "valid": true,
+      "median_call_seconds": {
+        "original": 58.946,
+        "candidate": 51.467
+      },
+      "median_vm_hwm_kb": {
+        "original": 2050636.0,
+        "candidate": 2354364.0
+      },
+      "speedup_call": 1.1453164163444538,
+      "speedup_kernel": 1.1735326536235877
+    },
+    {
+      "case": "bm6-w1",
+      "workers": 1,
+      "exact": true,
+      "problems": [],
+      "median_kernel_seconds": {
+        "original": 51.088,
+        "candidate": 48.121
+      },
+      "median_post_kernel_seconds": {
+        "original": 307.026,
+        "candidate": 58.295
+      },
+      "valid": true,
+      "median_call_seconds": {
+        "original": 365.938,
+        "candidate": 114.388
+      },
+      "median_vm_hwm_kb": {
+        "original": 2698112.0,
+        "candidate": 2381404.0
+      },
+      "speedup_call": 3.1990943105920198,
+      "speedup_kernel": 1.061657072795661
+    }
+  ]
+}

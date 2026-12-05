@@ -253,6 +253,56 @@ pub fn with_pool<R: Send>(f: impl FnOnce() -> R + Send) -> R {
     }
 }
 
+/// Run `f` with at most `threads` threads, for a host that sets the budget per call
+/// (the R package: `ancombc2(n_cl = ...)`).
+///
+/// `threads <= 1` runs `f` **on the calling thread** with the pool marked as already
+/// claimed, so every level inside runs its serial branch -- the same closure, in the
+/// same order. Larger budgets run `f` inside a pool of exactly that width, built once
+/// per width and reused. Results do not depend on the width: [`map_par`] preserves
+/// index order and each item is computed by the same code either way.
+pub fn with_thread_budget<R: Send>(threads: usize, f: impl FnOnce() -> R + Send) -> R {
+    if threads <= 1 {
+        struct Restore(bool);
+        impl Drop for Restore {
+            fn drop(&mut self) {
+                CLAIMED.with(|c| c.set(self.0));
+            }
+        }
+        let _restore = Restore(CLAIMED.with(|c| c.replace(true)));
+        return f();
+    }
+    static POOLS: OnceLock<
+        std::sync::Mutex<std::collections::HashMap<usize, std::sync::Arc<rayon::ThreadPool>>>,
+    > = OnceLock::new();
+    let pool = {
+        let mut m = POOLS
+            .get_or_init(Default::default)
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
+        match m.get(&threads) {
+            Some(p) => p.clone(),
+            None => match rayon::ThreadPoolBuilder::new()
+                .num_threads(threads)
+                .thread_name(|i| format!("ancombc2-r-{i}"))
+                .build()
+            {
+                Ok(p) => {
+                    let p = std::sync::Arc::new(p);
+                    m.insert(threads, p.clone());
+                    p
+                }
+                // No pool: the serial path computes the same numbers.
+                Err(_) => {
+                    drop(m);
+                    return with_thread_budget(1, f);
+                }
+            },
+        }
+    };
+    pool.install(f)
+}
+
 /// The installed pool's width, if any.
 pub fn pool_threads() -> Option<usize> {
     POOL.get().map(|p| p.current_num_threads())

@@ -1,0 +1,7 @@
+The imported data is in a generic 'matrix'/'data.frame' format.
+Loading required package: foreach
+Loading required package: rngtools
+Conducting sensitivity analysis for pseudo-count addition to 0s ...
+For taxa that are significant but do not pass the sensitivity analysis,
+they are marked in the 'passed_ss' column and will be treated as non-significant in the 'diff_robust' column.
+For detailed instructions on performing sensitivity analysis, please refer to the package vignette.

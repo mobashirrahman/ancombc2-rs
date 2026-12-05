@@ -1,0 +1,96 @@
+{
+  "schema": "ancombc2-bench-campaign/1",
+  "campaign_id": "20261205T125137Z-e8f8857-probe",
+  "environment": {
+    "git_sha": "e8f8857679a5cef13c1d273cc5e31790bf7af6b5",
+    "git_dirty_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "git_dirty": false,
+    "profile": "/scratch/mdra00001/ancom-bc2-rust/validation/exact/profiles/linux-r453-openblas.json",
+    "profile_sha256": "18379d5f36a9ad62dd421b3fa6830f40a03a19f895beea37657c5c178d176576",
+    "libraries": {
+      "original": "/scratch/mdra00001/ancom-bc2-rust/.rlib/original",
+      "candidate": "/scratch/mdra00001/ancom-bc2-rust/.rlib/replacement"
+    },
+    "package_identity": {
+      "original": "fd42b62f1464f428e23a97399415beefc643cf34d9a28659f3be05ef6b2e2253",
+      "candidate": "4ffbaaaec468712c3dd793801e26a53f2d09a10de2d3ea62d4a049f71a626f87"
+    },
+    "host": "bio08.studcs.uni-saarland.de",
+    "kernel": "6.14.0-37-generic",
+    "cpu_physical": 8,
+    "cpu_logical": 16,
+    "cpu_affinity": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "mem_total_bytes": 33593049088,
+    "cgroup": "0::/user.slice/user-7059086.slice/session-19.scope",
+    "cgroup_memory_max": "max",
+    "worker_budget": 8,
+    "profile_thread_env": {
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1"
+    }
+  },
+  "stage_timing": true,
+  "protocol": {
+    "repeats": 1,
+    "warmups": 0,
+    "order": "alternating: original first on even repetitions",
+    "timer": "exact_runner.R proc.time() around the call",
+    "memory": "VmHWM of the main R process; sampled tree RSS is a diagnostic only (no cgroup v2 delegation)"
+  },
+  "cases": {
+    "bm3-w1": {
+      "input": "/scratch/mdra00001/ancom-bc2-rust/benchmarks/package/inputs/bm3-w1.rds",
+      "input_sha256": "554d7845a868f75e4c30be197bdecdcab0a21c3b6d00140348f423d84df5e12b",
+      "bench": {
+        "dataset": "bm3",
+        "workers": 1,
+        "sensitivity": false,
+        "conservative": true,
+        "global": true,
+        "pairwise": true
+      }
+    },
+    "bm4-w1": {
+      "input": "/scratch/mdra00001/ancom-bc2-rust/benchmarks/package/inputs/bm4-w1.rds",
+      "input_sha256": "5ba8dbdc00489d1ad1399cce3c01886155c06de16ed29361119a38303aaae4eb",
+      "bench": {
+        "dataset": "bm4",
+        "workers": 1,
+        "sensitivity": false,
+        "conservative": true,
+        "global": true,
+        "pairwise": true
+      }
+    },
+    "bm6-w1": {
+      "input": "/scratch/mdra00001/ancom-bc2-rust/benchmarks/package/inputs/bm6-w1.rds",
+      "input_sha256": "3889f1dea63e1242939edb86af55e5604cc19e8f29bbd8f46a5af97d398d5cfe",
+      "bench": {
+        "dataset": "bm6",
+        "workers": 1,
+        "sensitivity": true,
+        "conservative": false,
+        "global": true,
+        "pairwise": true
+      }
+    }
+  }
+}

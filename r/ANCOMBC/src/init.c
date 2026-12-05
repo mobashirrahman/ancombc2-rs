@@ -857,6 +857,35 @@ SEXP C_ancombc2_rb_dqrls(SEXP kind, SEXP x, SEXP y, SEXP tol) {
   return out;
 }
 
+extern int32_t ancombc2_rb_set_threads(int32_t n);
+
+SEXP C_ancombc2_rb_set_threads(SEXP n) {
+  ancombc2_rb_set_threads((int32_t) scalar_real(n, "n"));
+  return R_NilValue;
+}
+
+extern int32_t ancombc2_rb_theta_hat(int64_t n_taxa, int64_t n_samp, int64_t p,
+                                    const double *x, const double *y1, const double *beta,
+                                    double *out);
+
+/* x: n_samp x p double matrix; y1t = t(y1) and betat = t(beta1) as double vectors
+ * (row-major n_taxa x n_samp and n_taxa x p). Returns theta_hat (n_samp doubles). */
+SEXP C_ancombc2_rb_theta_hat(SEXP x, SEXP y1t, SEXP betat) {
+  SEXP dx = Rf_getAttrib(x, R_DimSymbol);
+  if (TYPEOF(x) != REALSXP || TYPEOF(y1t) != REALSXP || TYPEOF(betat) != REALSXP ||
+      Rf_length(dx) != 2)
+    Rf_error("theta_hat takes double inputs and a design matrix");
+  int64_t ns = INTEGER(dx)[0], k = INTEGER(dx)[1];
+  if (ns < 1 || k < 1 || XLENGTH(y1t) % ns != 0) Rf_error("theta_hat: inconsistent sizes");
+  int64_t nt = XLENGTH(y1t) / ns;
+  if (nt < 1 || XLENGTH(betat) != nt * k) Rf_error("theta_hat: inconsistent sizes");
+  SEXP out = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t) ns));
+  int32_t st = ancombc2_rb_theta_hat(nt, ns, k, REAL(x), REAL(y1t), REAL(betat), REAL(out));
+  if (st != RB_OK) { UNPROTECT(1); rb_error(st, "theta_hat"); }
+  UNPROTECT(1);
+  return out;
+}
+
 SEXP C_ancombc2_rb_set_blas(SEXP kind) {
   int32_t st = ancombc2_rb_set_blas((int32_t) scalar_real(kind, "kind"));
   if (st != RB_OK) rb_error(st, "set BLAS");
@@ -2207,6 +2236,8 @@ static const R_CallMethodDef CallEntries[] = {
   {"C_ancombc2_rb_fit_probe",        (DL_FUNC) &C_ancombc2_rb_fit_probe,        1},
   {"C_ancombc2_rb_dqrls",            (DL_FUNC) &C_ancombc2_rb_dqrls,            4},
   {"C_ancombc2_rb_set_blas",         (DL_FUNC) &C_ancombc2_rb_set_blas,         1},
+  {"C_ancombc2_rb_set_threads",      (DL_FUNC) &C_ancombc2_rb_set_threads,      1},
+  {"C_ancombc2_rb_theta_hat",        (DL_FUNC) &C_ancombc2_rb_theta_hat,        3},
   {"C_ancombc2_rb_sandwich_probe",   (DL_FUNC) &C_ancombc2_rb_sandwich_probe,   3},
   {"C_ancombc2_rb_em_probe",         (DL_FUNC) &C_ancombc2_rb_em_probe,         4},
   {"C_ancombc2_rb_em_stage",         (DL_FUNC) &C_ancombc2_rb_em_stage,         4},

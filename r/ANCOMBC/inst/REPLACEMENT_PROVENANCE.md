@@ -69,7 +69,17 @@ with `ANCOMBC_RUST=0` or `options(ANCOMBC.rust = FALSE)`.
 | `R/ancombc_bias_correct.R` | hooks at the top of `.lm_fit_all`, `.sandwich_vcov` and `.bias_em` | the per-taxon fits, the sandwich variance and the bias EM. |
 | `R/ancombc_prep.R` | two hooks in `.ancombc2_core`, around the primary-results block (variance of delta, `s0_perc` regularisation, `vcov_hat` diagonals; then `W`, `pt`, `p.adjust`, `diff_abn`) | the primary results: one Rust call, whose outputs replace the two original blocks with `list2env`. |
 | `R/ancombc_mult.R` | hooks at the top of `.ancombc_pair`, `.ancombc_dunn` and `.ancombc_trend`, and one in `.ancombc_global_F` after `group_ind` | the global, pairwise (with the mdFDR screen), Dunnett (its `rt` null draws come from, and advance, `.Random.seed` exactly as R's) and trend (quadprog per taxon; the two `%dorng%` loops run in R with trivial bodies for their RNG effects and streams) tests. |
+| `R/ancombc_prep.R` | a hook around the sampling-fraction loop in `.ancombc2_core` (`theta_hat`: per-taxon `rowSums` then `colMeans`) | the loop is 4 s of R on a 1000-taxon, 10000-sample table; Rust computes the same `long double` reductions. |
 | `R/ancombc2.R` | hook at the top of `.ancombc2_sens_fit` | the non-conservative pseudo-count sensitivity refit (`lm`, `summary.lm`, `vcov.lm`, `anova.lm` per taxon). The model frame and matrix are still built by `lm()`'s own machinery. |
+
+`R/rust_dispatch.R` also defines a namespace-level `vapply` (the package's own code
+sees it; nothing is exported). It answers `data_sanity_check`'s per-element
+non-numeric test, `vapply(feature_table, function(col) !is.numeric(col), logical(1))`,
+with one `is.numeric` test repeated when the table is a plain atomic matrix (that
+`vapply` is 10 million closure calls on a 1000 x 10000 table), and re-evaluates every
+other call unforced and as written against `base::vapply`, so arguments, results and
+error calls are the original's. `R/data_sanity_check.R` itself is unmodified: its
+errors deparse the function literal, so a hook in its body would change them.
 
 `.iter_mle`, `.iter_remle` (random effects, which stay on `lme4`), `ancombc2()`'s
 orchestration and everything outside the hooked functions are byte-identical to
