@@ -1,0 +1,314 @@
+{
+  "schema": "ancombc2-exact-fixtures/1",
+  "note": "Trend tests with real contrast matrices. Not part of the required 114-case manifest.",
+  "formal_order": [
+    "data",
+    "taxa_are_rows",
+    "assay.type",
+    "assay_name",
+    "rank",
+    "tax_level",
+    "aggregate_data",
+    "meta_data",
+    "fix_formula",
+    "rand_formula",
+    "p_adj_method",
+    "pseudo",
+    "pseudo_sens",
+    "conservative",
+    "prv_cut",
+    "lib_cut",
+    "s0_perc",
+    "group",
+    "struc_zero",
+    "neg_lb",
+    "alpha",
+    "n_cl",
+    "verbose",
+    "global",
+    "pairwise",
+    "dunnet",
+    "trend",
+    "iter_control",
+    "em_control",
+    "lme_control",
+    "mdfdr_control",
+    "trend_control"
+  ],
+  "cases": [
+    {
+      "id": "fx03-trend-inc",
+      "source": {
+        "dir": "validation/fixtures/fx03"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "trend=TRUE",
+        "global=FALSE",
+        "pairwise=FALSE"
+      ],
+      "args": {
+        "trend_control": {
+          "__rlit__": "list(contrast = list(matrix(c(1, 0, -1, 1), nrow = 2, byrow = TRUE)), node = list(2), B = 100)"
+        }
+      },
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "trend",
+        "fx03"
+      ]
+    },
+    {
+      "id": "fx03-trend-inc-dec",
+      "source": {
+        "dir": "validation/fixtures/fx03"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "trend=TRUE",
+        "global=FALSE",
+        "pairwise=FALSE"
+      ],
+      "args": {
+        "trend_control": {
+          "__rlit__": "list(contrast = list(inc = matrix(c(1, 0, -1, 1), nrow = 2, byrow = TRUE), dec = matrix(c(-1, 0, 1, -1), nrow = 2, byrow = TRUE)), node = list(inc = 2, dec = 2), B = 100)"
+        }
+      },
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "trend",
+        "fx03"
+      ]
+    },
+    {
+      "id": "fx03-trend-all",
+      "source": {
+        "dir": "validation/fixtures/fx03"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "trend=TRUE",
+        "dunnet=TRUE",
+        "global=TRUE",
+        "pairwise=TRUE"
+      ],
+      "args": {
+        "trend_control": {
+          "__rlit__": "list(contrast = list(inc = matrix(c(1, 0, -1, 1), nrow = 2, byrow = TRUE), dec = matrix(c(-1, 0, 1, -1), nrow = 2, byrow = TRUE)), node = list(inc = 2, dec = 2), B = 50)"
+        }
+      },
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "trend",
+        "fx03"
+      ]
+    },
+    {
+      "id": "fx03-trend-lecuyer",
+      "source": {
+        "dir": "validation/fixtures/fx03"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42,
+        "rng_kind": [
+          "L'Ecuyer-CMRG",
+          "Inversion",
+          "Rejection"
+        ]
+      },
+      "overrides": [
+        "trend=TRUE",
+        "global=FALSE",
+        "pairwise=FALSE"
+      ],
+      "args": {
+        "trend_control": {
+          "__rlit__": "list(contrast = list(matrix(c(1, 0, -1, 1), nrow = 2, byrow = TRUE)), node = list(2), B = 100)"
+        }
+      },
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "trend",
+        "fx03",
+        "lecuyer"
+      ]
+    },
+    {
+      "id": "p5-trend-inc",
+      "source": {
+        "dir": "validation/matrix/fixtures/predictor-5group",
+        "config": "config-predictor-5group.json"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "trend=TRUE",
+        "global=FALSE",
+        "pairwise=FALSE"
+      ],
+      "args": {
+        "trend_control": {
+          "__rlit__": "list(contrast = list(matrix(c(1, 0, 0, 0, -1, 1, 0, 0, 0, -1, 1, 0, 0, 0, -1, 1), nrow = 4, byrow = TRUE)), node = list(4), B = 100)"
+        }
+      },
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "trend",
+        "predictor-5group"
+      ]
+    },
+    {
+      "id": "p5-trend-shapes",
+      "source": {
+        "dir": "validation/matrix/fixtures/predictor-5group",
+        "config": "config-predictor-5group.json"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "trend=TRUE",
+        "global=FALSE",
+        "pairwise=FALSE"
+      ],
+      "args": {
+        "trend_control": {
+          "__rlit__": "list(contrast = list(inc = matrix(c(1, 0, 0, 0, -1, 1, 0, 0, 0, -1, 1, 0, 0, 0, -1, 1), nrow = 4, byrow = TRUE), dec = matrix(c(-1, 0, 0, 0, 1, -1, 0, 0, 0, 1, -1, 0, 0, 0, 1, -1), nrow = 4, byrow = TRUE), umb2 = matrix(c(1, 0, 0, 0, -1, 1, 0, 0, 0, 1, -1, 0, 0, 0, 1, -1), nrow = 4, byrow = TRUE), umb3 = matrix(c(1, 0, 0, 0, -1, 1, 0, 0, 0, -1, 1, 0, 0, 0, 1, -1), nrow = 4, byrow = TRUE)), node = list(inc = 4, dec = 4, umb2 = 2, umb3 = 3), B = 100)"
+        }
+      },
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "trend",
+        "predictor-5group"
+      ]
+    },
+    {
+      "id": "p5-trend-bh-lecuyer",
+      "source": {
+        "dir": "validation/matrix/fixtures/predictor-5group",
+        "config": "config-predictor-5group.json"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42,
+        "rng_kind": [
+          "L'Ecuyer-CMRG",
+          "Inversion",
+          "Rejection"
+        ]
+      },
+      "overrides": [
+        "trend=TRUE",
+        "dunnet=TRUE",
+        "global=FALSE",
+        "pairwise=FALSE"
+      ],
+      "args": {
+        "trend_control": {
+          "__rlit__": "list(contrast = list(inc = matrix(c(1, 0, 0, 0, -1, 1, 0, 0, 0, -1, 1, 0, 0, 0, -1, 1), nrow = 4, byrow = TRUE), umb3 = matrix(c(1, 0, 0, 0, -1, 1, 0, 0, 0, -1, 1, 0, 0, 0, 1, -1), nrow = 4, byrow = TRUE)), node = list(inc = 4, umb3 = 3), B = 30)"
+        },
+        "mdfdr_control": {
+          "__rlit__": "list(fwer_ctrl_method = 'BH', B = 30)"
+        }
+      },
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "trend",
+        "predictor-5group",
+        "lecuyer"
+      ]
+    },
+    {
+      "id": "p5-trend-B1",
+      "source": {
+        "dir": "validation/matrix/fixtures/predictor-5group",
+        "config": "config-predictor-5group.json"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "trend=TRUE",
+        "global=FALSE",
+        "pairwise=FALSE"
+      ],
+      "args": {
+        "trend_control": {
+          "__rlit__": "list(contrast = list(matrix(c(1, 0, 0, 0, -1, 1, 0, 0, 0, -1, 1, 0, 0, 0, -1, 1), nrow = 4, byrow = TRUE)), node = list(4), B = 1)"
+        }
+      },
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "trend",
+        "predictor-5group"
+      ]
+    },
+    {
+      "id": "s5-trend-shapes",
+      "source": {
+        "dir": "validation/matrix/fixtures/int-sparsity90-5group",
+        "config": "config-int-sparsity90-5group.json"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "trend=TRUE",
+        "global=FALSE",
+        "pairwise=FALSE"
+      ],
+      "args": {
+        "trend_control": {
+          "__rlit__": "list(contrast = list(inc = matrix(c(1, 0, 0, 0, -1, 1, 0, 0, 0, -1, 1, 0, 0, 0, -1, 1), nrow = 4, byrow = TRUE), umb3 = matrix(c(1, 0, 0, 0, -1, 1, 0, 0, 0, -1, 1, 0, 0, 0, 1, -1), nrow = 4, byrow = TRUE)), node = list(inc = 4, umb3 = 3), B = 50)"
+        }
+      },
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "trend",
+        "int-sparsity90-5group"
+      ]
+    }
+  ]
+}

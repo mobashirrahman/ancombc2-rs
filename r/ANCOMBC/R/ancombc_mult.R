@@ -10,6 +10,14 @@
 
     # Loop over the parameters of interest
     group_ind = grepl(group, covariates) & !grepl(":", covariates)
+    rust_gf = .rust_global_F(beta_hat, vcov_hat, group_ind, dof, p_adj_method, alpha)  # replacement: see rust_dispatch.R
+    if (!is.null(rust_gf)) {
+        output$W = rust_gf$W
+        output$p_val = rust_gf$p_val
+        output$q_val = rust_gf$q_val
+        output$diff_abn = rust_gf$diff_abn
+        return(output)
+    }
     beta_hat_sub = beta_hat[, group_ind, drop = FALSE]
     vcov_hat_sub = lapply(vcov_hat, function(x) {
         x = x[group_ind, group_ind, drop = FALSE]
@@ -121,6 +129,9 @@
 .ancombc_pair = function(x, group, beta_hat, var_hat, vcov_hat, dof,
                          fwer_ctrl_method, alpha, full_model,
                          fix_formula, rand_formula, control, y, meta_data) {
+    rust_pr = .rust_pair(x, group, beta_hat, vcov_hat, dof, fwer_ctrl_method, alpha,
+                         rand_formula)  # replacement: see rust_dispatch.R
+    if (!is.null(rust_pr)) return(rust_pr)
     covariates = colnames(x)
 
     # Subset the parameters of interest
@@ -204,6 +215,9 @@
 
 .ancombc_dunn = function(x, group, beta_hat, var_hat, dof,
                          B, fwer_ctrl_method, alpha) {
+    rust_dn = .rust_dunn(x, group, beta_hat, var_hat, dof, B, fwer_ctrl_method,
+                         alpha)  # replacement: see rust_dispatch.R
+    if (!is.null(rust_dn)) return(rust_dn)
     covariates = colnames(x)
 
     # Subset the parameters of interest
@@ -234,6 +248,9 @@
                           trend_control = list(contrast = NULL,
                                                node = NULL,
                                                B = 100)){
+    rust_tr = .rust_trend(x, group, beta_hat, var_hat, vcov_hat, p_adj_method, alpha,
+                          trend_control)  # replacement: see rust_dispatch.R
+    if (!is.null(rust_tr)) return(rust_tr)
     tax_id = rownames(beta_hat)
     n_tax = nrow(beta_hat)
     covariates = colnames(x)

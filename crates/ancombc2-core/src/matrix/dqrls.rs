@@ -259,6 +259,8 @@ pub struct DqrlsFit {
     /// 0-based: `pivot[j]` is the original column now in position `j`.
     pub pivot: Vec<usize>,
     pub rank: usize,
+    /// The packed QR (`n x p`, column-major): `lm`'s `qr$qr`.
+    pub qr: Vec<f64>,
 }
 
 /// R's `dqrdc2`. `x` is `n x p` column-major and is overwritten by the packed QR.
@@ -493,6 +495,7 @@ pub fn dqrls<B: Blas>(x: Vec<f64>, n: usize, p: usize, y: &[f64], tol: f64) -> D
         qraux,
         pivot: jpvt,
         rank: k,
+        qr: xx,
     }
 }
 

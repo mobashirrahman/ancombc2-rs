@@ -39,6 +39,7 @@ pub mod mle;
 pub mod parallel;
 pub mod pipeline;
 pub mod preprocess;
+pub mod quadprog;
 pub mod reduce;
 pub mod rnum;
 pub mod sens;

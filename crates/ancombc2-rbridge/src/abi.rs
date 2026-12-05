@@ -53,7 +53,7 @@ thread_local! {
     static LAST_ERROR: RefCell<String> = const { RefCell::new(String::new()) };
 }
 
-fn set_error(msg: impl Into<String>) {
+pub(crate) fn set_error(msg: impl Into<String>) {
     LAST_ERROR.with(|e| *e.borrow_mut() = msg.into());
 }
 
@@ -2615,12 +2615,7 @@ pub unsafe extern "C" fn ancombc2_rb_sandwich_probe(
 ) -> i32 {
     use ancombc2_core::config::CompatMode;
     use ancombc2_core::vcov::{sandwich_all, OuterProducts, ScopedXtxInverse};
-    if x.is_null()
-        || eps.is_null()
-        || xtx_inv.is_null()
-        || vcov_out.is_null()
-        || var_hat_out.is_null()
-    {
+    if x.is_null() || eps.is_null() || vcov_out.is_null() || var_hat_out.is_null() {
         set_error("a sandwich probe pointer was null");
         return RB_ERR_ARGS;
     }
@@ -2636,10 +2631,16 @@ pub unsafe extern "C" fn ancombc2_rb_sandwich_probe(
             std::slice::from_raw_parts(x, n_samp * p).to_vec(),
         )
         .map_err(|e| e.to_string())?;
-        let xi = Matrix::from_vec(p, p, std::slice::from_raw_parts(xtx_inv, p * p).to_vec())
-            .map_err(|e| e.to_string())?;
+        // A null `xtx_inv` means "form it here", on R's own BLAS/LAPACK when the host
+        // installed them (see `vcov::xtx_inverse`).
+        let _guard = if xtx_inv.is_null() {
+            None
+        } else {
+            let xi = Matrix::from_vec(p, p, std::slice::from_raw_parts(xtx_inv, p * p).to_vec())
+                .map_err(|e| e.to_string())?;
+            Some(ScopedXtxInverse::set(xi))
+        };
         let e = std::slice::from_raw_parts(eps, n_taxa * n_samp);
-        let _guard = ScopedXtxInverse::set(xi);
         let xx = OuterProducts::build(&xm);
         let inv = ancombc2_core::vcov::xtx_inverse(&xm);
         let (vcov, var_hat) = sandwich_all(e, n_taxa, n_samp, &xx, &inv, CompatMode::Ancombc2_15);
@@ -2853,7 +2854,7 @@ pub unsafe extern "C" fn ancombc2_rb_padjust_probe(
     n: f64,
     out: *mut f64,
 ) -> i32 {
-    use ancombc2_core::stats::{p_adjust_n, AdjustMethod};
+    use ancombc2_core::stats::{p_adjust_n_checked, AdjustMethod};
     if p_in.is_null() || out.is_null() || len < 0 {
         set_error("bad p.adjust probe arguments");
         return RB_ERR_ARGS;
@@ -2873,10 +2874,19 @@ pub unsafe extern "C" fn ancombc2_rb_padjust_probe(
     };
     match catch_unwind(AssertUnwindSafe(|| {
         let p = std::slice::from_raw_parts(p_in, len as usize);
-        let r = p_adjust_n(p, m, n);
-        std::slice::from_raw_parts_mut(out, len as usize).copy_from_slice(&r);
+        match p_adjust_n_checked(p, m, n) {
+            Some(r) => {
+                std::slice::from_raw_parts_mut(out, len as usize).copy_from_slice(&r);
+                true
+            }
+            None => false,
+        }
     })) {
-        Ok(()) => RB_OK,
+        Ok(true) => RB_OK,
+        Ok(false) => {
+            set_error("p.adjust: R itself fails or recycles for this n");
+            crate::stages::RB_DECLINE
+        }
         Err(_) => {
             set_error("panic in the p.adjust probe");
             RB_ERR_PANIC

@@ -52,7 +52,7 @@
 //! taxon.
 
 use crate::config::CompatMode;
-use crate::matrix::{ginv, matprod_selected, Matrix};
+use crate::matrix::{ginv, matprod_r, Matrix};
 
 /// Precomputed per-sample outer products `vec(x_j x_j')`, row-major over
 /// samples: `xx[j * p * p + a * p + b] = x_j[a] * x_j[b]`.
@@ -175,6 +175,16 @@ pub fn xtx_inverse(x: &Matrix) -> Matrix {
         .filter(|&j| (0..x.cols).all(|a| x.get(j, a).is_finite()))
         .collect();
     let xcc = x.select_rows(&keep);
+    if crate::matrix::native::native().is_some() {
+        // R's own `t(x_cc) %*% x_cc` and `MASS::ginv` (callers decline a single
+        // complete row, where `x[cc, ]` drops to a vector and R's shapes change).
+        let p = x.cols;
+        let t = crate::matrix::native::transpose(&xcc.data, xcc.rows, p);
+        let gram = crate::matrix::native::r_matprod(&t, p, xcc.rows, &xcc.data, xcc.rows, p);
+        if let Ok(g) = crate::matrix::native::mass_ginv(&gram, p, p) {
+            return Matrix::from_vec(p, p, g).expect("p x p");
+        }
+    }
     let xtx = xcc.t().matmul(&xcc).expect("gram matrix");
     ginv(&xtx, None)
 }
@@ -299,7 +309,7 @@ pub fn sandwich_all(
             // reference does not symmetrise, and averaging `V` with its transpose
             // changes bits wherever the two products differ in the last place.
             let sigma = Matrix::from_vec(p, p, a.to_vec()).expect("p x p");
-            let v = matprod_selected(&matprod_selected(xtx_inv, &sigma), xtx_inv);
+            let v = matprod_r(&matprod_r(xtx_inv, &sigma), xtx_inv);
             for a in 0..p {
                 var_hat[i * p + a] = v.get(a, a);
                 for bb in 0..p {
@@ -369,7 +379,7 @@ mod tests {
                 }
             }
             let sigma = Matrix::from_vec(p, p, acc).expect("p x p");
-            let v = matprod_selected(&matprod_selected(xtx_inv, &sigma), xtx_inv);
+            let v = matprod_r(&matprod_r(xtx_inv, &sigma), xtx_inv);
             for a in 0..p {
                 var_hat[i * p + a] = v.get(a, a);
                 for b in 0..p {

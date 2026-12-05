@@ -51,12 +51,11 @@ $(error could not find a Cargo workspace above $(RBRIDGE_SRC_DIR). \
   see scripts/stage_rust_sources.sh)
 endif
 
-LIB_SOURCES = $(shell find $(RUST_CRATE_DIR) -name '*.rs' 2>/dev/null) \
-             $(RUST_ROOT)/crates/ancombc2-core/src/*.rs \
+LIB_SOURCES = $(shell find $(RUST_ROOT)/crates -name '*.rs' -o -name Cargo.toml 2>/dev/null) \
              $(RUST_ROOT)/Cargo.toml
 
 PKG_CPPFLAGS = -I.
-PKG_LIBS = -L. -lancombc2_rbridge -Wl,-rpath,'$$ORIGIN'
+PKG_LIBS = -L. -lancombc2_rbridge -Wl,-rpath,'$$ORIGIN' $(LAPACK_LIBS) $(BLAS_LIBS) $(FLIBS)
 
 all: $(FINGERPRINT)
 

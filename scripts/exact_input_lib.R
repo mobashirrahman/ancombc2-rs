@@ -346,7 +346,8 @@ build_exact_input <- function(case, repo_root) {
 
   state <- list(
     seed = as.integer(case$state$seed %||% 42L),
-    rng_kind = c("Mersenne-Twister", "Inversion", "Rejection"),
+    rng_kind = as.character(case$state$rng_kind %||%
+                              c("Mersenne-Twister", "Inversion", "Rejection")),
     options = list(stringsAsFactors = FALSE)
   )
   if (!is.null(case$state$options)) state$options <- case$state$options

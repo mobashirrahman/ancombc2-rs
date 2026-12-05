@@ -87,13 +87,30 @@ pub fn p_adjust(p: &[f64], method: AdjustMethod, n: Option<usize>) -> Vec<f64> {
 /// because that branch pads the vector to length `n`. Rounding `n` to an
 /// integer before calling would change every adjusted p-value.
 pub fn p_adjust_n(p: &[f64], method: AdjustMethod, n: f64) -> Vec<f64> {
+    p_adjust_n_checked(p, method, n)
+        .expect("p.adjust: this n makes R index out of range or recycle; use p_adjust_n_checked")
+}
+
+/// [`p_adjust_n`], returning `None` for a (fractional) `n` with which R's own
+/// `hommel` branch indexes out of range or recycles a vector -- outcomes the caller
+/// must leave to R.
+pub fn p_adjust_n_checked(p: &[f64], method: AdjustMethod, n: f64) -> Option<Vec<f64>> {
     if method == AdjustMethod::None {
-        return p.to_vec();
+        return Some(p.to_vec());
     }
     let keep: Vec<usize> = (0..p.len()).filter(|&i| !p[i].is_nan()).collect();
     let lp = keep.len();
-    if n <= 1.0 || lp == 0 {
-        return p.to_vec();
+    if n <= 1.0 {
+        return Some(p.to_vec());
+    }
+    if lp == 0 {
+        // R does not return early here: with every p missing, the hommel branch still
+        // pads, sorts and (for n > 2) warns about fractional recycling. Leave that to R.
+        return if method == AdjustMethod::Hommel && n != 2.0 {
+            None
+        } else {
+            Some(p.to_vec())
+        };
     }
     debug_assert!(n >= lp as f64, "R: stopifnot(n >= lp)");
     let pv: Vec<f64> = keep.iter().map(|&i| p[i]).collect();
@@ -151,12 +168,13 @@ pub fn p_adjust_n(p: &[f64], method: AdjustMethod, n: f64) -> Vec<f64> {
             // R: BH  -> pmin(1, cummin(n/i * p[o]))
             //     BY  -> pmin(1, cummin(q * n/i * p[o])) with q = sum(1/(1:n))
             let q: f64 = if method == AdjustMethod::By {
-                // `q = sum(1 / (1:n))` over the number of *tested* hypotheses,
-                // which is `lp`, not `n`.
-                {
-                    let inv: Vec<f64> = (1..=lp).map(|k| 1.0 / k as f64).collect();
-                    crate::ld::long_double_reduce(&inv, None)
+                // `q = sum(1/(1L:n))`: R's `:` on the (possibly fractional) `n`,
+                // summed in `long double`.
+                if !n.is_finite() {
+                    return None;
                 }
+                let inv: Vec<f64> = r_colon(1.0, n).iter().map(|&k| 1.0 / k).collect();
+                crate::ld::long_double_reduce(&inv, None)
             } else {
                 1.0
             };
@@ -175,11 +193,9 @@ pub fn p_adjust_n(p: &[f64], method: AdjustMethod, n: f64) -> Vec<f64> {
         AdjustMethod::Hommel => {
             if n == 2.0 {
                 // R: if (n == 2 && method == "hommel") method <- "hochberg"
-                return p_adjust_n(p, AdjustMethod::Hochberg, 2.0);
+                return p_adjust_n_checked(p, AdjustMethod::Hochberg, 2.0);
             }
-            // `seq_len(n)` and `rep.int(..., n)` truncate a fractional `n`, so
-            // Hommel is the one branch that works on the integer.
-            hommel(&pv, n as usize)
+            hommel(&pv, n)?
         }
         AdjustMethod::Fdr => unreachable!("fdr is an alias for BH"),
     };
@@ -188,59 +204,85 @@ pub fn p_adjust_n(p: &[f64], method: AdjustMethod, n: f64) -> Vec<f64> {
     for (k, &i) in keep.iter().enumerate() {
         out[i] = adjusted[k];
     }
-    out
+    Some(out)
 }
 
-/// R's `hommel` branch, with `p` padded to length `n` by ones when `n > lp`.
-fn hommel(p: &[f64], n: usize) -> Vec<f64> {
+/// R's `from:to` for doubles (`seq_colon`): `floor(|to - from| + 1 + FLT_EPSILON)`
+/// values stepping by one from `from`.
+fn r_colon(from: f64, to: f64) -> Vec<f64> {
+    if from == to {
+        return vec![from];
+    }
+    let len = ((to - from).abs() + 1.0 + f32::EPSILON as f64) as usize;
+    (0..len)
+        .map(|i| {
+            if from <= to {
+                from + i as f64
+            } else {
+                from - i as f64
+            }
+        })
+        .collect()
+}
+
+/// A double subscript as R takes it: truncated, 1-based; `None` if out of `1..=len`.
+fn r_index(v: f64, len: usize) -> Option<usize> {
+    let t = v as i64;
+    (t >= 1 && (t as usize) <= len).then(|| t as usize - 1)
+}
+
+/// R's `hommel` branch on the real `n` (ANCOM-BC2's mdFDR passes a fractional one):
+/// `p` padded by `rep.int(1, n - lp)`, `seq_len(n)`, the loop over `(n - 1L):2L` with
+/// fractional `j`, and no final `pmin(1, .)`. `None` where R would index out of range
+/// or recycle.
+fn hommel(p: &[f64], n: f64) -> Option<Vec<f64>> {
+    if !n.is_finite() {
+        return None;
+    }
     let lp = p.len();
     let mut p = p.to_vec();
-    if n > lp {
-        p.extend(std::iter::repeat(1.0).take(n - lp));
+    if n > lp as f64 {
+        p.extend(std::iter::repeat(1.0).take((n - lp as f64) as usize));
+    }
+    let nn = n as usize; // seq_len(n)
+    if p.len() != nn {
+        return None;
     }
     let o = order_p(&p);
     let ps: Vec<f64> = o.iter().map(|&k| p[k]).collect();
     let ro = order(&o);
-
-    let mut q: Vec<f64> = vec![0.0; n];
-    let mut pa: Vec<f64> = vec![0.0; n];
-    let min_np_i = (1..=n)
-        .map(|i| n as f64 * ps[i - 1] / i as f64)
+    // min(n * p / i)
+    let m = (0..nn)
+        .map(|t| n * ps[t] / (t + 1) as f64)
         .fold(f64::INFINITY, f64::min);
-    let m = min_np_i;
-    for v in q.iter_mut() {
-        *v = m;
-    }
-    for v in pa.iter_mut() {
-        *v = m;
-    }
-
-    if n >= 2 {
-        for j in (2..=n).rev() {
-            let ij: Vec<usize> = (1..=(n - j + 1)).collect();
-            let i2: Vec<usize> = (n - j + 2..=n).collect();
-            let q1 = (0..i2.len())
-                .map(|t| j as f64 * ps[i2[t] - 1] / (t + 2) as f64)
-                .fold(f64::INFINITY, f64::min);
-            for &k in &ij {
-                q[k - 1] = (j as f64 * ps[k - 1]).min(q1);
-            }
-            let tail = q[n - j];
-            for &k in &i2 {
-                q[k - 1] = tail;
-            }
-            for t in 0..n {
-                pa[t] = pa[t].max(q[t]);
-            }
+    let mut q = vec![m; nn];
+    let mut pa = vec![m; nn];
+    for j in r_colon(n - 1.0, 2.0) {
+        let ij = (n - j + 1.0) as usize; // seq_len(n - j + 1L)
+        let i2: Vec<usize> = r_colon(n - j + 2.0, n)
+            .into_iter()
+            .map(|v| r_index(v, nn))
+            .collect::<Option<_>>()?;
+        let den = r_colon(2.0, j);
+        if den.len() != i2.len() || ij > nn {
+            return None;
+        }
+        let q1 = (0..i2.len())
+            .map(|t| j * ps[i2[t]] / den[t])
+            .fold(f64::INFINITY, f64::min);
+        for t in 0..ij {
+            q[t] = (j * ps[t]).min(q1);
+        }
+        let tail = q[r_index(n - j + 1.0, nn)?];
+        for &k in &i2 {
+            q[k] = tail;
+        }
+        for t in 0..nn {
+            pa[t] = pa[t].max(q[t]);
         }
     }
-
-    let maxed: Vec<f64> = (0..n).map(|t| pa[t].max(ps[t])).collect();
-    if lp < n {
-        (0..lp).map(|k| maxed[ro[k]]).collect()
-    } else {
-        (0..lp).map(|k| maxed[ro[k]]).collect()
-    }
+    let maxed: Vec<f64> = (0..nn).map(|t| pa[t].max(ps[t])).collect();
+    Some((0..lp).map(|k| maxed[ro[k]]).collect())
 }
 
 /// R's `order(v)` for a numeric vector. Ties keep the earlier index first, which

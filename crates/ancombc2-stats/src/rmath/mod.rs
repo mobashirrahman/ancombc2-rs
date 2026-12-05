@@ -25,6 +25,7 @@
 //! them for exact values.
 #![allow(clippy::excessive_precision, clippy::approx_constant)]
 
+pub mod rng;
 pub mod toms708;
 
 pub(crate) const D1MACH3: f64 = 0.5 * f64::EPSILON;

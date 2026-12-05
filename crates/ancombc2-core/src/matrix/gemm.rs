@@ -57,3 +57,14 @@ pub fn matprod_selected(a: &Matrix, b: &Matrix) -> Matrix {
     }
     out
 }
+
+/// `a %*% b` exactly as R computes it: on R's own BLAS when the host installed it
+/// ([`super::native`]), otherwise with the calibrated emulation above.
+pub fn matprod_r(a: &Matrix, b: &Matrix) -> Matrix {
+    if super::native::native().is_some() {
+        let z = super::native::r_matprod(&a.data, a.rows, a.cols, &b.data, b.rows, b.cols);
+        Matrix::from_vec(a.rows, b.cols, z).expect("conformable product")
+    } else {
+        matprod_selected(a, b)
+    }
+}

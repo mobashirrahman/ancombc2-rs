@@ -586,9 +586,10 @@ rb_mle_probe <- function(x, y, tol, max_iter) {
 #' @return `list(vcov_hat, var_hat)` without dimnames.
 rb_sandwich_probe <- function(x, eps, xtx_inv) {
   storage.mode(x) <- "double"; storage.mode(eps) <- "double"
-  storage.mode(xtx_inv) <- "double"
+  if (!is.null(xtx_inv)) storage.mode(xtx_inv) <- "double"
   rb_blas_kind()
-  .Call(C_ancombc2_rb_sandwich_probe, unname(x), unname(eps), unname(xtx_inv),
+  .Call(C_ancombc2_rb_sandwich_probe, unname(x), unname(eps),
+        if (is.null(xtx_inv)) NULL else unname(xtx_inv),
         PACKAGE = "ANCOMBC")
 }
 
@@ -632,3 +633,22 @@ rb_padjust_probe <- function(p, method, n = length(p)) {
 
 #' `a %*% b` with the Rust implementation of R's matrix product for the calibrated BLAS.
 rb_matprod <- function(a, b) { rb_blas_kind(); .Call(C_ancombc2_rb_matprod, a, b, PACKAGE = "ANCOMBC") }
+
+# ---------------------------------------------------------------------------
+# R's own BLAS/LAPACK through the bridge (exact by construction)
+# ---------------------------------------------------------------------------
+
+#' `a %*% b` computed in Rust with R's `matprod` dispatch on R's own BLAS.
+rb_native_matprod <- function(a, b) {
+  storage.mode(a) <- "double"; storage.mode(b) <- "double"
+  .Call(C_ancombc2_rb_native_matprod, a, b, PACKAGE = "ANCOMBC")
+}
+
+#' `MASS::ginv(x)` (`what = "ginv"`), `chol(x)` or `chol2inv(x)` computed in Rust on
+#' R's own LAPACK. `NULL` where R would raise an error.
+rb_native_linalg <- function(what, x) {
+  k <- match(what, c("ginv", "chol", "chol2inv")) - 1L
+  stopifnot(!is.na(k))
+  x <- as.matrix(x); storage.mode(x) <- "double"
+  .Call(C_ancombc2_rb_native_linalg, k, x, PACKAGE = "ANCOMBC")
+}

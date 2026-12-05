@@ -19,5 +19,5 @@ pub use dist::{
     t_upper,
 };
 pub use nelder_mead::{nelder_mead, nelder_mead_1d, nelder_mead_scalar, NmResult, NmStatus};
-pub use padjust::{p_adjust, p_adjust_n, AdjustMethod};
+pub use padjust::{p_adjust, p_adjust_n, p_adjust_n_checked, AdjustMethod};
 pub use quantile::{quantile_type7, quantile_type7_unsorted, var_unbiased};

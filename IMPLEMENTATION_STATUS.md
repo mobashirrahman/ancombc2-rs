@@ -86,8 +86,8 @@ runs:
 | S09 | **passed** for `.iter_mle` through `eps` (`theta = NULL` path); the fixed-`theta` second MLE and the sandwich are S10 | `crates/ancombc2-core/src/matrix/dqrls.rs` (new), `crates/ancombc2-core/src/mle.rs`, `crates/ancombc2-core/src/reduce.rs` (`long_double_reduce`, `mean_na_rm`), `crates/ancombc2-core/src/correct.rs`, `crates/ancombc2-rbridge/src/abi.rs` (`ancombc2_rb_dqrls`, `ancombc2_rb_set_blas`), `r/ANCOMBC/src/init.c`, `r/ANCOMBC/R/bridge.R` (`rb_blas_kind`), `crates/ancombc2-core/tests/dqrls_vs_r.rs`, `scripts/make_dqrls_cases.R`, `scripts/check_fit_stages.R`, `Makefile` (`dqrls-vs-r`, `fit-stages`) | Logs: `validation/exact/evidence/s09_fit_stages.txt`, `s09_dqrls_vs_r_openblas.txt`. **`make fit-stages` -> 191/191 pass** (was 37 pass / 53 fail): every fixture's `beta`, `fitted` and `dof` are `serialize()`-identical to `.lm_fit_all` transcribed from the pinned source, including `NA_real_` payloads, an incomplete design row, a taxon with no usable sample, and a factor level absent for a taxon (the per-taxon `lm()` fallback, with `drop.unused.levels`). **`make dqrls-vs-r` -> 440/440 problems bit-identical** to R's own `Cdqrls` under OpenBLAS 0.3.34 (R 4.5.3), and 440/440 under the netlib reference BLAS (R 4.3.3), sizes 3..20000, aliased/near-collinear/badly scaled/zero columns included. Whole workspace green, clippy `-D warnings` and `fmt` clean; `make r-bridge-selftest` 32/32, `r-output-selftest` 43/43, `replacement-check` 24/24, `preprocess-stages` pass, `r-bridge-rust-tests` pass | **`make mle-trace` -> 88/88**: against the pinned `ancombc_bias_correct.R` sourced unmodified, the iteration count, the epsilon trace (every iteration), `beta`, `theta` and the residuals `eps` are `serialize()`-identical on two-group, three-group, five-group, two-factor, interaction, scattered-NA, huge-response, sparse (underdetermined, one-level taxa) and single-observation/empty-taxon cases (log `s09_mle_trace.txt`). Two reference behaviours found and matched: `sum()` accumulates in `long double`, and `beta`'s sum runs column-major; `eps` keeps `NA_real_`'s payload through the subtraction. Not covered: the rank smoke test's `rnorm` draw (RNG state), the `theta`-supplied path, `.sandwich_vcov` (S10). `ancombc2()` still does not call Rust. **Limits that are properties of R, not of this port:** (1) the BLAS rounding is part of the result, so byte identity is defined *per BLAS family* -- netlib and OpenBLAS Haswell/Zen are implemented and calibrated at run time against R's own `Cdqrls` (`rb_blas_kind()` is `NA` when neither matches, and then nothing may claim byte identity); other CPUs' OpenBLAS kernels (SkylakeX/AVX-512, etc.) are not implemented; (2) OpenBLAS threads `ddot`/`daxpy` above n = 10000, so R's own answer there depends on its thread count -- identical only with `OPENBLAS_NUM_THREADS=1`, and the profile pins that |
 | S10 | **passed** (variance stage, given R's `XTX_inv`) | `crates/ancombc2-core/src/matrix/gemm.rs` (new), `crates/ancombc2-core/src/vcov.rs` (`ScopedXtxInverse`, no symmetrisation, R-faithful `%*%`), `crates/ancombc2-rbridge/src/abi.rs` (`ancombc2_rb_sandwich_probe`), `r/ANCOMBC/src/init.c`, `r/ANCOMBC/R/bridge.R` (`rb_sandwich_probe`), `scripts/check_sandwich.R`, `Makefile` (`sandwich-check`) | Log: `validation/exact/evidence/s10_sandwich.txt`. **`make sandwich-check` -> 24/24**: `vcov_hat` (every taxon's `p x p` block) and `var_hat` are `serialize()`-identical to the pinned `.sandwich_vcov` sourced unmodified, on two-group, intercept-only (p = 1), three-group with missing residuals and an all-missing taxon, five-group (60 taxa), an incomplete design row, a *singular* design, residuals overflowing to Inf, and an interaction with 200 taxa. Mutation check: forcing the netlib semantics on this OpenBLAS profile changes the bits, so the instrument can fail. Whole workspace green, clippy/fmt clean. **Two defects found and fixed:** the core symmetrised `V` (`(V + V')/2`), which the reference does not do, and used a generic `matmul` where R uses `dgemm`: OpenBLAS Haswell/Zen's is one fused multiply-add per inner index in order, netlib's is sequential and unfused | `MASS::ginv(t(x_cc) %*% x_cc)` is **R's**, passed in: it is an LAPACK SVD and a long-inner-dimension `dgemm` that the BLAS blocks, so it is not reproduced portably (S10 allows reusing the original primitive). **Limit found in S14:** the OpenBLAS `%*%` emulation is exact for even widths and 3 but not for odd widths from 5 up (leftover-column kernel), so the wrapper declines those. The netlib `dgemm` semantics are implemented but **not verified against R** (the replacement needs R >= 4.5, which is the OpenBLAS profile; the netlib arm is covered only for `Cdqrls`). The matprod semantics are not part of the run-time calibration yet. Fixed-`theta` second MLE assembly and `dof` expansion are not separately instrumented |
 | S11 | **passed** for `.bias_em` (the E-M, WLS and variance of the bias); the bias *correction* in `correct.rs` beyond `theta_hat` is not separately instrumented | `crates/ancombc2-core/src/rnum.rs` (new: `dnorm4`, `r_mean`, `r_var_narm`, `r_quantile7_narm`, `r_sum_narm`, `nlopt_nelder_mead`), `crates/ancombc2-core/src/em.rs`, `crates/ancombc2-rbridge/src/abi.rs` (`ancombc2_rb_em_probe`, `ancombc2_rb_em_stage`), `r/ANCOMBC/src/init.c`, `r/ANCOMBC/R/bridge.R`, `scripts/check_bias_em.R`, `Makefile` (`bias-em-check`) | Log: `validation/exact/evidence/s11_bias_em.txt`. **`make bias-em-check` -> 37/37**: `delta_em`, `delta_wls`, `var_delta` are byte-identical to the pinned `.bias_em` (run through the *installed* `nloptr` 2.2.1 / NLopt 2.10.0) on 30 to 2000 taxa, tight tolerance, almost-no-outliers, half-outliers, NA beta and NA variance, heavy ties, identical beta (every fallback fires), 8 and 12 taxa, and non-convergence at `max_iter = 3`; the reference's zero-variance error is matched; and the outputs agree at **every iteration cap** 1..12, which pins every iteration's parameters. NLopt's Nelder-Mead is a statement-for-statement port (red-black tree order reproduced as an index list with the same address tie-break). Standalone checks against R: `exp`/`log` 0 mismatches in 200,000 (same system libm), `dnorm` 0 in 300,000 including `|z| >= 5`, `mean` 0 and `var` 0 in 3,000 vectors. **Defects found and fixed:** `dnorm` was a different formula; `mean`/`var` were plain `f64` where R uses a two-pass `long double` mean and extended-precision differences (`xxm` is `LDOUBLE` in `cov.c`, which a first port got wrong and a 3,000-vector test caught); the `delta_new` NaN fallback and `is_finite` filters the reference does not have; `.bias_em`'s epsilon uses `x*x` | not covered: a NaN `delta_new` (the reference then errors in `while`), the `real_mean` overflow retry path, non-x86-64 targets (`long double` differs), and the `correct.rs` steps after `delta_em`. **Found for S12:** the Rust t-distribution was accurate only to 3.9e-8 at large `df` (Lanczos `ln_gamma` and `ln(x)` near 1 multiplied by `a ~ 2500`), which exact `delta_em` exposed in the `shape-10000x500` golden cell; now 1.3e-12 against R's `pt` over 200,000 points, **not bit-exact** -- that needs R's `pt` / TOMS 708 (or R asked for it) |
-| S12 | **partial** (primary-results arithmetic and `p.adjust` done; distribution functions not) | `crates/ancombc2-core/src/correct.rs`, `crates/ancombc2-core/src/reduce.rs` (`r_sqrt`), `crates/ancombc2-stats/src/{ld,padjust}.rs`, `crates/ancombc2-rbridge/src/abi.rs` (`ancombc2_rb_post_probe`, `ancombc2_rb_padjust_probe`), `r/ANCOMBC/src/init.c`, `r/ANCOMBC/R/bridge.R`, `scripts/check_post_em.R`, `Makefile` (`post-em-check`) | Log: `validation/exact/evidence/s12_post_em.txt`. **`make post-em-check` -> 101/101**: against `ancombc_prep.R:222-246` written out as the reference's own statements, the bias-adjusted variance, `s02`, the regularised variance, `se_hat` and `W` are `serialize()`-identical on 50x2 to 500x5 matrices, `s0_perc = NULL`, NA beta and variance, `var_delta` zero and much larger than the variance, 0/0, an infinite variance and one column; and all seven `p.adjust` methods match `stats::p.adjust` for n = 1, 2, 5, 100, 1000, heavy ties, zeros and ones and an `n` larger than the vector. **Defects found and fixed:** `NA_real_` payloads were replaced by plain NaN; `se == 0` was special-cased where R divides (`Inf`, so `p = 0`); `is_finite` filters where R only skips `NaN`; R's `sqrt` returns a NaN *unchanged* where the hardware quiets it; `p.adjust("BY")`'s `sum(1/(1:n))` accumulates in `long double` | `p` = `2 * pt(abs(W), df, lower.tail = FALSE)` is **not** exact in Rust (1.3e-12 off R's `pt`); exactness needs R's `pt` (TOMS 708), which is GPL-derived and **blocked on the licensing decision in `NOTICE.md`** -- the licence-clean route is for the R wrapper to compute `p` with R's own `pt` and pass it down. Also open: `pchisq`/`pf` (global test), the pairwise, Dunnett and trend tests, the `.ancombc_pair` etc. paths, and the sensitivity analysis stages |
-| S13 | **partial** (Rust executes inside `ancombc2()` for the fixed-effects numerical leaves; dispatch for the remaining paths is open) | `r/ANCOMBC/R/rust_dispatch.R` (new), `r/ANCOMBC/R/ancombc_bias_correct.R` (three two-line hooks), `r/ANCOMBC/inst/REPLACEMENT_PROVENANCE.md`, `r/ANCOMBC/inst/UPSTREAM_MANIFEST.sha256`, `crates/ancombc2-core/src/mle.rs` (`FitAll::needs_fallback`), `crates/ancombc2-rbridge/src/abi.rs` (`ancombc2_rb_fit_all`), `r/ANCOMBC/src/init.c`, `scripts/run_exact.py` (keeps each arm's stderr) | Log: `validation/exact/evidence/s13_rust_backend_114.txt`. **With `ANCOMBC_RUST=1`, `make exact` -> 114/114 byte-identical (82 results + 32 errors), 0 problems, 0 nondeterminism, and the Rust stages *executed* in 81 of the 114 candidate runs**: 1,035 `.lm_fit_all`, 536 `.sandwich_vcov` and 920 `.bias_em` calls, read from each candidate arm's own stderr (`ANCOMBC_RUST_REPORT=1`). The 25-case small set is also 25/25 with 13 runs executing Rust (the other 12 are error or no-analysis cases). 209 `.lm_fit_all` and 3 `.bias_em` calls *declined* -- the per-taxon `lm()` fallback and the reference's quote-the-taxa error -- and ran the original R, which is the designed behaviour. This is the first whole-result byte comparison in which Rust computed part of the answer. `upstream_manifest.py --verify`: 54 files, 2 locally modified (`NAMESPACE`, `R/ancombc_bias_correct.R`), both documented | the backend is **on by default** since S14's evidence was in (`ANCOMBC_RUST=0` or `options(ANCOMBC.rust = FALSE)` turns it off; verified on the 25-case small set: default -> Rust in 13 runs / 311 calls and 25/25 match, `ANCOMBC_RUST=0` -> 0 Rust calls and 25/25 match); `p` still comes from R's own `pt` because the Rust `pt` is not exact (S12, licensing); the global/pairwise/Dunnett/trend tests, the sensitivity analysis and the mixed-model path still run the retained R; `ancombc2()` itself and `.iter_mle` are unmodified. **Timing diagnostic, not a gate** (`validation/exact/evidence/s13_backend_timing_diagnostic.txt`, `scripts/bench_backend.R`): one `ancombc2()` call, original vs replacement with the backend on, same R and BLAS, one thread, synthetic data, **with identical result md5 on every pair** -- 200x40: 0.329 s vs 0.046 s (7.2x); 1000x100: 0.936 s vs 0.451 s (2.1x); 3000x200: 2.703 s vs 1.838 s (1.5x). The ratio *shrinks* as the problem grows, which is consistent with the earlier finding that the Householder fit dominates large runs and is already about as fast in R's LINPACK as in the transcription; the small-size win is mostly the R-level `nloptr` E-M. B1 and P1-P5 (valid harness, 16 physical cores, cgroup memory) remain pending and no gate claim is made |
+| S12 | **passed** | `crates/ancombc2-stats/src/rmath/` (TOMS 708 `pt`/`pf`/`pbeta`, `rng.rs`), `crates/ancombc2-stats/src/padjust.rs` (`p_adjust_n_checked`, real-`n` Hommel, `r_colon`), `crates/ancombc2-core/src/correct.rs`, `crates/ancombc2-rbridge/src/{abi,stages}.rs`, `scripts/{check_post_em.R,check_padjust_n.R,gen_rng_cases.R}`, `crates/ancombc2-stats/examples/rng_check.rs`, `Makefile` (`post-em-check`, `padjust-n-check`, `rng-check`) | Logs: `s12_post_em.txt`, `s12_rmath.txt`, `s12_padjust_n.txt`, `s13_rng.txt`. `pt`, `pf` and `pbeta` are transcriptions of R's nmath (licence now GPL-2.0-or-later, so the earlier block is gone) and 0 differing bits against R. **`make padjust-n-check` -> 20,000 random `p.adjust(p, method, n)` calls: 19,857 identical, 79 declined by Rust (Hommel with fractional or NA-only `n`, where R itself is ill-defined or errors), 64 where R errors (Rust declines too), 0 mismatch.** **`make rng-check` -> 720/720** `unif_rand`/`norm_rand`/`rgamma`/`rchisq`/`rt` sequences identical for Mersenne-Twister and L'Ecuyer-CMRG with Inversion normals. Defects found and fixed: `p.adjust`'s default `n = length(p)` is lazily evaluated *after* NAs are dropped; BY sums `1/(1:n)` over the *real* `n` with R's colon rule; Hommel loops over a fractional `j` and has no final `pmin`; the `INVERSION` code is 4, not 3 | Rust declines (falls back to R) for Hommel with a fractional `n` that would need R's own warnings, and for RNG kinds other than Mersenne-Twister/L'Ecuyer with Inversion |
+| S13 | **passed** for every fixed-effects numerical stage; the mixed-model (`rand_formula`) path stays in R by design | `r/ANCOMBC/R/rust_dispatch.R` (`.rust_primary`, `.rust_global_F`, `.rust_pair`, `.rust_dunn`, `.rust_trend`, `.rust_sens_fit`), hooks in `R/ancombc_prep.R`, `R/ancombc_mult.R`, `R/ancombc2.R`, `R/ancombc_bias_correct.R`; `crates/ancombc2-rbridge/src/stages.rs` (new), `crates/ancombc2-core/src/quadprog.rs` (new, `solve.QP`/`qpgen2` port), `crates/ancombc2-core/src/matrix/native.rs` (new, R's own BLAS/LAPACK through function pointers), `r/ANCOMBC/src/init.c`, `scripts/{check_stages_vs_r.R,check_native_linalg.R}`, `scripts/make_trend_cases.py`, `validation/exact/fixtures_trend.json`, `validation/exact/inputs_trend/` | Logs: `s13_full_backend_campaign.txt`, `s13_stage_diff.txt`. **Whole-result, all stages on: required 114/114, matrix+real 42/42, generated 120/120, trend 9/9 (`make exact-trend`; trend executing in Rust in all 18 candidate runs, including 90%-sparse data with NA fits) -- byte-identical, 0 problems.** Rust calls counted from each candidate's own stderr, summed over every candidate run (repeats included) of the 276 non-trend cases: `.lm_fit_all` 3,283, sandwich 1,572, `.bias_em` 2,932, primary results 789, global F 74, pairwise 86, Dunnett 16, sensitivity refits 300 (trend counts in the trend log). Declines: 643 `.lm_fit_all` (the reference's per-taxon `lm()` fallback), 3 `.bias_em` and 3 primary (the reference's error paths), 1 Dunnett. **Stage differential (`make stage-diff-check`) -> 704 byte-identical with Rust executing, 1 identical with Rust declined (Hommel with n = 2), 0 mismatch** over primary, global, pairwise, Dunnett (both RNG kinds), trend and 60 sensitivity refits. `make native-linalg-check` -> 39,302/39,302. Every hook declines *before* any side effect wherever the reference would warn or error, so the original R produces the warning/error itself | `lme4`/`lmerTest` fits (`rand_formula`) run the retained R and are reported as such; `.iter_mle`'s loop control and `ancombc2()`'s orchestration are R (each numerical leaf inside them is Rust). The odd-width sandwich decline from S14 remains |
 | S14 | **passed** for the cases it names (120 generated seeds, the 38 matrix cells, the 4 real datasets, and a two-repeat sweep of the required 114; the thread-comparison and per-parameter valid/invalid cases are inside the required 114) | `scripts/make_generated_cases.py`, `validation/exact/fixtures_generated.json`, `validation/exact/generated-src/` (120 seeded cases), `validation/exact/inputs_generated/` | Log: `validation/exact/evidence/s14_generated_120.txt`. With `ANCOMBC_RUST=1`, **120/120 byte-identical, 0 problems, 0 nondeterminism, and Rust executed in all 120 candidate runs** (922 fit, 420 sandwich, 809 E-M calls; 163 fit calls declined to the original R's per-taxon `lm()` fallback). The cases vary taxa (12-300), samples (12-80), groups (2-4), covariates (1-2), zero rate (0-50%), all seven adjustment methods, pseudo-count and prevalence cut, and a quarter run the sensitivity analysis. Deterministic (`random.Random(710000 + case)`); kept out of the required `fixtures.json` so the 114-case completeness check is unchanged | **Matrix cells and real datasets** (`scripts/make_matrix_real_cases.py`, `validation/exact/fixtures_matrix_real.json`, log `s14_matrix_real_42.txt`): the 38 fixture-matrix cells and atlas1006, dietswap, qmp-real, qmp-vignette with their committed inputs and configs -> **42/42, 0 problems** (40 results + 2 reference-error matches), Rust executing in 40 of 42 runs (202 fit, 84 sandwich, 197 E-M calls). **This set found a real divergence the 114 and 120 cases had not**: `covariates-10-interaction` and `int-5group-10cov-binary` differed because OpenBLAS's `dgemm` computes a leftover odd final column with a different accumulation order (measured: every even square order and order 3 bit-identical, every odd order from 5 up differs in that column). The wrapper now declines the Rust sandwich for an odd design width above 3 (14 such declines in this set) and runs the original R, after which both cases match. The fit and the E-M are unaffected | **Repeatability** (`s14_repeatability_114x2.txt`): `--repeats 2` on the required 114 with the backend on -> 114/114 byte-identical, 0 problems, **0 nondeterminism in either arm**; 228 candidate runs, Rust executing in 162. The required set (`make exact-cases-required`) is still the 114 cases. **Limit found:** Rust's `%*%` emulation is exact only for even widths and 3, so the sandwich stage is not byte-reproducible by Rust for odd design widths above 3 (it falls back to R). **Hypotheses already tested against 17,430 leftover-column elements and rejected** (do not repeat): unfused chain 41.7%, reversed fused chain 36.6%, 2/4/8-way split accumulators with or without a tree combine 41-60% (best: 4-way fused, 60.1%), and the Haswell `dgemv_n` path (4x4/4x2/4x1 microkernels plus the scalar row tail, fused or unfused) 43.8% / 50.3%. The remaining route is reading `dgemm_kernel_4x8_haswell.S`'s N=1 macros |
 | S15 | pending | | | |
 | S16 | pending | | | |
@@ -99,293 +99,26 @@ runs:
 
 ## Last checkpoint
 
-- What is implemented: **S00-S08 are all `passed`.** The headline measurement is
-  still the scaffold one: **114 of 114 exact cases return byte-identical complete
-  results from the installed original and from the installed replacement**, with
-  zero outcome mismatches, zero reference nondeterminism and zero declared-vs-
-  measured disagreements. Both arms still run the retained upstream R, so that
-  proves the harness, the inputs, the comparator and the schema. It is not Rust
-  parity and it does not pass C3.
-- What S06, S07 and S08 add on top of that is the seam itself, both directions and
-  then the arithmetic in between. S06 (`docs/exact_seam_inventory.md`) put the core's
-  inputs on a typed native wire: 32/32 checks, every one of the 64 bits of every cell
-  surviving, `NA_integer_` as `INT_MIN`, R's own NaN payload kept distinct from a
-  computed `NaN`, `-0.0` still distinguishable where `identical()` cannot tell them.
-  S07 (`docs/exact_output_inventory.md`) did the same for the outputs: 43/43 checks,
-  all eleven payloads `serialize()`-identical, `dof` back as `INTSXP`, `vcov_hat` back
-  as a *list*, and the assembled `.ancombc2_core()` result byte-identical.
-- S08 (`docs/exact_preprocess_stages.md`) is where the arithmetic starts, and it found
-  **ten measured divergences, none of which produced a wrong number**: every one is
-  invisible to `all.equal()` and visible only to `serialize()`. The largest is that
-  R accumulates `rowSums`/`rowMeans` in `long double`, so a cancelling sum keeps bits
-  an `f64` loop drops -- a factor of two on `rowMeans(c(1e16, 1, -1e16, 1e-17, 1))`.
-  The reduction is now asked of R rather than re-derived, which is correct on every
-  platform by construction. The rest are `ln` not preserving NaN payloads, R quieting a
-  `NA` where the hardware clears it, `is.infinite` not meaning "not finite", and four
-  reference semantics read off the code rather than assumed. **274/274 stage
-  comparisons now pass.**
-- **None of this is Rust numerical parity.** S06 and S07 move data; S08 checks
-  preprocessing, with R supplying the reductions. The first stage that *computes* is
-  S09. C3 stays open.
-- One consequence worth flagging for S09: **the reduction cannot be reached from a
-  worker thread.** The sensitivity analysis refits in parallel, so its centring means
-  are now reduced on the calling thread and the workers redo only the arithmetic --
-  a split that `reduce::split_tests` shows is bit-identical. Any future primitive that
-  needs R has to be hoisted the same way, and cannot be hidden behind a default.
-- Earlier (superseded): **S00-S03 are done.** Two execution profiles are
-  pinned and machine-verified; the unmodified pinned original is installed in an
-  isolated library under the primary profile. A real two-arm exact runner exists
-  and has established that the installed original is byte-repeatable on three
-  fixtures. Every claim this repository makes about byte identity or
-  R-relative performance is now marked unvalidated, with the reason, in
-  `validation/exact/audit/s00_claims_audit.json`.
-- Exact commands run and outcomes:
-  - `git rev-parse HEAD` -> `e8ec02e16e7b7cf0cb0d62ef3efbf93bc135c59b`
-  - `git diff --binary | sha256sum` -> `fc84c15d...`
-  - `micromamba create -y -p .../benchenv --file benchmarks/container/environment-linux-64.lock` -> success (779 log lines, `Transaction finished`)
-  - `micromamba run -p .../benchenv R --version` -> `R version 4.5.3 (2026-03-11) -- "Reassured Reassurer"`
-  - `micromamba run -p .../benchenv Rscript -e 'extSoftVersion()...'` -> BLAS `libopenblasp-r0.3.34.so`, `MISSING: <none>` for all 18 Imports
-  - `mkdir -p /sys/fs/cgroup/{ancombc_probe,user.slice/probe_test,user.slice/user-7059086.slice/probe_test}` -> all `Permission denied`
-  - `R CMD INSTALL --library=.rlib/original reference/ANCOMBC` (R 4.5.3 env) -> `* DONE (ANCOMBC)`; `packageVersion` -> `2.15.2`; all 18 Imports resolve at the recorded versions; 7 exports
-  - `R CMD INSTALL --library=<tmp> reference/ANCOMBC` (system R 4.3.3) -> `ERROR: this R is version 4.3.3, package 'ANCOMBC' requires R >= 4.5.0`, exit 1
-  - `make exact-env-check PROFILE=linux-r453-openblas` -> 22/22, exit 0
-  - `make exact-env-selftest PROFILE=linux-r453-openblas` -> 11/11 negative mutations non-zero, exit 0
-  - `make exact-env-check PROFILE=linux-r433-refblas` -> exit 1 (unsupported, by design)
-  - `make exact-input PROFILE=linux-r453-openblas FIXTURE=validation/fixtures/fx0{1,2,3} ...` -> three input RDS written
-  - `make exact-run PROFILE=linux-r453-openblas CASE=... REPEATS=2` for fx01/fx02/fx03 -> original self-deterministic on all three (2 identical payload hashes each)
-  - `make exact-runner-selftest PROFILE=linux-r453-openblas CASE=...` -> 8/8 non-zero
-  - `make exact-comparator-selftest PROFILE=linux-r453-openblas` -> 30/30, exit 0
-  - `make exact-compare LEFT=<r1> RIGHT=<r2>` -> identical (exit 0); with one flipped byte -> nonzero, first difference located
-  - `make exact-cases CASESET=small OBSERVED=...` -> complete exit 0; partial, duplicated, absent-observed and unknown-set all nonzero
-  - `make exact-inputs` / `exact-inputs-verify` -> 114 inputs built, then "REGENERATION: byte-identical for every input and every source file", exit 0
-  - `make exact-case-manifest-check` -> "up to date (25 small, 114 required)", exit 0
-  - `python3 scripts/upstream_manifest.py --verify` -> "45 files, 0 locally modified, UPSTREAM MANIFEST: consistent", exit 0
-  - `make replacement-check` -> 24/24, exit 0
-  - full two-arm campaign (114 cases, both installed packages, `--repeats 1`): **114/114 byte-identical**, exit 0; `make exact-cases-required` -> "MANIFEST: complete", exit 0
-  - small set (25 cases) run and checked separately -> 25/25 byte-identical, "MANIFEST: complete", exit 0
-- S01 findings that change later work:
-  - The original's `ancombc2` has **32 formals**, in this order: `data`,
-    `taxa_are_rows`, `assay.type`, `assay_name`, `rank`, `tax_level`,
-    `aggregate_data`, `meta_data`, `fix_formula`, `rand_formula`,
-    `p_adj_method`, `pseudo`, `pseudo_sens`, `conservative`, `prv_cut`,
-    `lib_cut`, `s0_perc`, `group`, `struc_zero`, `neg_lb`, `alpha`, `n_cl`,
-    `verbose`, `global`, `pairwise`, `dunnet`, `trend`, `iter_control`,
-    `em_control`, `lme_control`, `mdfdr_control`, `trend_control`. There is **no
-    `...`**. Defaults that are lazy: `assay.type = assay_name`,
-    `rank = tax_level`, `lme_control = lme4::lmerControl()`. Control-list
-    defaults are `iter_control = list(tol = 0.01, max_iter = 20, verbose = FALSE)`,
-    `em_control = list(tol = 1e-05, max_iter = 100)`,
-    `mdfdr_control = list(fwer_ctrl_method = "holm", B = 100)`,
-    `trend_control = list(contrast = NULL, node = NULL, B = 100)`.
-    **`pseudo_sens = TRUE`**, confirming the defect recorded against
-    `r/ancombc2rs/R/ancombc2.R` (`pseudo_sens = FALSE`).
-    Full dump: `validation/exact/evidence/s01_original_public_api.txt`.
-  - The package exports exactly 7 names: `ancom`, `ancombc`, `ancombc2`,
-    `data_sanity_check`, `secom_dist`, `secom_linear`, `sim_plnm`. C2 requires
-    all 7 plus the 32-formal `ancombc2` signature.
-  - The pinned original has **no `src/` directory**: it is a pure-R package, so
-    `R CMD INSTALL` needs no toolchain and the replacement has no compiled
-    original code to preserve.
-  - `reference/R/oracle.R`'s `verify_oracle()` guards its commit check with
-    `dir.exists(file.path(dir, ".git"))`, and `reference/ANCOMBC/.git` **does not
-    exist**, so on this checkout the commit check is silently skipped. The
-    per-file `reference/env/oracle.sha256` digests are the real pin; S01's
-    verifier enforces those instead. Recorded as `CLAIM-ORACLE-GIT-REV`.
-- S02 findings that change later work -- all three are **pinned-original
-  behaviour that must be preserved**, not candidate defects:
-  - **`fix_formula` is a character string, not a formula object.**
-    `data_sanity_check.R:253-254` does `gsub("\\*", "+", fix_formula)` and
-    `strsplit(fix_formula, "\\s*\\+\\s*")` on it, and `.ancombc2_sens_fit`
-    builds `stats::formula(paste0("y ~ ", fix_formula))`. Passing a formula
-    object takes a different code path in the original, so `make_exact_input.R`
-    accepts only a string.
-  - **A one-column `meta_data` data.frame makes `ancombc2` fail**, and this is
-    real: `data_sanity_check.R` ends its matrix branch with
-    `meta_data = meta_data[colnames(feature_table), ]`, and `[.data.frame`'s
-    `drop` defaults to TRUE when there is exactly one column, so a single-column
-    metadata frame collapses to a vector. The next check then reports
-    `The following variables specified are not in the meta data: group`.
-    Measured on `fx01-basic`: `simpleError`, 744-byte serialized condition,
-    identical across two runs. The package's own vignette always passes a
-    multi-column `smd`. `fx01-basic` is therefore kept as an **error case**, not
-    deleted: reference errors are comparable outcomes (S14).
-  - **`verbose` is not forwarded to `data_sanity_check`** (`ancombc2.R:425-441`
-    omits it), so that function always uses its own default `verbose = TRUE` and
-    its progress messages appear whatever the caller asked for. 19-20
-    conditions are recorded per successful run and are part of the comparison.
-- First remaining mismatch or blocker: **no mismatch remains in the 114 cases that
-  exist.** The blocker is now scope, not correctness: the candidate runs the
-  retained upstream R, so nothing has been accelerated and no Rust stage has
-  produced a byte. Three environment limits are confirmed and recorded rather
-  than worked around:
-  1. **8 physical cores.** P5 is defined "on the declared scaling host with at
-     least 16 available physical cores". This host has 8. P5 cannot be certified
-     here; it needs a runner with >= 16 physical cores. Do not reinterpret the
-     16-*logical* figure as satisfying it.
-  2. **No cgroup v2 write delegation.** P4 requires
-     `peak_cgroup_memory_bytes` from a dedicated cgroup per arm including worker
-     processes. `mkdir` is denied at every visible level, and there is no sudo.
-     Per S16.4 the fallback is a labelled process-tree sampling *diagnostic* that
-     explicitly cannot pass the gate. P4 needs cgroup delegation or a configured
-     runner.
-- Long-running processes and log paths: none still running. Provisioning log:
-  `$MM/logs/mm-create.log`. S01 acceptance log:
-  `validation/exact/evidence/s01_profile_preflight.txt`.
-- S03 findings worth carrying forward:
-  - **`identical(-0, 0)` is TRUE in R.** Any acceptance rule built on `identical`
-    or `==` on the object cannot see signed zero; only the serialized bytes
-    (`0x8000000000000000` vs `0x0000000000000000`) do. The comparator therefore
-    never calls `identical` on a number.
-  - **R's parser folds a negated numeric literal inconsistently.** Measured here:
-    the literal `-0` inside `check_exact.R`'s `selftest()` folded to `+0`, while
-    the same literal in a two-line script did not. A self-test written with the
-    literal would have been comparing `+0` to `+0` and passing for the wrong
-    reason. Negative zero is now built as `0 * -1`, and
-    `signed_zero_fixture_is_sane` asserts `1/base$nz == -Inf` before the two
-    signed-zero checks are allowed to mean anything.
-  - **`isTRUE(all.equal(1, 1 + 1e-12))` is TRUE.** Recorded as an explicit
-    passing check named `tiny_relative_difference_is_invisible_to_all_equal`, so
-    the document states what the old comparator would have let through rather
-    than merely asserting that the new one is stricter.
-- Next bounded action: **S04** -- extend `validation/exact/inputs/` with fx04
-  and the parameter/feature cases, each built by `scripts/make_exact_input.R`
-  from its committed file read once (never regenerated in place), and add a
-  regeneration check that rebuilds inputs and both arms' outputs byte for byte
-  in a temporary directory. Also make `run_exact.py --json-out` emit the
-  observed-case list in the shape `scripts/check_exact.R --cases` reads, so the
-  manifest check consumes real observations.
-
-## S09: least squares and the iterative MLE
-
-**Update (end of session 2):** the least-squares half is done -- see the S09 row above
-(191/191 stage checks, 440/440 `Cdqrls` problems on two BLAS families). The text below
-is the investigation that led there and is kept as the record of *why* the transport
-and the QR had to change; its "Where S09 stands" figures (37 pass, 53 fail) are
-superseded. The iterative-MLE half remains open.
-
-### What the reference actually calls
-
-`stats::lm.fit` is not a LAPACK call. It is
-
-```r
-z <- .Call(C_Cdqrls, x, y, tol, FALSE)   # tol = 1e-7, LINPACK dqrls / dqrlss
-```
-
-and the wrapper then does three things that a least-squares port does not do by
-default: it unpermutes the coefficients against the pivots and fills every aliased
-slot with `NA_real_`, it sets `df.residual = n - rank`, and it computes
-`fitted.values <- y - z$residuals` rather than `x %*% coef`. That last one is not
-cosmetic: on a hard case the two disagree bitwise, and on a rank-deficient one they
-differ structurally, because `coef` carries `NA`.
-
-Two measurements that shape the port:
-
-- **Rank does not depend on `y`.** Verified by fitting the same `x` against several
-  different `y`. That matters because `.iter_mle`'s rank test is a `rnorm()`-seeded
-  smoke test on `x %*% beta`; if rank could move with `y`, the iteration's branch
-  would be nondeterministic and no care elsewhere would make the trace reproducible.
-- **Pivoting is not cosmetic.** On a design with a column scaled by `1e12`, `dqrls`
-  returns different coefficients in the low bits than an unpivoted solve, and it
-  reports full rank where the current Rust QR reports rank deficiency.
-
-### The three known divergences in the current Rust fit
-
-1. `fit_one_group` computes `dof` as `rows.len() - p`; the reference uses
-   `n - rank`. On a full-rank design these agree, which is why `dof` already passes
-   on the fixtures that reach this path.
-2. It computes fitted values as `x %*% coef`, not as the solver's residuals.
-3. Its QR is unpivoted Householder. `crates/ancombc2-core/src/matrix/linalg.rs`
-   carries a comment claiming LAPACK `dgeqp3`; that comment is wrong and is corrected
-   as part of the port.
-
-### The instrument
-
-`scripts/check_fit_stages.R` compares the pipeline's own `lm_fit_all` against
-`.lm_fit_all` transcribed from `reference/ANCOMBC/R/ancombc_bias_correct.R:11-84`,
-plus `stats::lm.fit` directly for a single group. It reaches Rust through
-`ANCOMBC:::rb_fit_probe()`, which runs the real `lm_fit_all` on the real inputs, so a
-difference is a difference in the code that will run. Eight fixtures: full rank, two
-factors, a scaled column, a missing count, a taxon with all counts missing, a huge
-response, an incomplete design row, and both together.
-
-`rb_fit_probe` also returns the pattern grouping it computed -- the group count and
-each group's row and taxon counts -- because a `dof` difference is nearly always
-either a row-count difference or a rank difference, and that is a two-line question
-rather than a reading of the QR.
-
-### Four bugs in the instrument, and why none of them showed up as an error
-
-Every one of these produced plausible numbers rather than a crash or a NaN. Each was
-found by narrowing a *wrong answer* down to a single layer, not by reading code and
-spotting it.
-
-**R's `LGLSXP` is four bytes per cell, not one.** The `observed` mask was handed to
-the core by casting `LOGICAL()` to `uint8_t *`, on the strength of a comment
-asserting that "`uint8_t` and R's logical are both one byte with 0/1". They are not:
-`LGLSXP` is an `int32_t` array. The core therefore read the first *quarter* of the
-buffer, in a stride of one -- and because `TRUE` is `1` stored as `01 00 00 00`, each
-cell read as `TRUE, FALSE, FALSE, FALSE`. An all-`TRUE` 72-cell mask arrived with 18
-cells set, which is exactly the number observed. The mask is now narrowed into a real
-byte buffer, with `NA` normalised rather than cast (`INT_MIN` would set every bit).
-
-**R's column-major index of `(t, j)` is `t + j * n_taxa`, and both flattenings had it
-backwards.** The shim built the row-major response buffer as `ymat[j + t * n_samp]`.
-That is not a permutation that looks wrong -- it leaves the buffer in R's own
-column-major order, so taxon 1's response arrives interleaved with taxa 2, 3 and so
-on, and *every taxon gets a plausible-looking response while every fit is quietly the
-wrong one*. `dof` was unaffected, the fitted values were constant within each design
-half as a correct fit requires, and nothing errored. The sentinel `y[t, j] = 100t + j`
-is what made it visible: the core reported a first-half mean of 351, which is
-`mean(101, 201, 301, 401, 501, 601)`. The same mistake was in the `observed`
-flattening, where it is invisible on an all-`TRUE` mask and only appears once a cell
-is missing.
-
-**The outputs were never transposed.** `beta` and `fitted` come back from the core
-**row-major**, because that is the core's own layout and `lm_fit_all` writes a taxon's
-row at a time. The shim gave them a `dim` without transposing, so R read down the
-taxon axis instead of along the sample axis: `fitted[1, ]` was the interleaved
-responses of taxa 1, 3, 5, .... The fix transposes in the shim rather than making the
-core lay its output out for R, which would put a presentation concern in the numerics.
-
-**`matrix_arg` hands back `NULL` for a `REALSXP` out-parameter when the matrix is
-`INTSXP`.** The design pointer was then NULL and every design value read as whatever
-was at address zero. `rb_fit_probe` coerces in R, so in practice `x` is already
-`REALSXP`; the shim now widens it explicitly and refuses a null design pointer,
-because a NULL design is a silent wrong answer rather than a crash.
-
-The grouping itself was never at fault: `group_by_observation` returns 12 rows for one
-group on these inputs, confirmed in a unit test before the transport bugs were found.
-
-### Where S09 stands
-
-With the transport correct, `beta[1]` is now **bit-identical** to `dqrls` on the
-full-rank fixture and `beta[2]` differs by 4.2e-16 relative -- one or two ulp. The
-fitted values differ by 1.5e-15, and the sum of squared residuals is identical to
-R's to all 15 printed digits, with the core's answer the marginally better of the two.
-So the remaining `beta`/`fitted` differences on the full-rank path are **rounding, not
-structure**: a different pivoting and update order in the QR, which is divergence 3
-above and exactly what the LINPACK `dqrls` port is for. `dof` agrees on every fixture
-that reaches the grouped path.
-
-Current instrument reading: **37 checks pass, 53 fail**, and every remaining failure is
-in `beta` or `fitted` at the ulp level. Nothing structural is left in the transport.
-
-Two things are still open, and they are the real work of S09:
-
-1. **Bit-exactness on the full-rank path.** The ulp differences need the actual
-   `dqrls` algorithm -- LINPACK's `dqrlss`, with its own pivoting, its own
-   `d1mach`-style tolerance and its own accumulation order -- not a more accurate QR.
-   Any correct QR agrees with any other to rounding; byte-identical output requires the
-   *same* rounding. This is the port, and it also has to settle the corrected `dgeqp3`
-   comment and the rank-deficient cases where `dqrls` reports full rank and the current
-   QR does not.
-2. **The rank-deficient fallback.** The Rust side has a per-taxon reduced-design
-   fallback in `fit_one_group`; the reference falls back to
-   `stats::lm(tformula, data = meta_data)`, which brings `model.matrix`,
-   `contr.treatment` and dropped factor levels with it. The transcription refuses
-   fixtures that reach that path without a formula rather than silently agreeing with
-   them, so `missing-all-in-a-taxon` and `incomplete-row-and-missing` are not yet
-   comparable at all.
+- **2026-12-05: every fixed-effects numerical stage of `ancombc2()` executes in Rust
+  and the complete result is byte-identical to the pinned original.** Stages in
+  Rust: the least-squares fits (`.lm_fit_all`), the sandwich covariance, the bias E-M,
+  the primary results (`se`, `W`, `p` via TOMS 708 `pt`, `q` via `p.adjust`), the
+  global F test (`MASS::ginv` and `pf`), pairwise tests, Dunnett's test (R's RNG and
+  `rt` ported), the trend test (`quadprog::solve.QP` ported, doRNG streams taken from
+  the reference's own `%dorng%` bookkeeping), and the non-conservative sensitivity
+  refits (`lm`/`summary.lm`/`vcov`/`anova.lm` arithmetic). Matrix products,
+  decompositions and BLAS level-1 calls go through R's own BLAS/LAPACK, so the
+  accumulation order is the reference's by construction.
+- Evidence: required 114/114, matrix+real 42/42, generated 120/120, trend 9/9 (see
+  S13), each case's Rust execution counted from the candidate's own stderr; stage
+  differential 704 + 1 declined, 0 mismatch; `p.adjust(n)` 20,000 calls, 0 mismatch;
+  RNG 720/720; native linear algebra 39,302/39,302.
+- **What stays in R:** the mixed-model path (`lme4`/`lmerTest`), the symbolic work
+  (`model.frame`/`model.matrix`, argument checks, assembling data frames), and every
+  case where the reference warns or errors -- each Rust hook declines before any side
+  effect so that the original R raises the condition itself.
+- Next: S15-S21 (benchmark validity, performance campaign, standalone install, CI).
+  P4/P5 remain blocked by ENV-1/ENV-2.
 
 ## Release gates
 
@@ -393,8 +126,8 @@ Two things are still open, and they are the real work of S09:
 | --- | --- | --- | --- |
 | C1 original fidelity | **in_progress** | installed original at `.rlib/original`, identity digest `fd42b62f1464f428...` matching the S01 pin on every one of 114 runs; `R CMD INSTALL` succeeded; all 18 Imports at the recorded versions; 22/22 preflight checks; per-case repeatability established on fx01/fx02/fx03 (2 runs each, identical payload digests) | S01/S02 done. Outstanding for a full C1: a repeatability sweep over all 114 cases (the campaign ran one repetition each; `--repeats 2` exists) and the dependency manifest as a committed artefact rather than a profile field |
 | C2 package replacement | **in_progress** | `make replacement-check` -> **24/24, exit 0**: identical 32-formal names/order, byte-identical `args()` text and per-formal default expressions, `pseudo_sens = TRUE`, no `...`, the original's 7 exports and nothing more, every export's signature identical, attribution/licence retained, `X-Replacement-Of` present; **no namespace loaded from the original's library** and the original's library absent from the candidate's search path | standalone `R CMD build` + `R CMD INSTALL` from the archive without the checkout is still S20. The `required` case set is not yet the one C2 names (no real datasets, no phyloseq/TSE input) |
-| C3 exact results | **in_progress** | 114/114 whole-result **byte-identical** against the installed original on the primary profile, via `serialize(x, NULL, ascii = FALSE, xdr = TRUE, version = 3)` with no normalisation; comparator's 30 negative checks all reject; missing/duplicated cases rejected | This is the *scaffold* agreement -- both arms currently run retained upstream R, so it proves the harness, the inputs and the schema, not Rust parity. C3 is not passed until the same 114 cases (plus the S14 additions) pass with the accelerated stages executing. S08-S13 remain |
-| C4 execution integrity | **in_progress** | runner refuses a library that does not exist, one with no ANCOMBC, the original run as the candidate and a replacement run as the original (8/8 guard checks); the candidate arm resolves only its own package; each arm gets `R_LIBS = <its own library>:<site>`; mid-campaign package-identity changes are detected | no Rust backend evidence yet, so "backend evidence proves the intended Rust path" is not satisfiable. S08 checks preprocessing stages and still computes no fit; S09-S13, then S20 |
+| C3 exact results | **passed on the primary profile** for the fixed-effects path | 114 required + 42 matrix/real + 120 generated + 9 trend cases whole-result byte-identical with every fixed-effects numerical stage executing in Rust (`s13_full_backend_campaign.txt`); repeatability sweep `s14_repeatability_114x2.txt`; comparator negative checks 30/30 | the second profile (`linux-r433-refblas`) is uncertifiable on this host (S01); random effects are R by design |
+| C4 execution integrity | **in_progress** | runner guards 8/8; candidate resolves only its own package; per-stage Rust execution counters (`ANCOMBC_RUST_REPORT=1`) read from each candidate arm's stderr prove which stages ran in Rust and which declined, per case | S20: standalone install from the built archive, then re-run the campaign against it |
 | B1 benchmark validity | pending | none; `scripts/bench_r.R` omits `cfg`, `reference/R/harness.R` stubs `%dorng%` sequentially | S15, S16 |
 | P1 kernel performance | pending | historical 1.141x (invalid for comparison: sequential R stub, kernel/total boundary conflated) | S17 onward |
 | P2 complete-call performance | pending | historical 1.141x / 2.00x (same invalidity) | S17 onward |

@@ -1,0 +1,1547 @@
+{
+  "profile": "linux-r453-openblas",
+  "cases": [
+    {
+      "case": "/scratch/mdra00001/ancom-bc2-rust/validation/exact/inputs_trend/fx03-trend-inc.rds",
+      "input_sha256": "99de2114de647c5ce8b85f50e2e3a92baf489cb5a3e9fdb19f3760a30675d132",
+      "runs": [
+        {
+          "arm": "original",
+          "repeat": 1,
+          "argv": [
+            "/scratch/mdra00001/tmp/opencode/mm/bin/micromamba",
+            "run",
+            "-p",
+            "/scratch/mdra00001/tmp/opencode/mm/benchenv",
+            "Rscript",
+            "--vanilla",
+            "/scratch/mdra00001/ancom-bc2-rust/scripts/exact_runner.R",
+            "--library",
+            "/scratch/mdra00001/ancom-bc2-rust/.rlib/original",
+            "--arm",
+            "original",
+            "--input",
+            "/scratch/mdra00001/ancom-bc2-rust/validation/exact/inputs_trend/fx03-trend-inc.rds",
+            "--out",
+            "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/fx03-trend-inc/original-r1"
+          ],
+          "returncode": 0,
+          "out_dir": "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/fx03-trend-inc/original-r1",
+          "outcome": "success",
+          "pkg_path": "/scratch/mdra00001/ancom-bc2-rust/.rlib/original/ANCOMBC",
+          "pkg_version": "2.15.2",
+          "pkg_identity": "fd42b62f1464f428e23a97399415beefc643cf34d9a28659f3be05ef6b2e2253",
+          "pkg_is_replacement": "FALSE",
+          "result_sha256": "5514b6394fdfc5534ad21adaacdcf357f1310d13af5cafb82073bcb275c22e91",
+          "result_bytes": 1688730,
+          "error_sha256": null,
+          "error_bytes": 0,
+          "n_conditions": 20,
+          "stdout_tail": "",
+          "stderr_tail": "Checking the input data type ...\nThe input data is of type: matrix\nThe imported data is in a generic 'matrix'/'data.frame' format.\nPASS\nChecking the sample metadata ...\nThe specified variables in the formula: group, x1, x2\nThe available variables in the sample metadata: group, x1, x2\nPASS\nChecking other arguments ...\nThe number of groups of interest is: 3\nThe sample size per group is: 1 = 34, 2 = 33, 3 = 33\nPASS\nObtaining initial estimates ...\nEstimating sample-specific biases ...\nLoading required package: foreach\nLoading required package: rngtools\nANCOM-BC2 primary results ...\nANCOM-BC2 global test ...\nANCOM-BC2 pattern analysis ...\nConducting sensitivity analysis for pseudo-count addition to 0s ...\nFor taxa that are significant but do not pass the sensitivity analysis,\nthey are marked in the 'passed_ss' column and will be treated as non-significant in the 'diff_robust' column.\nFor detailed instructions on performing sensitivity analysis, please refer to the package vignette.\n"
+        },
+        {
+          "arm": "original",
+          "repeat": 2,
+          "argv": [
+            "/scratch/mdra00001/tmp/opencode/mm/bin/micromamba",
+            "run",
+            "-p",
+            "/scratch/mdra00001/tmp/opencode/mm/benchenv",
+            "Rscript",
+            "--vanilla",
+            "/scratch/mdra00001/ancom-bc2-rust/scripts/exact_runner.R",
+            "--library",
+            "/scratch/mdra00001/ancom-bc2-rust/.rlib/original",
+            "--arm",
+            "original",
+            "--input",
+            "/scratch/mdra00001/ancom-bc2-rust/validation/exact/inputs_trend/fx03-trend-inc.rds",
+            "--out",
+            "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/fx03-trend-inc/original-r2"
+          ],
+          "returncode": 0,
+          "out_dir": "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/fx03-trend-inc/original-r2",
+          "outcome": "success",
+          "pkg_path": "/scratch/mdra00001/ancom-bc2-rust/.rlib/original/ANCOMBC",
+          "pkg_version": "2.15.2",
+          "pkg_identity": "fd42b62f1464f428e23a97399415beefc643cf34d9a28659f3be05ef6b2e2253",
+          "pkg_is_replacement": "FALSE",
+          "result_sha256": "5514b6394fdfc5534ad21adaacdcf357f1310d13af5cafb82073bcb275c22e91",
+          "result_bytes": 1688730,
+          "error_sha256": null,
+          "error_bytes": 0,
+          "n_conditions": 20,
+          "stdout_tail": "",
+          "stderr_tail": "Checking the input data type ...\nThe input data is of type: matrix\nThe imported data is in a generic 'matrix'/'data.frame' format.\nPASS\nChecking the sample metadata ...\nThe specified variables in the formula: group, x1, x2\nThe available variables in the sample metadata: group, x1, x2\nPASS\nChecking other arguments ...\nThe number of groups of interest is: 3\nThe sample size per group is: 1 = 34, 2 = 33, 3 = 33\nPASS\nObtaining initial estimates ...\nEstimating sample-specific biases ...\nLoading required package: foreach\nLoading required package: rngtools\nANCOM-BC2 primary results ...\nANCOM-BC2 global test ...\nANCOM-BC2 pattern analysis ...\nConducting sensitivity analysis for pseudo-count addition to 0s ...\nFor taxa that are significant but do not pass the sensitivity analysis,\nthey are marked in the 'passed_ss' column and will be treated as non-significant in the 'diff_robust' column.\nFor detailed instructions on performing sensitivity analysis, please refer to the package vignette.\n"
+        },
+        {
+          "arm": "candidate",
+          "repeat": 1,
+          "argv": [
+            "/scratch/mdra00001/tmp/opencode/mm/bin/micromamba",
+            "run",
+            "-p",
+            "/scratch/mdra00001/tmp/opencode/mm/benchenv",
+            "Rscript",
+            "--vanilla",
+            "/scratch/mdra00001/ancom-bc2-rust/scripts/exact_runner.R",
+            "--library",
+            "/scratch/mdra00001/ancom-bc2-rust/.rlib/replacement",
+            "--arm",
+            "candidate",
+            "--input",
+            "/scratch/mdra00001/ancom-bc2-rust/validation/exact/inputs_trend/fx03-trend-inc.rds",
+            "--out",
+            "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/fx03-trend-inc/candidate-r1"
+          ],
+          "returncode": 0,
+          "out_dir": "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/fx03-trend-inc/candidate-r1",
+          "outcome": "success",
+          "pkg_path": "/scratch/mdra00001/ancom-bc2-rust/.rlib/replacement/ANCOMBC",
+          "pkg_version": "2.15.2",
+          "pkg_identity": "c62c5c6dcca5ab9d801e33014832423c3cf210636521cfe6d1449067682a7e9a",
+          "pkg_is_replacement": "TRUE",
+          "result_sha256": "5514b6394fdfc5534ad21adaacdcf357f1310d13af5cafb82073bcb275c22e91",
+          "result_bytes": 1688730,
+          "error_sha256": null,
+          "error_bytes": 0,
+          "n_conditions": 20,
+          "stdout_tail": "",
+          "stderr_tail": "Checking the input data type ...\nThe input data is of type: matrix\nThe imported data is in a generic 'matrix'/'data.frame' format.\nPASS\nChecking the sample metadata ...\nThe specified variables in the formula: group, x1, x2\nThe available variables in the sample metadata: group, x1, x2\nPASS\nChecking other arguments ...\nThe number of groups of interest is: 3\nThe sample size per group is: 1 = 34, 2 = 33, 3 = 33\nPASS\nObtaining initial estimates ...\nEstimating sample-specific biases ...\nLoading required package: foreach\nLoading required package: rngtools\nANCOM-BC2 primary results ...\nANCOM-BC2 global test ...\nANCOM-BC2 pattern analysis ...\nConducting sensitivity analysis for pseudo-count addition to 0s ...\nFor taxa that are significant but do not pass the sensitivity analysis,\nthey are marked in the 'passed_ss' column and will be treated as non-significant in the 'diff_robust' column.\nFor detailed instructions on performing sensitivity analysis, please refer to the package vignette.\nANCOMBC-RUST-BACKEND ran lm_fit_all=18 sandwich_vcov=8 bias_em=20 primary=4 global_F=4 trend=1 declined lm_fit_all=0 sandwich_vcov=0 bias_em=0\n"
+        },
+        {
+          "arm": "candidate",
+          "repeat": 2,
+          "argv": [
+            "/scratch/mdra00001/tmp/opencode/mm/bin/micromamba",
+            "run",
+            "-p",
+            "/scratch/mdra00001/tmp/opencode/mm/benchenv",
+            "Rscript",
+            "--vanilla",
+            "/scratch/mdra00001/ancom-bc2-rust/scripts/exact_runner.R",
+            "--library",
+            "/scratch/mdra00001/ancom-bc2-rust/.rlib/replacement",
+            "--arm",
+            "candidate",
+            "--input",
+            "/scratch/mdra00001/ancom-bc2-rust/validation/exact/inputs_trend/fx03-trend-inc.rds",
+            "--out",
+            "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/fx03-trend-inc/candidate-r2"
+          ],
+          "returncode": 0,
+          "out_dir": "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/fx03-trend-inc/candidate-r2",
+          "outcome": "success",
+          "pkg_path": "/scratch/mdra00001/ancom-bc2-rust/.rlib/replacement/ANCOMBC",
+          "pkg_version": "2.15.2",
+          "pkg_identity": "c62c5c6dcca5ab9d801e33014832423c3cf210636521cfe6d1449067682a7e9a",
+          "pkg_is_replacement": "TRUE",
+          "result_sha256": "5514b6394fdfc5534ad21adaacdcf357f1310d13af5cafb82073bcb275c22e91",
+          "result_bytes": 1688730,
+          "error_sha256": null,
+          "error_bytes": 0,
+          "n_conditions": 20,
+          "stdout_tail": "",
+          "stderr_tail": "Checking the input data type ...\nThe input data is of type: matrix\nThe imported data is in a generic 'matrix'/'data.frame' format.\nPASS\nChecking the sample metadata ...\nThe specified variables in the formula: group, x1, x2\nThe available variables in the sample metadata: group, x1, x2\nPASS\nChecking other arguments ...\nThe number of groups of interest is: 3\nThe sample size per group is: 1 = 34, 2 = 33, 3 = 33\nPASS\nObtaining initial estimates ...\nEstimating sample-specific biases ...\nLoading required package: foreach\nLoading required package: rngtools\nANCOM-BC2 primary results ...\nANCOM-BC2 global test ...\nANCOM-BC2 pattern analysis ...\nConducting sensitivity analysis for pseudo-count addition to 0s ...\nFor taxa that are significant but do not pass the sensitivity analysis,\nthey are marked in the 'passed_ss' column and will be treated as non-significant in the 'diff_robust' column.\nFor detailed instructions on performing sensitivity analysis, please refer to the package vignette.\nANCOMBC-RUST-BACKEND ran lm_fit_all=18 sandwich_vcov=8 bias_em=20 primary=4 global_F=4 trend=1 declined lm_fit_all=0 sandwich_vcov=0 bias_em=0\n"
+        }
+      ],
+      "repeats": {
+        "original": {
+          "n": 2,
+          "outcomes": [
+            "success"
+          ],
+          "distinct_payload_sha256": [
+            "5514b6394fdfc5534ad21adaacdcf357f1310d13af5cafb82073bcb275c22e91"
+          ],
+          "self_deterministic": true
+        },
+        "candidate": {
+          "n": 2,
+          "outcomes": [
+            "success"
+          ],
+          "distinct_payload_sha256": [
+            "5514b6394fdfc5534ad21adaacdcf357f1310d13af5cafb82073bcb275c22e91"
+          ],
+          "self_deterministic": true
+        }
+      },
+      "result_bytes_match": true,
+      "result_bytes": 1688730,
+      "outcome": "match"
+    },
+    {
+      "case": "/scratch/mdra00001/ancom-bc2-rust/validation/exact/inputs_trend/fx03-trend-inc-dec.rds",
+      "input_sha256": "46d57996a4cae0696ba7daa265a21654ddbdff9dc11b5ef17638bad7954e1337",
+      "runs": [
+        {
+          "arm": "original",
+          "repeat": 1,
+          "argv": [
+            "/scratch/mdra00001/tmp/opencode/mm/bin/micromamba",
+            "run",
+            "-p",
+            "/scratch/mdra00001/tmp/opencode/mm/benchenv",
+            "Rscript",
+            "--vanilla",
+            "/scratch/mdra00001/ancom-bc2-rust/scripts/exact_runner.R",
+            "--library",
+            "/scratch/mdra00001/ancom-bc2-rust/.rlib/original",
+            "--arm",
+            "original",
+            "--input",
+            "/scratch/mdra00001/ancom-bc2-rust/validation/exact/inputs_trend/fx03-trend-inc-dec.rds",
+            "--out",
+            "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/fx03-trend-inc-dec/original-r1"
+          ],
+          "returncode": 0,
+          "out_dir": "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/fx03-trend-inc-dec/original-r1",
+          "outcome": "success",
+          "pkg_path": "/scratch/mdra00001/ancom-bc2-rust/.rlib/original/ANCOMBC",
+          "pkg_version": "2.15.2",
+          "pkg_identity": "fd42b62f1464f428e23a97399415beefc643cf34d9a28659f3be05ef6b2e2253",
+          "pkg_is_replacement": "FALSE",
+          "result_sha256": "83b06d16fb91d0813c152b5f340bca0bd5d9b274033bfc373590206a9961e056",
+          "result_bytes": 1688730,
+          "error_sha256": null,
+          "error_bytes": 0,
+          "n_conditions": 20,
+          "stdout_tail": "",
+          "stderr_tail": "Checking the input data type ...\nThe input data is of type: matrix\nThe imported data is in a generic 'matrix'/'data.frame' format.\nPASS\nChecking the sample metadata ...\nThe specified variables in the formula: group, x1, x2\nThe available variables in the sample metadata: group, x1, x2\nPASS\nChecking other arguments ...\nThe number of groups of interest is: 3\nThe sample size per group is: 1 = 34, 2 = 33, 3 = 33\nPASS\nObtaining initial estimates ...\nEstimating sample-specific biases ...\nLoading required package: foreach\nLoading required package: rngtools\nANCOM-BC2 primary results ...\nANCOM-BC2 global test ...\nANCOM-BC2 pattern analysis ...\nConducting sensitivity analysis for pseudo-count addition to 0s ...\nFor taxa that are significant but do not pass the sensitivity analysis,\nthey are marked in the 'passed_ss' column and will be treated as non-significant in the 'diff_robust' column.\nFor detailed instructions on performing sensitivity analysis, please refer to the package vignette.\n"
+        },
+        {
+          "arm": "original",
+          "repeat": 2,
+          "argv": [
+            "/scratch/mdra00001/tmp/opencode/mm/bin/micromamba",
+            "run",
+            "-p",
+            "/scratch/mdra00001/tmp/opencode/mm/benchenv",
+            "Rscript",
+            "--vanilla",
+            "/scratch/mdra00001/ancom-bc2-rust/scripts/exact_runner.R",
+            "--library",
+            "/scratch/mdra00001/ancom-bc2-rust/.rlib/original",
+            "--arm",
+            "original",
+            "--input",
+            "/scratch/mdra00001/ancom-bc2-rust/validation/exact/inputs_trend/fx03-trend-inc-dec.rds",
+            "--out",
+            "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/fx03-trend-inc-dec/original-r2"
+          ],
+          "returncode": 0,
+          "out_dir": "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/fx03-trend-inc-dec/original-r2",
+          "outcome": "success",
+          "pkg_path": "/scratch/mdra00001/ancom-bc2-rust/.rlib/original/ANCOMBC",
+          "pkg_version": "2.15.2",
+          "pkg_identity": "fd42b62f1464f428e23a97399415beefc643cf34d9a28659f3be05ef6b2e2253",
+          "pkg_is_replacement": "FALSE",
+          "result_sha256": "83b06d16fb91d0813c152b5f340bca0bd5d9b274033bfc373590206a9961e056",
+          "result_bytes": 1688730,
+          "error_sha256": null,
+          "error_bytes": 0,
+          "n_conditions": 20,
+          "stdout_tail": "",
+          "stderr_tail": "Checking the input data type ...\nThe input data is of type: matrix\nThe imported data is in a generic 'matrix'/'data.frame' format.\nPASS\nChecking the sample metadata ...\nThe specified variables in the formula: group, x1, x2\nThe available variables in the sample metadata: group, x1, x2\nPASS\nChecking other arguments ...\nThe number of groups of interest is: 3\nThe sample size per group is: 1 = 34, 2 = 33, 3 = 33\nPASS\nObtaining initial estimates ...\nEstimating sample-specific biases ...\nLoading required package: foreach\nLoading required package: rngtools\nANCOM-BC2 primary results ...\nANCOM-BC2 global test ...\nANCOM-BC2 pattern analysis ...\nConducting sensitivity analysis for pseudo-count addition to 0s ...\nFor taxa that are significant but do not pass the sensitivity analysis,\nthey are marked in the 'passed_ss' column and will be treated as non-significant in the 'diff_robust' column.\nFor detailed instructions on performing sensitivity analysis, please refer to the package vignette.\n"
+        },
+        {
+          "arm": "candidate",
+          "repeat": 1,
+          "argv": [
+            "/scratch/mdra00001/tmp/opencode/mm/bin/micromamba",
+            "run",
+            "-p",
+            "/scratch/mdra00001/tmp/opencode/mm/benchenv",
+            "Rscript",
+            "--vanilla",
+            "/scratch/mdra00001/ancom-bc2-rust/scripts/exact_runner.R",
+            "--library",
+            "/scratch/mdra00001/ancom-bc2-rust/.rlib/replacement",
+            "--arm",
+            "candidate",
+            "--input",
+            "/scratch/mdra00001/ancom-bc2-rust/validation/exact/inputs_trend/fx03-trend-inc-dec.rds",
+            "--out",
+            "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/fx03-trend-inc-dec/candidate-r1"
+          ],
+          "returncode": 0,
+          "out_dir": "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/fx03-trend-inc-dec/candidate-r1",
+          "outcome": "success",
+          "pkg_path": "/scratch/mdra00001/ancom-bc2-rust/.rlib/replacement/ANCOMBC",
+          "pkg_version": "2.15.2",
+          "pkg_identity": "c62c5c6dcca5ab9d801e33014832423c3cf210636521cfe6d1449067682a7e9a",
+          "pkg_is_replacement": "TRUE",
+          "result_sha256": "83b06d16fb91d0813c152b5f340bca0bd5d9b274033bfc373590206a9961e056",
+          "result_bytes": 1688730,
+          "error_sha256": null,
+          "error_bytes": 0,
+          "n_conditions": 20,
+          "stdout_tail": "",
+          "stderr_tail": "Checking the input data type ...\nThe input data is of type: matrix\nThe imported data is in a generic 'matrix'/'data.frame' format.\nPASS\nChecking the sample metadata ...\nThe specified variables in the formula: group, x1, x2\nThe available variables in the sample metadata: group, x1, x2\nPASS\nChecking other arguments ...\nThe number of groups of interest is: 3\nThe sample size per group is: 1 = 34, 2 = 33, 3 = 33\nPASS\nObtaining initial estimates ...\nEstimating sample-specific biases ...\nLoading required package: foreach\nLoading required package: rngtools\nANCOM-BC2 primary results ...\nANCOM-BC2 global test ...\nANCOM-BC2 pattern analysis ...\nConducting sensitivity analysis for pseudo-count addition to 0s ...\nFor taxa that are significant but do not pass the sensitivity analysis,\nthey are marked in the 'passed_ss' column and will be treated as non-significant in the 'diff_robust' column.\nFor detailed instructions on performing sensitivity analysis, please refer to the package vignette.\nANCOMBC-RUST-BACKEND ran lm_fit_all=18 sandwich_vcov=8 bias_em=20 primary=4 global_F=4 trend=1 declined lm_fit_all=0 sandwich_vcov=0 bias_em=0\n"
+        },
+        {
+          "arm": "candidate",
+          "repeat": 2,
+          "argv": [
+            "/scratch/mdra00001/tmp/opencode/mm/bin/micromamba",
+            "run",
+            "-p",
+            "/scratch/mdra00001/tmp/opencode/mm/benchenv",
+            "Rscript",
+            "--vanilla",
+            "/scratch/mdra00001/ancom-bc2-rust/scripts/exact_runner.R",
+            "--library",
+            "/scratch/mdra00001/ancom-bc2-rust/.rlib/replacement",
+            "--arm",
+            "candidate",
+            "--input",
+            "/scratch/mdra00001/ancom-bc2-rust/validation/exact/inputs_trend/fx03-trend-inc-dec.rds",
+            "--out",
+            "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/fx03-trend-inc-dec/candidate-r2"
+          ],
+          "returncode": 0,
+          "out_dir": "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/fx03-trend-inc-dec/candidate-r2",
+          "outcome": "success",
+          "pkg_path": "/scratch/mdra00001/ancom-bc2-rust/.rlib/replacement/ANCOMBC",
+          "pkg_version": "2.15.2",
+          "pkg_identity": "c62c5c6dcca5ab9d801e33014832423c3cf210636521cfe6d1449067682a7e9a",
+          "pkg_is_replacement": "TRUE",
+          "result_sha256": "83b06d16fb91d0813c152b5f340bca0bd5d9b274033bfc373590206a9961e056",
+          "result_bytes": 1688730,
+          "error_sha256": null,
+          "error_bytes": 0,
+          "n_conditions": 20,
+          "stdout_tail": "",
+          "stderr_tail": "Checking the input data type ...\nThe input data is of type: matrix\nThe imported data is in a generic 'matrix'/'data.frame' format.\nPASS\nChecking the sample metadata ...\nThe specified variables in the formula: group, x1, x2\nThe available variables in the sample metadata: group, x1, x2\nPASS\nChecking other arguments ...\nThe number of groups of interest is: 3\nThe sample size per group is: 1 = 34, 2 = 33, 3 = 33\nPASS\nObtaining initial estimates ...\nEstimating sample-specific biases ...\nLoading required package: foreach\nLoading required package: rngtools\nANCOM-BC2 primary results ...\nANCOM-BC2 global test ...\nANCOM-BC2 pattern analysis ...\nConducting sensitivity analysis for pseudo-count addition to 0s ...\nFor taxa that are significant but do not pass the sensitivity analysis,\nthey are marked in the 'passed_ss' column and will be treated as non-significant in the 'diff_robust' column.\nFor detailed instructions on performing sensitivity analysis, please refer to the package vignette.\nANCOMBC-RUST-BACKEND ran lm_fit_all=18 sandwich_vcov=8 bias_em=20 primary=4 global_F=4 trend=1 declined lm_fit_all=0 sandwich_vcov=0 bias_em=0\n"
+        }
+      ],
+      "repeats": {
+        "original": {
+          "n": 2,
+          "outcomes": [
+            "success"
+          ],
+          "distinct_payload_sha256": [
+            "83b06d16fb91d0813c152b5f340bca0bd5d9b274033bfc373590206a9961e056"
+          ],
+          "self_deterministic": true
+        },
+        "candidate": {
+          "n": 2,
+          "outcomes": [
+            "success"
+          ],
+          "distinct_payload_sha256": [
+            "83b06d16fb91d0813c152b5f340bca0bd5d9b274033bfc373590206a9961e056"
+          ],
+          "self_deterministic": true
+        }
+      },
+      "result_bytes_match": true,
+      "result_bytes": 1688730,
+      "outcome": "match"
+    },
+    {
+      "case": "/scratch/mdra00001/ancom-bc2-rust/validation/exact/inputs_trend/fx03-trend-all.rds",
+      "input_sha256": "bdd3959f20817dd4f933b04fbc74d45200389e30c6e5a202ee226a54c24ffadf",
+      "runs": [
+        {
+          "arm": "original",
+          "repeat": 1,
+          "argv": [
+            "/scratch/mdra00001/tmp/opencode/mm/bin/micromamba",
+            "run",
+            "-p",
+            "/scratch/mdra00001/tmp/opencode/mm/benchenv",
+            "Rscript",
+            "--vanilla",
+            "/scratch/mdra00001/ancom-bc2-rust/scripts/exact_runner.R",
+            "--library",
+            "/scratch/mdra00001/ancom-bc2-rust/.rlib/original",
+            "--arm",
+            "original",
+            "--input",
+            "/scratch/mdra00001/ancom-bc2-rust/validation/exact/inputs_trend/fx03-trend-all.rds",
+            "--out",
+            "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/fx03-trend-all/original-r1"
+          ],
+          "returncode": 0,
+          "out_dir": "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/fx03-trend-all/original-r1",
+          "outcome": "success",
+          "pkg_path": "/scratch/mdra00001/ancom-bc2-rust/.rlib/original/ANCOMBC",
+          "pkg_version": "2.15.2",
+          "pkg_identity": "fd42b62f1464f428e23a97399415beefc643cf34d9a28659f3be05ef6b2e2253",
+          "pkg_is_replacement": "FALSE",
+          "result_sha256": "89ac89c41d2bc9724d531eec63b42568dbcccd42728625e08566b80604df19e8",
+          "result_bytes": 2083531,
+          "error_sha256": null,
+          "error_bytes": 0,
+          "n_conditions": 22,
+          "stdout_tail": "",
+          "stderr_tail": "Checking the input data type ...\nThe input data is of type: matrix\nThe imported data is in a generic 'matrix'/'data.frame' format.\nPASS\nChecking the sample metadata ...\nThe specified variables in the formula: group, x1, x2\nThe available variables in the sample metadata: group, x1, x2\nPASS\nChecking other arguments ...\nThe number of groups of interest is: 3\nThe sample size per group is: 1 = 34, 2 = 33, 3 = 33\nPASS\nObtaining initial estimates ...\nEstimating sample-specific biases ...\nLoading required package: foreach\nLoading required package: rngtools\nANCOM-BC2 primary results ...\nANCOM-BC2 global test ...\nANCOM-BC2 multiple pairwise comparisons ...\nANCOM-BC2 multiple pairwise comparisons against the reference group ...\nANCOM-BC2 pattern analysis ...\nConducting sensitivity analysis for pseudo-count addition to 0s ...\nFor taxa that are significant but do not pass the sensitivity analysis,\nthey are marked in the 'passed_ss' column and will be treated as non-significant in the 'diff_robust' column.\nFor detailed instructions on performing sensitivity analysis, please refer to the package vignette.\n"
+        },
+        {
+          "arm": "original",
+          "repeat": 2,
+          "argv": [
+            "/scratch/mdra00001/tmp/opencode/mm/bin/micromamba",
+            "run",
+            "-p",
+            "/scratch/mdra00001/tmp/opencode/mm/benchenv",
+            "Rscript",
+            "--vanilla",
+            "/scratch/mdra00001/ancom-bc2-rust/scripts/exact_runner.R",
+            "--library",
+            "/scratch/mdra00001/ancom-bc2-rust/.rlib/original",
+            "--arm",
+            "original",
+            "--input",
+            "/scratch/mdra00001/ancom-bc2-rust/validation/exact/inputs_trend/fx03-trend-all.rds",
+            "--out",
+            "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/fx03-trend-all/original-r2"
+          ],
+          "returncode": 0,
+          "out_dir": "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/fx03-trend-all/original-r2",
+          "outcome": "success",
+          "pkg_path": "/scratch/mdra00001/ancom-bc2-rust/.rlib/original/ANCOMBC",
+          "pkg_version": "2.15.2",
+          "pkg_identity": "fd42b62f1464f428e23a97399415beefc643cf34d9a28659f3be05ef6b2e2253",
+          "pkg_is_replacement": "FALSE",
+          "result_sha256": "89ac89c41d2bc9724d531eec63b42568dbcccd42728625e08566b80604df19e8",
+          "result_bytes": 2083531,
+          "error_sha256": null,
+          "error_bytes": 0,
+          "n_conditions": 22,
+          "stdout_tail": "",
+          "stderr_tail": "Checking the input data type ...\nThe input data is of type: matrix\nThe imported data is in a generic 'matrix'/'data.frame' format.\nPASS\nChecking the sample metadata ...\nThe specified variables in the formula: group, x1, x2\nThe available variables in the sample metadata: group, x1, x2\nPASS\nChecking other arguments ...\nThe number of groups of interest is: 3\nThe sample size per group is: 1 = 34, 2 = 33, 3 = 33\nPASS\nObtaining initial estimates ...\nEstimating sample-specific biases ...\nLoading required package: foreach\nLoading required package: rngtools\nANCOM-BC2 primary results ...\nANCOM-BC2 global test ...\nANCOM-BC2 multiple pairwise comparisons ...\nANCOM-BC2 multiple pairwise comparisons against the reference group ...\nANCOM-BC2 pattern analysis ...\nConducting sensitivity analysis for pseudo-count addition to 0s ...\nFor taxa that are significant but do not pass the sensitivity analysis,\nthey are marked in the 'passed_ss' column and will be treated as non-significant in the 'diff_robust' column.\nFor detailed instructions on performing sensitivity analysis, please refer to the package vignette.\n"
+        },
+        {
+          "arm": "candidate",
+          "repeat": 1,
+          "argv": [
+            "/scratch/mdra00001/tmp/opencode/mm/bin/micromamba",
+            "run",
+            "-p",
+            "/scratch/mdra00001/tmp/opencode/mm/benchenv",
+            "Rscript",
+            "--vanilla",
+            "/scratch/mdra00001/ancom-bc2-rust/scripts/exact_runner.R",
+            "--library",
+            "/scratch/mdra00001/ancom-bc2-rust/.rlib/replacement",
+            "--arm",
+            "candidate",
+            "--input",
+            "/scratch/mdra00001/ancom-bc2-rust/validation/exact/inputs_trend/fx03-trend-all.rds",
+            "--out",
+            "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/fx03-trend-all/candidate-r1"
+          ],
+          "returncode": 0,
+          "out_dir": "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/fx03-trend-all/candidate-r1",
+          "outcome": "success",
+          "pkg_path": "/scratch/mdra00001/ancom-bc2-rust/.rlib/replacement/ANCOMBC",
+          "pkg_version": "2.15.2",
+          "pkg_identity": "c62c5c6dcca5ab9d801e33014832423c3cf210636521cfe6d1449067682a7e9a",
+          "pkg_is_replacement": "TRUE",
+          "result_sha256": "89ac89c41d2bc9724d531eec63b42568dbcccd42728625e08566b80604df19e8",
+          "result_bytes": 2083531,
+          "error_sha256": null,
+          "error_bytes": 0,
+          "n_conditions": 22,
+          "stdout_tail": "",
+          "stderr_tail": "Checking the input data type ...\nThe input data is of type: matrix\nThe imported data is in a generic 'matrix'/'data.frame' format.\nPASS\nChecking the sample metadata ...\nThe specified variables in the formula: group, x1, x2\nThe available variables in the sample metadata: group, x1, x2\nPASS\nChecking other arguments ...\nThe number of groups of interest is: 3\nThe sample size per group is: 1 = 34, 2 = 33, 3 = 33\nPASS\nObtaining initial estimates ...\nEstimating sample-specific biases ...\nLoading required package: foreach\nLoading required package: rngtools\nANCOM-BC2 primary results ...\nANCOM-BC2 global test ...\nANCOM-BC2 multiple pairwise comparisons ...\nANCOM-BC2 multiple pairwise comparisons against the reference group ...\nANCOM-BC2 pattern analysis ...\nConducting sensitivity analysis for pseudo-count addition to 0s ...\nFor taxa that are significant but do not pass the sensitivity analysis,\nthey are marked in the 'passed_ss' column and will be treated as non-significant in the 'diff_robust' column.\nFor detailed instructions on performing sensitivity analysis, please refer to the package vignette.\nANCOMBC-RUST-BACKEND ran lm_fit_all=18 sandwich_vcov=8 bias_em=20 primary=4 global_F=4 pairwise=4 dunnett=4 trend=1 declined lm_fit_all=0 sandwich_vcov=0 bias_em=0\n"
+        },
+        {
+          "arm": "candidate",
+          "repeat": 2,
+          "argv": [
+            "/scratch/mdra00001/tmp/opencode/mm/bin/micromamba",
+            "run",
+            "-p",
+            "/scratch/mdra00001/tmp/opencode/mm/benchenv",
+            "Rscript",
+            "--vanilla",
+            "/scratch/mdra00001/ancom-bc2-rust/scripts/exact_runner.R",
+            "--library",
+            "/scratch/mdra00001/ancom-bc2-rust/.rlib/replacement",
+            "--arm",
+            "candidate",
+            "--input",
+            "/scratch/mdra00001/ancom-bc2-rust/validation/exact/inputs_trend/fx03-trend-all.rds",
+            "--out",
+            "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/fx03-trend-all/candidate-r2"
+          ],
+          "returncode": 0,
+          "out_dir": "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/fx03-trend-all/candidate-r2",
+          "outcome": "success",
+          "pkg_path": "/scratch/mdra00001/ancom-bc2-rust/.rlib/replacement/ANCOMBC",
+          "pkg_version": "2.15.2",
+          "pkg_identity": "c62c5c6dcca5ab9d801e33014832423c3cf210636521cfe6d1449067682a7e9a",
+          "pkg_is_replacement": "TRUE",
+          "result_sha256": "89ac89c41d2bc9724d531eec63b42568dbcccd42728625e08566b80604df19e8",
+          "result_bytes": 2083531,
+          "error_sha256": null,
+          "error_bytes": 0,
+          "n_conditions": 22,
+          "stdout_tail": "",
+          "stderr_tail": "Checking the input data type ...\nThe input data is of type: matrix\nThe imported data is in a generic 'matrix'/'data.frame' format.\nPASS\nChecking the sample metadata ...\nThe specified variables in the formula: group, x1, x2\nThe available variables in the sample metadata: group, x1, x2\nPASS\nChecking other arguments ...\nThe number of groups of interest is: 3\nThe sample size per group is: 1 = 34, 2 = 33, 3 = 33\nPASS\nObtaining initial estimates ...\nEstimating sample-specific biases ...\nLoading required package: foreach\nLoading required package: rngtools\nANCOM-BC2 primary results ...\nANCOM-BC2 global test ...\nANCOM-BC2 multiple pairwise comparisons ...\nANCOM-BC2 multiple pairwise comparisons against the reference group ...\nANCOM-BC2 pattern analysis ...\nConducting sensitivity analysis for pseudo-count addition to 0s ...\nFor taxa that are significant but do not pass the sensitivity analysis,\nthey are marked in the 'passed_ss' column and will be treated as non-significant in the 'diff_robust' column.\nFor detailed instructions on performing sensitivity analysis, please refer to the package vignette.\nANCOMBC-RUST-BACKEND ran lm_fit_all=18 sandwich_vcov=8 bias_em=20 primary=4 global_F=4 pairwise=4 dunnett=4 trend=1 declined lm_fit_all=0 sandwich_vcov=0 bias_em=0\n"
+        }
+      ],
+      "repeats": {
+        "original": {
+          "n": 2,
+          "outcomes": [
+            "success"
+          ],
+          "distinct_payload_sha256": [
+            "89ac89c41d2bc9724d531eec63b42568dbcccd42728625e08566b80604df19e8"
+          ],
+          "self_deterministic": true
+        },
+        "candidate": {
+          "n": 2,
+          "outcomes": [
+            "success"
+          ],
+          "distinct_payload_sha256": [
+            "89ac89c41d2bc9724d531eec63b42568dbcccd42728625e08566b80604df19e8"
+          ],
+          "self_deterministic": true
+        }
+      },
+      "result_bytes_match": true,
+      "result_bytes": 2083531,
+      "outcome": "match"
+    },
+    {
+      "case": "/scratch/mdra00001/ancom-bc2-rust/validation/exact/inputs_trend/fx03-trend-lecuyer.rds",
+      "input_sha256": "4ab75d789234f7ed84db50dc65d96c878eb4c7b2e238c8e1d232f42e483462fa",
+      "runs": [
+        {
+          "arm": "original",
+          "repeat": 1,
+          "argv": [
+            "/scratch/mdra00001/tmp/opencode/mm/bin/micromamba",
+            "run",
+            "-p",
+            "/scratch/mdra00001/tmp/opencode/mm/benchenv",
+            "Rscript",
+            "--vanilla",
+            "/scratch/mdra00001/ancom-bc2-rust/scripts/exact_runner.R",
+            "--library",
+            "/scratch/mdra00001/ancom-bc2-rust/.rlib/original",
+            "--arm",
+            "original",
+            "--input",
+            "/scratch/mdra00001/ancom-bc2-rust/validation/exact/inputs_trend/fx03-trend-lecuyer.rds",
+            "--out",
+            "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/fx03-trend-lecuyer/original-r1"
+          ],
+          "returncode": 0,
+          "out_dir": "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/fx03-trend-lecuyer/original-r1",
+          "outcome": "success",
+          "pkg_path": "/scratch/mdra00001/ancom-bc2-rust/.rlib/original/ANCOMBC",
+          "pkg_version": "2.15.2",
+          "pkg_identity": "fd42b62f1464f428e23a97399415beefc643cf34d9a28659f3be05ef6b2e2253",
+          "pkg_is_replacement": "FALSE",
+          "result_sha256": "316d0747b5597414404fe39b3dad04db2f98ba1a709314108b1aa20f1849b18d",
+          "result_bytes": 1688730,
+          "error_sha256": null,
+          "error_bytes": 0,
+          "n_conditions": 20,
+          "stdout_tail": "",
+          "stderr_tail": "Checking the input data type ...\nThe input data is of type: matrix\nThe imported data is in a generic 'matrix'/'data.frame' format.\nPASS\nChecking the sample metadata ...\nThe specified variables in the formula: group, x1, x2\nThe available variables in the sample metadata: group, x1, x2\nPASS\nChecking other arguments ...\nThe number of groups of interest is: 3\nThe sample size per group is: 1 = 34, 2 = 33, 3 = 33\nPASS\nObtaining initial estimates ...\nEstimating sample-specific biases ...\nLoading required package: foreach\nLoading required package: rngtools\nANCOM-BC2 primary results ...\nANCOM-BC2 global test ...\nANCOM-BC2 pattern analysis ...\nConducting sensitivity analysis for pseudo-count addition to 0s ...\nFor taxa that are significant but do not pass the sensitivity analysis,\nthey are marked in the 'passed_ss' column and will be treated as non-significant in the 'diff_robust' column.\nFor detailed instructions on performing sensitivity analysis, please refer to the package vignette.\n"
+        },
+        {
+          "arm": "original",
+          "repeat": 2,
+          "argv": [
+            "/scratch/mdra00001/tmp/opencode/mm/bin/micromamba",
+            "run",
+            "-p",
+            "/scratch/mdra00001/tmp/opencode/mm/benchenv",
+            "Rscript",
+            "--vanilla",
+            "/scratch/mdra00001/ancom-bc2-rust/scripts/exact_runner.R",
+            "--library",
+            "/scratch/mdra00001/ancom-bc2-rust/.rlib/original",
+            "--arm",
+            "original",
+            "--input",
+            "/scratch/mdra00001/ancom-bc2-rust/validation/exact/inputs_trend/fx03-trend-lecuyer.rds",
+            "--out",
+            "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/fx03-trend-lecuyer/original-r2"
+          ],
+          "returncode": 0,
+          "out_dir": "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/fx03-trend-lecuyer/original-r2",
+          "outcome": "success",
+          "pkg_path": "/scratch/mdra00001/ancom-bc2-rust/.rlib/original/ANCOMBC",
+          "pkg_version": "2.15.2",
+          "pkg_identity": "fd42b62f1464f428e23a97399415beefc643cf34d9a28659f3be05ef6b2e2253",
+          "pkg_is_replacement": "FALSE",
+          "result_sha256": "316d0747b5597414404fe39b3dad04db2f98ba1a709314108b1aa20f1849b18d",
+          "result_bytes": 1688730,
+          "error_sha256": null,
+          "error_bytes": 0,
+          "n_conditions": 20,
+          "stdout_tail": "",
+          "stderr_tail": "Checking the input data type ...\nThe input data is of type: matrix\nThe imported data is in a generic 'matrix'/'data.frame' format.\nPASS\nChecking the sample metadata ...\nThe specified variables in the formula: group, x1, x2\nThe available variables in the sample metadata: group, x1, x2\nPASS\nChecking other arguments ...\nThe number of groups of interest is: 3\nThe sample size per group is: 1 = 34, 2 = 33, 3 = 33\nPASS\nObtaining initial estimates ...\nEstimating sample-specific biases ...\nLoading required package: foreach\nLoading required package: rngtools\nANCOM-BC2 primary results ...\nANCOM-BC2 global test ...\nANCOM-BC2 pattern analysis ...\nConducting sensitivity analysis for pseudo-count addition to 0s ...\nFor taxa that are significant but do not pass the sensitivity analysis,\nthey are marked in the 'passed_ss' column and will be treated as non-significant in the 'diff_robust' column.\nFor detailed instructions on performing sensitivity analysis, please refer to the package vignette.\n"
+        },
+        {
+          "arm": "candidate",
+          "repeat": 1,
+          "argv": [
+            "/scratch/mdra00001/tmp/opencode/mm/bin/micromamba",
+            "run",
+            "-p",
+            "/scratch/mdra00001/tmp/opencode/mm/benchenv",
+            "Rscript",
+            "--vanilla",
+            "/scratch/mdra00001/ancom-bc2-rust/scripts/exact_runner.R",
+            "--library",
+            "/scratch/mdra00001/ancom-bc2-rust/.rlib/replacement",
+            "--arm",
+            "candidate",
+            "--input",
+            "/scratch/mdra00001/ancom-bc2-rust/validation/exact/inputs_trend/fx03-trend-lecuyer.rds",
+            "--out",
+            "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/fx03-trend-lecuyer/candidate-r1"
+          ],
+          "returncode": 0,
+          "out_dir": "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/fx03-trend-lecuyer/candidate-r1",
+          "outcome": "success",
+          "pkg_path": "/scratch/mdra00001/ancom-bc2-rust/.rlib/replacement/ANCOMBC",
+          "pkg_version": "2.15.2",
+          "pkg_identity": "c62c5c6dcca5ab9d801e33014832423c3cf210636521cfe6d1449067682a7e9a",
+          "pkg_is_replacement": "TRUE",
+          "result_sha256": "316d0747b5597414404fe39b3dad04db2f98ba1a709314108b1aa20f1849b18d",
+          "result_bytes": 1688730,
+          "error_sha256": null,
+          "error_bytes": 0,
+          "n_conditions": 20,
+          "stdout_tail": "",
+          "stderr_tail": "Checking the input data type ...\nThe input data is of type: matrix\nThe imported data is in a generic 'matrix'/'data.frame' format.\nPASS\nChecking the sample metadata ...\nThe specified variables in the formula: group, x1, x2\nThe available variables in the sample metadata: group, x1, x2\nPASS\nChecking other arguments ...\nThe number of groups of interest is: 3\nThe sample size per group is: 1 = 34, 2 = 33, 3 = 33\nPASS\nObtaining initial estimates ...\nEstimating sample-specific biases ...\nLoading required package: foreach\nLoading required package: rngtools\nANCOM-BC2 primary results ...\nANCOM-BC2 global test ...\nANCOM-BC2 pattern analysis ...\nConducting sensitivity analysis for pseudo-count addition to 0s ...\nFor taxa that are significant but do not pass the sensitivity analysis,\nthey are marked in the 'passed_ss' column and will be treated as non-significant in the 'diff_robust' column.\nFor detailed instructions on performing sensitivity analysis, please refer to the package vignette.\nANCOMBC-RUST-BACKEND ran lm_fit_all=18 sandwich_vcov=8 bias_em=20 primary=4 global_F=4 trend=1 declined lm_fit_all=0 sandwich_vcov=0 bias_em=0\n"
+        },
+        {
+          "arm": "candidate",
+          "repeat": 2,
+          "argv": [
+            "/scratch/mdra00001/tmp/opencode/mm/bin/micromamba",
+            "run",
+            "-p",
+            "/scratch/mdra00001/tmp/opencode/mm/benchenv",
+            "Rscript",
+            "--vanilla",
+            "/scratch/mdra00001/ancom-bc2-rust/scripts/exact_runner.R",
+            "--library",
+            "/scratch/mdra00001/ancom-bc2-rust/.rlib/replacement",
+            "--arm",
+            "candidate",
+            "--input",
+            "/scratch/mdra00001/ancom-bc2-rust/validation/exact/inputs_trend/fx03-trend-lecuyer.rds",
+            "--out",
+            "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/fx03-trend-lecuyer/candidate-r2"
+          ],
+          "returncode": 0,
+          "out_dir": "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/fx03-trend-lecuyer/candidate-r2",
+          "outcome": "success",
+          "pkg_path": "/scratch/mdra00001/ancom-bc2-rust/.rlib/replacement/ANCOMBC",
+          "pkg_version": "2.15.2",
+          "pkg_identity": "c62c5c6dcca5ab9d801e33014832423c3cf210636521cfe6d1449067682a7e9a",
+          "pkg_is_replacement": "TRUE",
+          "result_sha256": "316d0747b5597414404fe39b3dad04db2f98ba1a709314108b1aa20f1849b18d",
+          "result_bytes": 1688730,
+          "error_sha256": null,
+          "error_bytes": 0,
+          "n_conditions": 20,
+          "stdout_tail": "",
+          "stderr_tail": "Checking the input data type ...\nThe input data is of type: matrix\nThe imported data is in a generic 'matrix'/'data.frame' format.\nPASS\nChecking the sample metadata ...\nThe specified variables in the formula: group, x1, x2\nThe available variables in the sample metadata: group, x1, x2\nPASS\nChecking other arguments ...\nThe number of groups of interest is: 3\nThe sample size per group is: 1 = 34, 2 = 33, 3 = 33\nPASS\nObtaining initial estimates ...\nEstimating sample-specific biases ...\nLoading required package: foreach\nLoading required package: rngtools\nANCOM-BC2 primary results ...\nANCOM-BC2 global test ...\nANCOM-BC2 pattern analysis ...\nConducting sensitivity analysis for pseudo-count addition to 0s ...\nFor taxa that are significant but do not pass the sensitivity analysis,\nthey are marked in the 'passed_ss' column and will be treated as non-significant in the 'diff_robust' column.\nFor detailed instructions on performing sensitivity analysis, please refer to the package vignette.\nANCOMBC-RUST-BACKEND ran lm_fit_all=18 sandwich_vcov=8 bias_em=20 primary=4 global_F=4 trend=1 declined lm_fit_all=0 sandwich_vcov=0 bias_em=0\n"
+        }
+      ],
+      "repeats": {
+        "original": {
+          "n": 2,
+          "outcomes": [
+            "success"
+          ],
+          "distinct_payload_sha256": [
+            "316d0747b5597414404fe39b3dad04db2f98ba1a709314108b1aa20f1849b18d"
+          ],
+          "self_deterministic": true
+        },
+        "candidate": {
+          "n": 2,
+          "outcomes": [
+            "success"
+          ],
+          "distinct_payload_sha256": [
+            "316d0747b5597414404fe39b3dad04db2f98ba1a709314108b1aa20f1849b18d"
+          ],
+          "self_deterministic": true
+        }
+      },
+      "result_bytes_match": true,
+      "result_bytes": 1688730,
+      "outcome": "match"
+    },
+    {
+      "case": "/scratch/mdra00001/ancom-bc2-rust/validation/exact/inputs_trend/p5-trend-inc.rds",
+      "input_sha256": "31baa74d9623f3f5119d5757b8e720a605cf9919d4ee16b440bc7270c888a1b8",
+      "runs": [
+        {
+          "arm": "original",
+          "repeat": 1,
+          "argv": [
+            "/scratch/mdra00001/tmp/opencode/mm/bin/micromamba",
+            "run",
+            "-p",
+            "/scratch/mdra00001/tmp/opencode/mm/benchenv",
+            "Rscript",
+            "--vanilla",
+            "/scratch/mdra00001/ancom-bc2-rust/scripts/exact_runner.R",
+            "--library",
+            "/scratch/mdra00001/ancom-bc2-rust/.rlib/original",
+            "--arm",
+            "original",
+            "--input",
+            "/scratch/mdra00001/ancom-bc2-rust/validation/exact/inputs_trend/p5-trend-inc.rds",
+            "--out",
+            "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/p5-trend-inc/original-r1"
+          ],
+          "returncode": 0,
+          "out_dir": "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/p5-trend-inc/original-r1",
+          "outcome": "success",
+          "pkg_path": "/scratch/mdra00001/ancom-bc2-rust/.rlib/original/ANCOMBC",
+          "pkg_version": "2.15.2",
+          "pkg_identity": "fd42b62f1464f428e23a97399415beefc643cf34d9a28659f3be05ef6b2e2253",
+          "pkg_is_replacement": "FALSE",
+          "result_sha256": "10a87366fd1a111067f8f50abbe9f56e72e812ff5bb0c9ca157568b10ee2d6e0",
+          "result_bytes": 83433,
+          "error_sha256": null,
+          "error_bytes": 0,
+          "n_conditions": 20,
+          "stdout_tail": "",
+          "stderr_tail": "Checking the input data type ...\nThe input data is of type: matrix\nThe imported data is in a generic 'matrix'/'data.frame' format.\nPASS\nChecking the sample metadata ...\nThe specified variables in the formula: group, x1\nThe available variables in the sample metadata: group, x1\nPASS\nChecking other arguments ...\nThe number of groups of interest is: 5\nThe sample size per group is: 1 = 6, 2 = 6, 3 = 6, 4 = 6, 5 = 6\nPASS\nObtaining initial estimates ...\nEstimating sample-specific biases ...\nLoading required package: foreach\nLoading required package: rngtools\nANCOM-BC2 primary results ...\nANCOM-BC2 global test ...\nANCOM-BC2 pattern analysis ...\nSensitivity analysis is currently turned off.\nSince sensitivity analysis is essential for reducing false positives,\nit is highly recommended to enable it unless your primary focus is power.\nAre you sure you want to proceed without it?\n"
+        },
+        {
+          "arm": "original",
+          "repeat": 2,
+          "argv": [
+            "/scratch/mdra00001/tmp/opencode/mm/bin/micromamba",
+            "run",
+            "-p",
+            "/scratch/mdra00001/tmp/opencode/mm/benchenv",
+            "Rscript",
+            "--vanilla",
+            "/scratch/mdra00001/ancom-bc2-rust/scripts/exact_runner.R",
+            "--library",
+            "/scratch/mdra00001/ancom-bc2-rust/.rlib/original",
+            "--arm",
+            "original",
+            "--input",
+            "/scratch/mdra00001/ancom-bc2-rust/validation/exact/inputs_trend/p5-trend-inc.rds",
+            "--out",
+            "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/p5-trend-inc/original-r2"
+          ],
+          "returncode": 0,
+          "out_dir": "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/p5-trend-inc/original-r2",
+          "outcome": "success",
+          "pkg_path": "/scratch/mdra00001/ancom-bc2-rust/.rlib/original/ANCOMBC",
+          "pkg_version": "2.15.2",
+          "pkg_identity": "fd42b62f1464f428e23a97399415beefc643cf34d9a28659f3be05ef6b2e2253",
+          "pkg_is_replacement": "FALSE",
+          "result_sha256": "10a87366fd1a111067f8f50abbe9f56e72e812ff5bb0c9ca157568b10ee2d6e0",
+          "result_bytes": 83433,
+          "error_sha256": null,
+          "error_bytes": 0,
+          "n_conditions": 20,
+          "stdout_tail": "",
+          "stderr_tail": "Checking the input data type ...\nThe input data is of type: matrix\nThe imported data is in a generic 'matrix'/'data.frame' format.\nPASS\nChecking the sample metadata ...\nThe specified variables in the formula: group, x1\nThe available variables in the sample metadata: group, x1\nPASS\nChecking other arguments ...\nThe number of groups of interest is: 5\nThe sample size per group is: 1 = 6, 2 = 6, 3 = 6, 4 = 6, 5 = 6\nPASS\nObtaining initial estimates ...\nEstimating sample-specific biases ...\nLoading required package: foreach\nLoading required package: rngtools\nANCOM-BC2 primary results ...\nANCOM-BC2 global test ...\nANCOM-BC2 pattern analysis ...\nSensitivity analysis is currently turned off.\nSince sensitivity analysis is essential for reducing false positives,\nit is highly recommended to enable it unless your primary focus is power.\nAre you sure you want to proceed without it?\n"
+        },
+        {
+          "arm": "candidate",
+          "repeat": 1,
+          "argv": [
+            "/scratch/mdra00001/tmp/opencode/mm/bin/micromamba",
+            "run",
+            "-p",
+            "/scratch/mdra00001/tmp/opencode/mm/benchenv",
+            "Rscript",
+            "--vanilla",
+            "/scratch/mdra00001/ancom-bc2-rust/scripts/exact_runner.R",
+            "--library",
+            "/scratch/mdra00001/ancom-bc2-rust/.rlib/replacement",
+            "--arm",
+            "candidate",
+            "--input",
+            "/scratch/mdra00001/ancom-bc2-rust/validation/exact/inputs_trend/p5-trend-inc.rds",
+            "--out",
+            "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/p5-trend-inc/candidate-r1"
+          ],
+          "returncode": 0,
+          "out_dir": "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/p5-trend-inc/candidate-r1",
+          "outcome": "success",
+          "pkg_path": "/scratch/mdra00001/ancom-bc2-rust/.rlib/replacement/ANCOMBC",
+          "pkg_version": "2.15.2",
+          "pkg_identity": "c62c5c6dcca5ab9d801e33014832423c3cf210636521cfe6d1449067682a7e9a",
+          "pkg_is_replacement": "TRUE",
+          "result_sha256": "10a87366fd1a111067f8f50abbe9f56e72e812ff5bb0c9ca157568b10ee2d6e0",
+          "result_bytes": 83433,
+          "error_sha256": null,
+          "error_bytes": 0,
+          "n_conditions": 20,
+          "stdout_tail": "",
+          "stderr_tail": "Checking the input data type ...\nThe input data is of type: matrix\nThe imported data is in a generic 'matrix'/'data.frame' format.\nPASS\nChecking the sample metadata ...\nThe specified variables in the formula: group, x1\nThe available variables in the sample metadata: group, x1\nPASS\nChecking other arguments ...\nThe number of groups of interest is: 5\nThe sample size per group is: 1 = 6, 2 = 6, 3 = 6, 4 = 6, 5 = 6\nPASS\nObtaining initial estimates ...\nEstimating sample-specific biases ...\nLoading required package: foreach\nLoading required package: rngtools\nANCOM-BC2 primary results ...\nANCOM-BC2 global test ...\nANCOM-BC2 pattern analysis ...\nSensitivity analysis is currently turned off.\nSince sensitivity analysis is essential for reducing false positives,\nit is highly recommended to enable it unless your primary focus is power.\nAre you sure you want to proceed without it?\nANCOMBC-RUST-BACKEND ran lm_fit_all=5 sandwich_vcov=2 bias_em=6 primary=1 global_F=1 trend=1 declined lm_fit_all=0 sandwich_vcov=0 bias_em=0\n"
+        },
+        {
+          "arm": "candidate",
+          "repeat": 2,
+          "argv": [
+            "/scratch/mdra00001/tmp/opencode/mm/bin/micromamba",
+            "run",
+            "-p",
+            "/scratch/mdra00001/tmp/opencode/mm/benchenv",
+            "Rscript",
+            "--vanilla",
+            "/scratch/mdra00001/ancom-bc2-rust/scripts/exact_runner.R",
+            "--library",
+            "/scratch/mdra00001/ancom-bc2-rust/.rlib/replacement",
+            "--arm",
+            "candidate",
+            "--input",
+            "/scratch/mdra00001/ancom-bc2-rust/validation/exact/inputs_trend/p5-trend-inc.rds",
+            "--out",
+            "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/p5-trend-inc/candidate-r2"
+          ],
+          "returncode": 0,
+          "out_dir": "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/p5-trend-inc/candidate-r2",
+          "outcome": "success",
+          "pkg_path": "/scratch/mdra00001/ancom-bc2-rust/.rlib/replacement/ANCOMBC",
+          "pkg_version": "2.15.2",
+          "pkg_identity": "c62c5c6dcca5ab9d801e33014832423c3cf210636521cfe6d1449067682a7e9a",
+          "pkg_is_replacement": "TRUE",
+          "result_sha256": "10a87366fd1a111067f8f50abbe9f56e72e812ff5bb0c9ca157568b10ee2d6e0",
+          "result_bytes": 83433,
+          "error_sha256": null,
+          "error_bytes": 0,
+          "n_conditions": 20,
+          "stdout_tail": "",
+          "stderr_tail": "Checking the input data type ...\nThe input data is of type: matrix\nThe imported data is in a generic 'matrix'/'data.frame' format.\nPASS\nChecking the sample metadata ...\nThe specified variables in the formula: group, x1\nThe available variables in the sample metadata: group, x1\nPASS\nChecking other arguments ...\nThe number of groups of interest is: 5\nThe sample size per group is: 1 = 6, 2 = 6, 3 = 6, 4 = 6, 5 = 6\nPASS\nObtaining initial estimates ...\nEstimating sample-specific biases ...\nLoading required package: foreach\nLoading required package: rngtools\nANCOM-BC2 primary results ...\nANCOM-BC2 global test ...\nANCOM-BC2 pattern analysis ...\nSensitivity analysis is currently turned off.\nSince sensitivity analysis is essential for reducing false positives,\nit is highly recommended to enable it unless your primary focus is power.\nAre you sure you want to proceed without it?\nANCOMBC-RUST-BACKEND ran lm_fit_all=5 sandwich_vcov=2 bias_em=6 primary=1 global_F=1 trend=1 declined lm_fit_all=0 sandwich_vcov=0 bias_em=0\n"
+        }
+      ],
+      "repeats": {
+        "original": {
+          "n": 2,
+          "outcomes": [
+            "success"
+          ],
+          "distinct_payload_sha256": [
+            "10a87366fd1a111067f8f50abbe9f56e72e812ff5bb0c9ca157568b10ee2d6e0"
+          ],
+          "self_deterministic": true
+        },
+        "candidate": {
+          "n": 2,
+          "outcomes": [
+            "success"
+          ],
+          "distinct_payload_sha256": [
+            "10a87366fd1a111067f8f50abbe9f56e72e812ff5bb0c9ca157568b10ee2d6e0"
+          ],
+          "self_deterministic": true
+        }
+      },
+      "result_bytes_match": true,
+      "result_bytes": 83433,
+      "outcome": "match"
+    },
+    {
+      "case": "/scratch/mdra00001/ancom-bc2-rust/validation/exact/inputs_trend/p5-trend-shapes.rds",
+      "input_sha256": "71a3745fd0b1e61762539e397583a068e614a63b33b8ae75242e137a88f73f9f",
+      "runs": [
+        {
+          "arm": "original",
+          "repeat": 1,
+          "argv": [
+            "/scratch/mdra00001/tmp/opencode/mm/bin/micromamba",
+            "run",
+            "-p",
+            "/scratch/mdra00001/tmp/opencode/mm/benchenv",
+            "Rscript",
+            "--vanilla",
+            "/scratch/mdra00001/ancom-bc2-rust/scripts/exact_runner.R",
+            "--library",
+            "/scratch/mdra00001/ancom-bc2-rust/.rlib/original",
+            "--arm",
+            "original",
+            "--input",
+            "/scratch/mdra00001/ancom-bc2-rust/validation/exact/inputs_trend/p5-trend-shapes.rds",
+            "--out",
+            "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/p5-trend-shapes/original-r1"
+          ],
+          "returncode": 0,
+          "out_dir": "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/p5-trend-shapes/original-r1",
+          "outcome": "success",
+          "pkg_path": "/scratch/mdra00001/ancom-bc2-rust/.rlib/original/ANCOMBC",
+          "pkg_version": "2.15.2",
+          "pkg_identity": "fd42b62f1464f428e23a97399415beefc643cf34d9a28659f3be05ef6b2e2253",
+          "pkg_is_replacement": "FALSE",
+          "result_sha256": "c7976c83996c7e7d97b5b36ae012335d97fb05dadd4ebb3260b1c4dcc4c6e284",
+          "result_bytes": 83433,
+          "error_sha256": null,
+          "error_bytes": 0,
+          "n_conditions": 20,
+          "stdout_tail": "",
+          "stderr_tail": "Checking the input data type ...\nThe input data is of type: matrix\nThe imported data is in a generic 'matrix'/'data.frame' format.\nPASS\nChecking the sample metadata ...\nThe specified variables in the formula: group, x1\nThe available variables in the sample metadata: group, x1\nPASS\nChecking other arguments ...\nThe number of groups of interest is: 5\nThe sample size per group is: 1 = 6, 2 = 6, 3 = 6, 4 = 6, 5 = 6\nPASS\nObtaining initial estimates ...\nEstimating sample-specific biases ...\nLoading required package: foreach\nLoading required package: rngtools\nANCOM-BC2 primary results ...\nANCOM-BC2 global test ...\nANCOM-BC2 pattern analysis ...\nSensitivity analysis is currently turned off.\nSince sensitivity analysis is essential for reducing false positives,\nit is highly recommended to enable it unless your primary focus is power.\nAre you sure you want to proceed without it?\n"
+        },
+        {
+          "arm": "original",
+          "repeat": 2,
+          "argv": [
+            "/scratch/mdra00001/tmp/opencode/mm/bin/micromamba",
+            "run",
+            "-p",
+            "/scratch/mdra00001/tmp/opencode/mm/benchenv",
+            "Rscript",
+            "--vanilla",
+            "/scratch/mdra00001/ancom-bc2-rust/scripts/exact_runner.R",
+            "--library",
+            "/scratch/mdra00001/ancom-bc2-rust/.rlib/original",
+            "--arm",
+            "original",
+            "--input",
+            "/scratch/mdra00001/ancom-bc2-rust/validation/exact/inputs_trend/p5-trend-shapes.rds",
+            "--out",
+            "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/p5-trend-shapes/original-r2"
+          ],
+          "returncode": 0,
+          "out_dir": "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/p5-trend-shapes/original-r2",
+          "outcome": "success",
+          "pkg_path": "/scratch/mdra00001/ancom-bc2-rust/.rlib/original/ANCOMBC",
+          "pkg_version": "2.15.2",
+          "pkg_identity": "fd42b62f1464f428e23a97399415beefc643cf34d9a28659f3be05ef6b2e2253",
+          "pkg_is_replacement": "FALSE",
+          "result_sha256": "c7976c83996c7e7d97b5b36ae012335d97fb05dadd4ebb3260b1c4dcc4c6e284",
+          "result_bytes": 83433,
+          "error_sha256": null,
+          "error_bytes": 0,
+          "n_conditions": 20,
+          "stdout_tail": "",
+          "stderr_tail": "Checking the input data type ...\nThe input data is of type: matrix\nThe imported data is in a generic 'matrix'/'data.frame' format.\nPASS\nChecking the sample metadata ...\nThe specified variables in the formula: group, x1\nThe available variables in the sample metadata: group, x1\nPASS\nChecking other arguments ...\nThe number of groups of interest is: 5\nThe sample size per group is: 1 = 6, 2 = 6, 3 = 6, 4 = 6, 5 = 6\nPASS\nObtaining initial estimates ...\nEstimating sample-specific biases ...\nLoading required package: foreach\nLoading required package: rngtools\nANCOM-BC2 primary results ...\nANCOM-BC2 global test ...\nANCOM-BC2 pattern analysis ...\nSensitivity analysis is currently turned off.\nSince sensitivity analysis is essential for reducing false positives,\nit is highly recommended to enable it unless your primary focus is power.\nAre you sure you want to proceed without it?\n"
+        },
+        {
+          "arm": "candidate",
+          "repeat": 1,
+          "argv": [
+            "/scratch/mdra00001/tmp/opencode/mm/bin/micromamba",
+            "run",
+            "-p",
+            "/scratch/mdra00001/tmp/opencode/mm/benchenv",
+            "Rscript",
+            "--vanilla",
+            "/scratch/mdra00001/ancom-bc2-rust/scripts/exact_runner.R",
+            "--library",
+            "/scratch/mdra00001/ancom-bc2-rust/.rlib/replacement",
+            "--arm",
+            "candidate",
+            "--input",
+            "/scratch/mdra00001/ancom-bc2-rust/validation/exact/inputs_trend/p5-trend-shapes.rds",
+            "--out",
+            "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/p5-trend-shapes/candidate-r1"
+          ],
+          "returncode": 0,
+          "out_dir": "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/p5-trend-shapes/candidate-r1",
+          "outcome": "success",
+          "pkg_path": "/scratch/mdra00001/ancom-bc2-rust/.rlib/replacement/ANCOMBC",
+          "pkg_version": "2.15.2",
+          "pkg_identity": "c62c5c6dcca5ab9d801e33014832423c3cf210636521cfe6d1449067682a7e9a",
+          "pkg_is_replacement": "TRUE",
+          "result_sha256": "c7976c83996c7e7d97b5b36ae012335d97fb05dadd4ebb3260b1c4dcc4c6e284",
+          "result_bytes": 83433,
+          "error_sha256": null,
+          "error_bytes": 0,
+          "n_conditions": 20,
+          "stdout_tail": "",
+          "stderr_tail": "Checking the input data type ...\nThe input data is of type: matrix\nThe imported data is in a generic 'matrix'/'data.frame' format.\nPASS\nChecking the sample metadata ...\nThe specified variables in the formula: group, x1\nThe available variables in the sample metadata: group, x1\nPASS\nChecking other arguments ...\nThe number of groups of interest is: 5\nThe sample size per group is: 1 = 6, 2 = 6, 3 = 6, 4 = 6, 5 = 6\nPASS\nObtaining initial estimates ...\nEstimating sample-specific biases ...\nLoading required package: foreach\nLoading required package: rngtools\nANCOM-BC2 primary results ...\nANCOM-BC2 global test ...\nANCOM-BC2 pattern analysis ...\nSensitivity analysis is currently turned off.\nSince sensitivity analysis is essential for reducing false positives,\nit is highly recommended to enable it unless your primary focus is power.\nAre you sure you want to proceed without it?\nANCOMBC-RUST-BACKEND ran lm_fit_all=5 sandwich_vcov=2 bias_em=6 primary=1 global_F=1 trend=1 declined lm_fit_all=0 sandwich_vcov=0 bias_em=0\n"
+        },
+        {
+          "arm": "candidate",
+          "repeat": 2,
+          "argv": [
+            "/scratch/mdra00001/tmp/opencode/mm/bin/micromamba",
+            "run",
+            "-p",
+            "/scratch/mdra00001/tmp/opencode/mm/benchenv",
+            "Rscript",
+            "--vanilla",
+            "/scratch/mdra00001/ancom-bc2-rust/scripts/exact_runner.R",
+            "--library",
+            "/scratch/mdra00001/ancom-bc2-rust/.rlib/replacement",
+            "--arm",
+            "candidate",
+            "--input",
+            "/scratch/mdra00001/ancom-bc2-rust/validation/exact/inputs_trend/p5-trend-shapes.rds",
+            "--out",
+            "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/p5-trend-shapes/candidate-r2"
+          ],
+          "returncode": 0,
+          "out_dir": "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/p5-trend-shapes/candidate-r2",
+          "outcome": "success",
+          "pkg_path": "/scratch/mdra00001/ancom-bc2-rust/.rlib/replacement/ANCOMBC",
+          "pkg_version": "2.15.2",
+          "pkg_identity": "c62c5c6dcca5ab9d801e33014832423c3cf210636521cfe6d1449067682a7e9a",
+          "pkg_is_replacement": "TRUE",
+          "result_sha256": "c7976c83996c7e7d97b5b36ae012335d97fb05dadd4ebb3260b1c4dcc4c6e284",
+          "result_bytes": 83433,
+          "error_sha256": null,
+          "error_bytes": 0,
+          "n_conditions": 20,
+          "stdout_tail": "",
+          "stderr_tail": "Checking the input data type ...\nThe input data is of type: matrix\nThe imported data is in a generic 'matrix'/'data.frame' format.\nPASS\nChecking the sample metadata ...\nThe specified variables in the formula: group, x1\nThe available variables in the sample metadata: group, x1\nPASS\nChecking other arguments ...\nThe number of groups of interest is: 5\nThe sample size per group is: 1 = 6, 2 = 6, 3 = 6, 4 = 6, 5 = 6\nPASS\nObtaining initial estimates ...\nEstimating sample-specific biases ...\nLoading required package: foreach\nLoading required package: rngtools\nANCOM-BC2 primary results ...\nANCOM-BC2 global test ...\nANCOM-BC2 pattern analysis ...\nSensitivity analysis is currently turned off.\nSince sensitivity analysis is essential for reducing false positives,\nit is highly recommended to enable it unless your primary focus is power.\nAre you sure you want to proceed without it?\nANCOMBC-RUST-BACKEND ran lm_fit_all=5 sandwich_vcov=2 bias_em=6 primary=1 global_F=1 trend=1 declined lm_fit_all=0 sandwich_vcov=0 bias_em=0\n"
+        }
+      ],
+      "repeats": {
+        "original": {
+          "n": 2,
+          "outcomes": [
+            "success"
+          ],
+          "distinct_payload_sha256": [
+            "c7976c83996c7e7d97b5b36ae012335d97fb05dadd4ebb3260b1c4dcc4c6e284"
+          ],
+          "self_deterministic": true
+        },
+        "candidate": {
+          "n": 2,
+          "outcomes": [
+            "success"
+          ],
+          "distinct_payload_sha256": [
+            "c7976c83996c7e7d97b5b36ae012335d97fb05dadd4ebb3260b1c4dcc4c6e284"
+          ],
+          "self_deterministic": true
+        }
+      },
+      "result_bytes_match": true,
+      "result_bytes": 83433,
+      "outcome": "match"
+    },
+    {
+      "case": "/scratch/mdra00001/ancom-bc2-rust/validation/exact/inputs_trend/p5-trend-bh-lecuyer.rds",
+      "input_sha256": "31f92f66a15d45e6209096653e0d0cbbff62a33034b9f529d75b0da400b22e12",
+      "runs": [
+        {
+          "arm": "original",
+          "repeat": 1,
+          "argv": [
+            "/scratch/mdra00001/tmp/opencode/mm/bin/micromamba",
+            "run",
+            "-p",
+            "/scratch/mdra00001/tmp/opencode/mm/benchenv",
+            "Rscript",
+            "--vanilla",
+            "/scratch/mdra00001/ancom-bc2-rust/scripts/exact_runner.R",
+            "--library",
+            "/scratch/mdra00001/ancom-bc2-rust/.rlib/original",
+            "--arm",
+            "original",
+            "--input",
+            "/scratch/mdra00001/ancom-bc2-rust/validation/exact/inputs_trend/p5-trend-bh-lecuyer.rds",
+            "--out",
+            "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/p5-trend-bh-lecuyer/original-r1"
+          ],
+          "returncode": 0,
+          "out_dir": "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/p5-trend-bh-lecuyer/original-r1",
+          "outcome": "success",
+          "pkg_path": "/scratch/mdra00001/ancom-bc2-rust/.rlib/original/ANCOMBC",
+          "pkg_version": "2.15.2",
+          "pkg_identity": "fd42b62f1464f428e23a97399415beefc643cf34d9a28659f3be05ef6b2e2253",
+          "pkg_is_replacement": "FALSE",
+          "result_sha256": "073f69b41e2383d271fc5c3a997636e00f134deefae03c1bd022bb06d8de1369",
+          "result_bytes": 103636,
+          "error_sha256": null,
+          "error_bytes": 0,
+          "n_conditions": 21,
+          "stdout_tail": "",
+          "stderr_tail": "Checking the input data type ...\nThe input data is of type: matrix\nThe imported data is in a generic 'matrix'/'data.frame' format.\nPASS\nChecking the sample metadata ...\nThe specified variables in the formula: group, x1\nThe available variables in the sample metadata: group, x1\nPASS\nChecking other arguments ...\nThe number of groups of interest is: 5\nThe sample size per group is: 1 = 6, 2 = 6, 3 = 6, 4 = 6, 5 = 6\nPASS\nObtaining initial estimates ...\nEstimating sample-specific biases ...\nLoading required package: foreach\nLoading required package: rngtools\nANCOM-BC2 primary results ...\nANCOM-BC2 global test ...\nANCOM-BC2 multiple pairwise comparisons against the reference group ...\nANCOM-BC2 pattern analysis ...\nSensitivity analysis is currently turned off.\nSince sensitivity analysis is essential for reducing false positives,\nit is highly recommended to enable it unless your primary focus is power.\nAre you sure you want to proceed without it?\n"
+        },
+        {
+          "arm": "original",
+          "repeat": 2,
+          "argv": [
+            "/scratch/mdra00001/tmp/opencode/mm/bin/micromamba",
+            "run",
+            "-p",
+            "/scratch/mdra00001/tmp/opencode/mm/benchenv",
+            "Rscript",
+            "--vanilla",
+            "/scratch/mdra00001/ancom-bc2-rust/scripts/exact_runner.R",
+            "--library",
+            "/scratch/mdra00001/ancom-bc2-rust/.rlib/original",
+            "--arm",
+            "original",
+            "--input",
+            "/scratch/mdra00001/ancom-bc2-rust/validation/exact/inputs_trend/p5-trend-bh-lecuyer.rds",
+            "--out",
+            "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/p5-trend-bh-lecuyer/original-r2"
+          ],
+          "returncode": 0,
+          "out_dir": "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/p5-trend-bh-lecuyer/original-r2",
+          "outcome": "success",
+          "pkg_path": "/scratch/mdra00001/ancom-bc2-rust/.rlib/original/ANCOMBC",
+          "pkg_version": "2.15.2",
+          "pkg_identity": "fd42b62f1464f428e23a97399415beefc643cf34d9a28659f3be05ef6b2e2253",
+          "pkg_is_replacement": "FALSE",
+          "result_sha256": "073f69b41e2383d271fc5c3a997636e00f134deefae03c1bd022bb06d8de1369",
+          "result_bytes": 103636,
+          "error_sha256": null,
+          "error_bytes": 0,
+          "n_conditions": 21,
+          "stdout_tail": "",
+          "stderr_tail": "Checking the input data type ...\nThe input data is of type: matrix\nThe imported data is in a generic 'matrix'/'data.frame' format.\nPASS\nChecking the sample metadata ...\nThe specified variables in the formula: group, x1\nThe available variables in the sample metadata: group, x1\nPASS\nChecking other arguments ...\nThe number of groups of interest is: 5\nThe sample size per group is: 1 = 6, 2 = 6, 3 = 6, 4 = 6, 5 = 6\nPASS\nObtaining initial estimates ...\nEstimating sample-specific biases ...\nLoading required package: foreach\nLoading required package: rngtools\nANCOM-BC2 primary results ...\nANCOM-BC2 global test ...\nANCOM-BC2 multiple pairwise comparisons against the reference group ...\nANCOM-BC2 pattern analysis ...\nSensitivity analysis is currently turned off.\nSince sensitivity analysis is essential for reducing false positives,\nit is highly recommended to enable it unless your primary focus is power.\nAre you sure you want to proceed without it?\n"
+        },
+        {
+          "arm": "candidate",
+          "repeat": 1,
+          "argv": [
+            "/scratch/mdra00001/tmp/opencode/mm/bin/micromamba",
+            "run",
+            "-p",
+            "/scratch/mdra00001/tmp/opencode/mm/benchenv",
+            "Rscript",
+            "--vanilla",
+            "/scratch/mdra00001/ancom-bc2-rust/scripts/exact_runner.R",
+            "--library",
+            "/scratch/mdra00001/ancom-bc2-rust/.rlib/replacement",
+            "--arm",
+            "candidate",
+            "--input",
+            "/scratch/mdra00001/ancom-bc2-rust/validation/exact/inputs_trend/p5-trend-bh-lecuyer.rds",
+            "--out",
+            "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/p5-trend-bh-lecuyer/candidate-r1"
+          ],
+          "returncode": 0,
+          "out_dir": "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/p5-trend-bh-lecuyer/candidate-r1",
+          "outcome": "success",
+          "pkg_path": "/scratch/mdra00001/ancom-bc2-rust/.rlib/replacement/ANCOMBC",
+          "pkg_version": "2.15.2",
+          "pkg_identity": "c62c5c6dcca5ab9d801e33014832423c3cf210636521cfe6d1449067682a7e9a",
+          "pkg_is_replacement": "TRUE",
+          "result_sha256": "073f69b41e2383d271fc5c3a997636e00f134deefae03c1bd022bb06d8de1369",
+          "result_bytes": 103636,
+          "error_sha256": null,
+          "error_bytes": 0,
+          "n_conditions": 21,
+          "stdout_tail": "",
+          "stderr_tail": "Checking the input data type ...\nThe input data is of type: matrix\nThe imported data is in a generic 'matrix'/'data.frame' format.\nPASS\nChecking the sample metadata ...\nThe specified variables in the formula: group, x1\nThe available variables in the sample metadata: group, x1\nPASS\nChecking other arguments ...\nThe number of groups of interest is: 5\nThe sample size per group is: 1 = 6, 2 = 6, 3 = 6, 4 = 6, 5 = 6\nPASS\nObtaining initial estimates ...\nEstimating sample-specific biases ...\nLoading required package: foreach\nLoading required package: rngtools\nANCOM-BC2 primary results ...\nANCOM-BC2 global test ...\nANCOM-BC2 multiple pairwise comparisons against the reference group ...\nANCOM-BC2 pattern analysis ...\nSensitivity analysis is currently turned off.\nSince sensitivity analysis is essential for reducing false positives,\nit is highly recommended to enable it unless your primary focus is power.\nAre you sure you want to proceed without it?\nANCOMBC-RUST-BACKEND ran lm_fit_all=5 sandwich_vcov=2 bias_em=6 primary=1 global_F=1 dunnett=1 trend=1 declined lm_fit_all=0 sandwich_vcov=0 bias_em=0\n"
+        },
+        {
+          "arm": "candidate",
+          "repeat": 2,
+          "argv": [
+            "/scratch/mdra00001/tmp/opencode/mm/bin/micromamba",
+            "run",
+            "-p",
+            "/scratch/mdra00001/tmp/opencode/mm/benchenv",
+            "Rscript",
+            "--vanilla",
+            "/scratch/mdra00001/ancom-bc2-rust/scripts/exact_runner.R",
+            "--library",
+            "/scratch/mdra00001/ancom-bc2-rust/.rlib/replacement",
+            "--arm",
+            "candidate",
+            "--input",
+            "/scratch/mdra00001/ancom-bc2-rust/validation/exact/inputs_trend/p5-trend-bh-lecuyer.rds",
+            "--out",
+            "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/p5-trend-bh-lecuyer/candidate-r2"
+          ],
+          "returncode": 0,
+          "out_dir": "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/p5-trend-bh-lecuyer/candidate-r2",
+          "outcome": "success",
+          "pkg_path": "/scratch/mdra00001/ancom-bc2-rust/.rlib/replacement/ANCOMBC",
+          "pkg_version": "2.15.2",
+          "pkg_identity": "c62c5c6dcca5ab9d801e33014832423c3cf210636521cfe6d1449067682a7e9a",
+          "pkg_is_replacement": "TRUE",
+          "result_sha256": "073f69b41e2383d271fc5c3a997636e00f134deefae03c1bd022bb06d8de1369",
+          "result_bytes": 103636,
+          "error_sha256": null,
+          "error_bytes": 0,
+          "n_conditions": 21,
+          "stdout_tail": "",
+          "stderr_tail": "Checking the input data type ...\nThe input data is of type: matrix\nThe imported data is in a generic 'matrix'/'data.frame' format.\nPASS\nChecking the sample metadata ...\nThe specified variables in the formula: group, x1\nThe available variables in the sample metadata: group, x1\nPASS\nChecking other arguments ...\nThe number of groups of interest is: 5\nThe sample size per group is: 1 = 6, 2 = 6, 3 = 6, 4 = 6, 5 = 6\nPASS\nObtaining initial estimates ...\nEstimating sample-specific biases ...\nLoading required package: foreach\nLoading required package: rngtools\nANCOM-BC2 primary results ...\nANCOM-BC2 global test ...\nANCOM-BC2 multiple pairwise comparisons against the reference group ...\nANCOM-BC2 pattern analysis ...\nSensitivity analysis is currently turned off.\nSince sensitivity analysis is essential for reducing false positives,\nit is highly recommended to enable it unless your primary focus is power.\nAre you sure you want to proceed without it?\nANCOMBC-RUST-BACKEND ran lm_fit_all=5 sandwich_vcov=2 bias_em=6 primary=1 global_F=1 dunnett=1 trend=1 declined lm_fit_all=0 sandwich_vcov=0 bias_em=0\n"
+        }
+      ],
+      "repeats": {
+        "original": {
+          "n": 2,
+          "outcomes": [
+            "success"
+          ],
+          "distinct_payload_sha256": [
+            "073f69b41e2383d271fc5c3a997636e00f134deefae03c1bd022bb06d8de1369"
+          ],
+          "self_deterministic": true
+        },
+        "candidate": {
+          "n": 2,
+          "outcomes": [
+            "success"
+          ],
+          "distinct_payload_sha256": [
+            "073f69b41e2383d271fc5c3a997636e00f134deefae03c1bd022bb06d8de1369"
+          ],
+          "self_deterministic": true
+        }
+      },
+      "result_bytes_match": true,
+      "result_bytes": 103636,
+      "outcome": "match"
+    },
+    {
+      "case": "/scratch/mdra00001/ancom-bc2-rust/validation/exact/inputs_trend/p5-trend-B1.rds",
+      "input_sha256": "e9e604653236e23e14f5a400de37367c6c2aff5839047eccb5af9ac81f21bdcd",
+      "runs": [
+        {
+          "arm": "original",
+          "repeat": 1,
+          "argv": [
+            "/scratch/mdra00001/tmp/opencode/mm/bin/micromamba",
+            "run",
+            "-p",
+            "/scratch/mdra00001/tmp/opencode/mm/benchenv",
+            "Rscript",
+            "--vanilla",
+            "/scratch/mdra00001/ancom-bc2-rust/scripts/exact_runner.R",
+            "--library",
+            "/scratch/mdra00001/ancom-bc2-rust/.rlib/original",
+            "--arm",
+            "original",
+            "--input",
+            "/scratch/mdra00001/ancom-bc2-rust/validation/exact/inputs_trend/p5-trend-B1.rds",
+            "--out",
+            "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/p5-trend-B1/original-r1"
+          ],
+          "returncode": 0,
+          "out_dir": "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/p5-trend-B1/original-r1",
+          "outcome": "success",
+          "pkg_path": "/scratch/mdra00001/ancom-bc2-rust/.rlib/original/ANCOMBC",
+          "pkg_version": "2.15.2",
+          "pkg_identity": "fd42b62f1464f428e23a97399415beefc643cf34d9a28659f3be05ef6b2e2253",
+          "pkg_is_replacement": "FALSE",
+          "result_sha256": "7fd3686c894e4de2595fc2553a8de3e476977b2e5e470d9642811e74263c66df",
+          "result_bytes": 83433,
+          "error_sha256": null,
+          "error_bytes": 0,
+          "n_conditions": 20,
+          "stdout_tail": "",
+          "stderr_tail": "Checking the input data type ...\nThe input data is of type: matrix\nThe imported data is in a generic 'matrix'/'data.frame' format.\nPASS\nChecking the sample metadata ...\nThe specified variables in the formula: group, x1\nThe available variables in the sample metadata: group, x1\nPASS\nChecking other arguments ...\nThe number of groups of interest is: 5\nThe sample size per group is: 1 = 6, 2 = 6, 3 = 6, 4 = 6, 5 = 6\nPASS\nObtaining initial estimates ...\nEstimating sample-specific biases ...\nLoading required package: foreach\nLoading required package: rngtools\nANCOM-BC2 primary results ...\nANCOM-BC2 global test ...\nANCOM-BC2 pattern analysis ...\nSensitivity analysis is currently turned off.\nSince sensitivity analysis is essential for reducing false positives,\nit is highly recommended to enable it unless your primary focus is power.\nAre you sure you want to proceed without it?\n"
+        },
+        {
+          "arm": "original",
+          "repeat": 2,
+          "argv": [
+            "/scratch/mdra00001/tmp/opencode/mm/bin/micromamba",
+            "run",
+            "-p",
+            "/scratch/mdra00001/tmp/opencode/mm/benchenv",
+            "Rscript",
+            "--vanilla",
+            "/scratch/mdra00001/ancom-bc2-rust/scripts/exact_runner.R",
+            "--library",
+            "/scratch/mdra00001/ancom-bc2-rust/.rlib/original",
+            "--arm",
+            "original",
+            "--input",
+            "/scratch/mdra00001/ancom-bc2-rust/validation/exact/inputs_trend/p5-trend-B1.rds",
+            "--out",
+            "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/p5-trend-B1/original-r2"
+          ],
+          "returncode": 0,
+          "out_dir": "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/p5-trend-B1/original-r2",
+          "outcome": "success",
+          "pkg_path": "/scratch/mdra00001/ancom-bc2-rust/.rlib/original/ANCOMBC",
+          "pkg_version": "2.15.2",
+          "pkg_identity": "fd42b62f1464f428e23a97399415beefc643cf34d9a28659f3be05ef6b2e2253",
+          "pkg_is_replacement": "FALSE",
+          "result_sha256": "7fd3686c894e4de2595fc2553a8de3e476977b2e5e470d9642811e74263c66df",
+          "result_bytes": 83433,
+          "error_sha256": null,
+          "error_bytes": 0,
+          "n_conditions": 20,
+          "stdout_tail": "",
+          "stderr_tail": "Checking the input data type ...\nThe input data is of type: matrix\nThe imported data is in a generic 'matrix'/'data.frame' format.\nPASS\nChecking the sample metadata ...\nThe specified variables in the formula: group, x1\nThe available variables in the sample metadata: group, x1\nPASS\nChecking other arguments ...\nThe number of groups of interest is: 5\nThe sample size per group is: 1 = 6, 2 = 6, 3 = 6, 4 = 6, 5 = 6\nPASS\nObtaining initial estimates ...\nEstimating sample-specific biases ...\nLoading required package: foreach\nLoading required package: rngtools\nANCOM-BC2 primary results ...\nANCOM-BC2 global test ...\nANCOM-BC2 pattern analysis ...\nSensitivity analysis is currently turned off.\nSince sensitivity analysis is essential for reducing false positives,\nit is highly recommended to enable it unless your primary focus is power.\nAre you sure you want to proceed without it?\n"
+        },
+        {
+          "arm": "candidate",
+          "repeat": 1,
+          "argv": [
+            "/scratch/mdra00001/tmp/opencode/mm/bin/micromamba",
+            "run",
+            "-p",
+            "/scratch/mdra00001/tmp/opencode/mm/benchenv",
+            "Rscript",
+            "--vanilla",
+            "/scratch/mdra00001/ancom-bc2-rust/scripts/exact_runner.R",
+            "--library",
+            "/scratch/mdra00001/ancom-bc2-rust/.rlib/replacement",
+            "--arm",
+            "candidate",
+            "--input",
+            "/scratch/mdra00001/ancom-bc2-rust/validation/exact/inputs_trend/p5-trend-B1.rds",
+            "--out",
+            "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/p5-trend-B1/candidate-r1"
+          ],
+          "returncode": 0,
+          "out_dir": "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/p5-trend-B1/candidate-r1",
+          "outcome": "success",
+          "pkg_path": "/scratch/mdra00001/ancom-bc2-rust/.rlib/replacement/ANCOMBC",
+          "pkg_version": "2.15.2",
+          "pkg_identity": "c62c5c6dcca5ab9d801e33014832423c3cf210636521cfe6d1449067682a7e9a",
+          "pkg_is_replacement": "TRUE",
+          "result_sha256": "7fd3686c894e4de2595fc2553a8de3e476977b2e5e470d9642811e74263c66df",
+          "result_bytes": 83433,
+          "error_sha256": null,
+          "error_bytes": 0,
+          "n_conditions": 20,
+          "stdout_tail": "",
+          "stderr_tail": "Checking the input data type ...\nThe input data is of type: matrix\nThe imported data is in a generic 'matrix'/'data.frame' format.\nPASS\nChecking the sample metadata ...\nThe specified variables in the formula: group, x1\nThe available variables in the sample metadata: group, x1\nPASS\nChecking other arguments ...\nThe number of groups of interest is: 5\nThe sample size per group is: 1 = 6, 2 = 6, 3 = 6, 4 = 6, 5 = 6\nPASS\nObtaining initial estimates ...\nEstimating sample-specific biases ...\nLoading required package: foreach\nLoading required package: rngtools\nANCOM-BC2 primary results ...\nANCOM-BC2 global test ...\nANCOM-BC2 pattern analysis ...\nSensitivity analysis is currently turned off.\nSince sensitivity analysis is essential for reducing false positives,\nit is highly recommended to enable it unless your primary focus is power.\nAre you sure you want to proceed without it?\nANCOMBC-RUST-BACKEND ran lm_fit_all=5 sandwich_vcov=2 bias_em=6 primary=1 global_F=1 trend=1 declined lm_fit_all=0 sandwich_vcov=0 bias_em=0\n"
+        },
+        {
+          "arm": "candidate",
+          "repeat": 2,
+          "argv": [
+            "/scratch/mdra00001/tmp/opencode/mm/bin/micromamba",
+            "run",
+            "-p",
+            "/scratch/mdra00001/tmp/opencode/mm/benchenv",
+            "Rscript",
+            "--vanilla",
+            "/scratch/mdra00001/ancom-bc2-rust/scripts/exact_runner.R",
+            "--library",
+            "/scratch/mdra00001/ancom-bc2-rust/.rlib/replacement",
+            "--arm",
+            "candidate",
+            "--input",
+            "/scratch/mdra00001/ancom-bc2-rust/validation/exact/inputs_trend/p5-trend-B1.rds",
+            "--out",
+            "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/p5-trend-B1/candidate-r2"
+          ],
+          "returncode": 0,
+          "out_dir": "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/p5-trend-B1/candidate-r2",
+          "outcome": "success",
+          "pkg_path": "/scratch/mdra00001/ancom-bc2-rust/.rlib/replacement/ANCOMBC",
+          "pkg_version": "2.15.2",
+          "pkg_identity": "c62c5c6dcca5ab9d801e33014832423c3cf210636521cfe6d1449067682a7e9a",
+          "pkg_is_replacement": "TRUE",
+          "result_sha256": "7fd3686c894e4de2595fc2553a8de3e476977b2e5e470d9642811e74263c66df",
+          "result_bytes": 83433,
+          "error_sha256": null,
+          "error_bytes": 0,
+          "n_conditions": 20,
+          "stdout_tail": "",
+          "stderr_tail": "Checking the input data type ...\nThe input data is of type: matrix\nThe imported data is in a generic 'matrix'/'data.frame' format.\nPASS\nChecking the sample metadata ...\nThe specified variables in the formula: group, x1\nThe available variables in the sample metadata: group, x1\nPASS\nChecking other arguments ...\nThe number of groups of interest is: 5\nThe sample size per group is: 1 = 6, 2 = 6, 3 = 6, 4 = 6, 5 = 6\nPASS\nObtaining initial estimates ...\nEstimating sample-specific biases ...\nLoading required package: foreach\nLoading required package: rngtools\nANCOM-BC2 primary results ...\nANCOM-BC2 global test ...\nANCOM-BC2 pattern analysis ...\nSensitivity analysis is currently turned off.\nSince sensitivity analysis is essential for reducing false positives,\nit is highly recommended to enable it unless your primary focus is power.\nAre you sure you want to proceed without it?\nANCOMBC-RUST-BACKEND ran lm_fit_all=5 sandwich_vcov=2 bias_em=6 primary=1 global_F=1 trend=1 declined lm_fit_all=0 sandwich_vcov=0 bias_em=0\n"
+        }
+      ],
+      "repeats": {
+        "original": {
+          "n": 2,
+          "outcomes": [
+            "success"
+          ],
+          "distinct_payload_sha256": [
+            "7fd3686c894e4de2595fc2553a8de3e476977b2e5e470d9642811e74263c66df"
+          ],
+          "self_deterministic": true
+        },
+        "candidate": {
+          "n": 2,
+          "outcomes": [
+            "success"
+          ],
+          "distinct_payload_sha256": [
+            "7fd3686c894e4de2595fc2553a8de3e476977b2e5e470d9642811e74263c66df"
+          ],
+          "self_deterministic": true
+        }
+      },
+      "result_bytes_match": true,
+      "result_bytes": 83433,
+      "outcome": "match"
+    },
+    {
+      "case": "/scratch/mdra00001/ancom-bc2-rust/validation/exact/inputs_trend/s5-trend-shapes.rds",
+      "input_sha256": "04bb6d5e5087667166b4847b905aec46f56a3b12fd9519e89fc033c60e586f99",
+      "runs": [
+        {
+          "arm": "original",
+          "repeat": 1,
+          "argv": [
+            "/scratch/mdra00001/tmp/opencode/mm/bin/micromamba",
+            "run",
+            "-p",
+            "/scratch/mdra00001/tmp/opencode/mm/benchenv",
+            "Rscript",
+            "--vanilla",
+            "/scratch/mdra00001/ancom-bc2-rust/scripts/exact_runner.R",
+            "--library",
+            "/scratch/mdra00001/ancom-bc2-rust/.rlib/original",
+            "--arm",
+            "original",
+            "--input",
+            "/scratch/mdra00001/ancom-bc2-rust/validation/exact/inputs_trend/s5-trend-shapes.rds",
+            "--out",
+            "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/s5-trend-shapes/original-r1"
+          ],
+          "returncode": 0,
+          "out_dir": "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/s5-trend-shapes/original-r1",
+          "outcome": "success",
+          "pkg_path": "/scratch/mdra00001/ancom-bc2-rust/.rlib/original/ANCOMBC",
+          "pkg_version": "2.15.2",
+          "pkg_identity": "fd42b62f1464f428e23a97399415beefc643cf34d9a28659f3be05ef6b2e2253",
+          "pkg_is_replacement": "FALSE",
+          "result_sha256": "12f2f2d073187d8a95d841809a6988190867946a3cea4d2b66f25fcc7f02cea0",
+          "result_bytes": 54921,
+          "error_sha256": null,
+          "error_bytes": 0,
+          "n_conditions": 93,
+          "stdout_tail": "",
+          "stderr_tail": "Checking the input data type ...\nThe input data is of type: matrix\nThe imported data is in a generic 'matrix'/'data.frame' format.\nPASS\nChecking the sample metadata ...\nThe specified variables in the formula: group, x1\nThe available variables in the sample metadata: group, x1\nPASS\nChecking other arguments ...\nThe number of groups of interest is: 5\nThe sample size per group is: 1 = 6, 2 = 6, 3 = 6, 4 = 6, 5 = 6\nPASS\nObtaining initial estimates ...\nEstimating sample-specific biases ...\nLoading required package: foreach\nLoading required package: rngtools\nANCOM-BC2 primary results ...\nANCOM-BC2 global test ...\nANCOM-BC2 pattern analysis ...\nSensitivity analysis is currently turned off.\nSince sensitivity analysis is essential for reducing false positives,\nit is highly recommended to enable it unless your primary focus is power.\nAre you sure you want to proceed without it?\nThere were 50 or more warnings (use warnings() to see the first 50)\n"
+        },
+        {
+          "arm": "original",
+          "repeat": 2,
+          "argv": [
+            "/scratch/mdra00001/tmp/opencode/mm/bin/micromamba",
+            "run",
+            "-p",
+            "/scratch/mdra00001/tmp/opencode/mm/benchenv",
+            "Rscript",
+            "--vanilla",
+            "/scratch/mdra00001/ancom-bc2-rust/scripts/exact_runner.R",
+            "--library",
+            "/scratch/mdra00001/ancom-bc2-rust/.rlib/original",
+            "--arm",
+            "original",
+            "--input",
+            "/scratch/mdra00001/ancom-bc2-rust/validation/exact/inputs_trend/s5-trend-shapes.rds",
+            "--out",
+            "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/s5-trend-shapes/original-r2"
+          ],
+          "returncode": 0,
+          "out_dir": "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/s5-trend-shapes/original-r2",
+          "outcome": "success",
+          "pkg_path": "/scratch/mdra00001/ancom-bc2-rust/.rlib/original/ANCOMBC",
+          "pkg_version": "2.15.2",
+          "pkg_identity": "fd42b62f1464f428e23a97399415beefc643cf34d9a28659f3be05ef6b2e2253",
+          "pkg_is_replacement": "FALSE",
+          "result_sha256": "12f2f2d073187d8a95d841809a6988190867946a3cea4d2b66f25fcc7f02cea0",
+          "result_bytes": 54921,
+          "error_sha256": null,
+          "error_bytes": 0,
+          "n_conditions": 93,
+          "stdout_tail": "",
+          "stderr_tail": "Checking the input data type ...\nThe input data is of type: matrix\nThe imported data is in a generic 'matrix'/'data.frame' format.\nPASS\nChecking the sample metadata ...\nThe specified variables in the formula: group, x1\nThe available variables in the sample metadata: group, x1\nPASS\nChecking other arguments ...\nThe number of groups of interest is: 5\nThe sample size per group is: 1 = 6, 2 = 6, 3 = 6, 4 = 6, 5 = 6\nPASS\nObtaining initial estimates ...\nEstimating sample-specific biases ...\nLoading required package: foreach\nLoading required package: rngtools\nANCOM-BC2 primary results ...\nANCOM-BC2 global test ...\nANCOM-BC2 pattern analysis ...\nSensitivity analysis is currently turned off.\nSince sensitivity analysis is essential for reducing false positives,\nit is highly recommended to enable it unless your primary focus is power.\nAre you sure you want to proceed without it?\nThere were 50 or more warnings (use warnings() to see the first 50)\n"
+        },
+        {
+          "arm": "candidate",
+          "repeat": 1,
+          "argv": [
+            "/scratch/mdra00001/tmp/opencode/mm/bin/micromamba",
+            "run",
+            "-p",
+            "/scratch/mdra00001/tmp/opencode/mm/benchenv",
+            "Rscript",
+            "--vanilla",
+            "/scratch/mdra00001/ancom-bc2-rust/scripts/exact_runner.R",
+            "--library",
+            "/scratch/mdra00001/ancom-bc2-rust/.rlib/replacement",
+            "--arm",
+            "candidate",
+            "--input",
+            "/scratch/mdra00001/ancom-bc2-rust/validation/exact/inputs_trend/s5-trend-shapes.rds",
+            "--out",
+            "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/s5-trend-shapes/candidate-r1"
+          ],
+          "returncode": 0,
+          "out_dir": "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/s5-trend-shapes/candidate-r1",
+          "outcome": "success",
+          "pkg_path": "/scratch/mdra00001/ancom-bc2-rust/.rlib/replacement/ANCOMBC",
+          "pkg_version": "2.15.2",
+          "pkg_identity": "c62c5c6dcca5ab9d801e33014832423c3cf210636521cfe6d1449067682a7e9a",
+          "pkg_is_replacement": "TRUE",
+          "result_sha256": "12f2f2d073187d8a95d841809a6988190867946a3cea4d2b66f25fcc7f02cea0",
+          "result_bytes": 54921,
+          "error_sha256": null,
+          "error_bytes": 0,
+          "n_conditions": 20,
+          "stdout_tail": "",
+          "stderr_tail": "Checking the input data type ...\nThe input data is of type: matrix\nThe imported data is in a generic 'matrix'/'data.frame' format.\nPASS\nChecking the sample metadata ...\nThe specified variables in the formula: group, x1\nThe available variables in the sample metadata: group, x1\nPASS\nChecking other arguments ...\nThe number of groups of interest is: 5\nThe sample size per group is: 1 = 6, 2 = 6, 3 = 6, 4 = 6, 5 = 6\nPASS\nObtaining initial estimates ...\nEstimating sample-specific biases ...\nLoading required package: foreach\nLoading required package: rngtools\nANCOM-BC2 primary results ...\nANCOM-BC2 global test ...\nANCOM-BC2 pattern analysis ...\nSensitivity analysis is currently turned off.\nSince sensitivity analysis is essential for reducing false positives,\nit is highly recommended to enable it unless your primary focus is power.\nAre you sure you want to proceed without it?\nANCOMBC-RUST-BACKEND ran lm_fit_all=0 sandwich_vcov=2 bias_em=6 primary=1 global_F=1 trend=1 declined lm_fit_all=22 sandwich_vcov=0 bias_em=0\n"
+        },
+        {
+          "arm": "candidate",
+          "repeat": 2,
+          "argv": [
+            "/scratch/mdra00001/tmp/opencode/mm/bin/micromamba",
+            "run",
+            "-p",
+            "/scratch/mdra00001/tmp/opencode/mm/benchenv",
+            "Rscript",
+            "--vanilla",
+            "/scratch/mdra00001/ancom-bc2-rust/scripts/exact_runner.R",
+            "--library",
+            "/scratch/mdra00001/ancom-bc2-rust/.rlib/replacement",
+            "--arm",
+            "candidate",
+            "--input",
+            "/scratch/mdra00001/ancom-bc2-rust/validation/exact/inputs_trend/s5-trend-shapes.rds",
+            "--out",
+            "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/s5-trend-shapes/candidate-r2"
+          ],
+          "returncode": 0,
+          "out_dir": "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1/s5-trend-shapes/candidate-r2",
+          "outcome": "success",
+          "pkg_path": "/scratch/mdra00001/ancom-bc2-rust/.rlib/replacement/ANCOMBC",
+          "pkg_version": "2.15.2",
+          "pkg_identity": "c62c5c6dcca5ab9d801e33014832423c3cf210636521cfe6d1449067682a7e9a",
+          "pkg_is_replacement": "TRUE",
+          "result_sha256": "12f2f2d073187d8a95d841809a6988190867946a3cea4d2b66f25fcc7f02cea0",
+          "result_bytes": 54921,
+          "error_sha256": null,
+          "error_bytes": 0,
+          "n_conditions": 20,
+          "stdout_tail": "",
+          "stderr_tail": "Checking the input data type ...\nThe input data is of type: matrix\nThe imported data is in a generic 'matrix'/'data.frame' format.\nPASS\nChecking the sample metadata ...\nThe specified variables in the formula: group, x1\nThe available variables in the sample metadata: group, x1\nPASS\nChecking other arguments ...\nThe number of groups of interest is: 5\nThe sample size per group is: 1 = 6, 2 = 6, 3 = 6, 4 = 6, 5 = 6\nPASS\nObtaining initial estimates ...\nEstimating sample-specific biases ...\nLoading required package: foreach\nLoading required package: rngtools\nANCOM-BC2 primary results ...\nANCOM-BC2 global test ...\nANCOM-BC2 pattern analysis ...\nSensitivity analysis is currently turned off.\nSince sensitivity analysis is essential for reducing false positives,\nit is highly recommended to enable it unless your primary focus is power.\nAre you sure you want to proceed without it?\nANCOMBC-RUST-BACKEND ran lm_fit_all=0 sandwich_vcov=2 bias_em=6 primary=1 global_F=1 trend=1 declined lm_fit_all=22 sandwich_vcov=0 bias_em=0\n"
+        }
+      ],
+      "repeats": {
+        "original": {
+          "n": 2,
+          "outcomes": [
+            "success"
+          ],
+          "distinct_payload_sha256": [
+            "12f2f2d073187d8a95d841809a6988190867946a3cea4d2b66f25fcc7f02cea0"
+          ],
+          "self_deterministic": true
+        },
+        "candidate": {
+          "n": 2,
+          "outcomes": [
+            "success"
+          ],
+          "distinct_payload_sha256": [
+            "12f2f2d073187d8a95d841809a6988190867946a3cea4d2b66f25fcc7f02cea0"
+          ],
+          "self_deterministic": true
+        }
+      },
+      "result_bytes_match": true,
+      "result_bytes": 54921,
+      "outcome": "match"
+    }
+  ],
+  "problems": [],
+  "nondeterminism": [],
+  "out_root": "/scratch/mdra00001/tmp/claude-7059086/-scratch-mdra00001-ancom-bc2-rust/1e11e4bb-a4fe-40b5-8dde-e6fa48e28a96/scratchpad/tr1"
+}

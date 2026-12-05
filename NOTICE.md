@@ -16,7 +16,17 @@ and the Rust files transcribing them are distributed under the same terms.
 | --- | --- |
 | `crates/ancombc2-core/src/matrix/dqrls.rs` (`dqrdc2`, `dqrsl`, `dqrls`, reference `dnrm2`) | `src/appl/dqrdc2.f`, `src/appl/dqrsl.f`, `src/appl/dqrls.f`, `src/extra/blas/blas2.f90` |
 | `crates/ancombc2-stats/src/rmath/` (`pt`, `pf`, `pbeta`, `bratio` and the TOMS 708 helpers, `lbeta`, `gammafn`, `lgammafn`, `lgammacor`, `stirlerr`, `chebyshev_eval`, `sinpi`, `logspace_add`) | `src/nmath/pt.c`, `pf.c`, `pbeta.c`, `toms708.c`, `lbeta.c`, `gamma.c`, `lgamma.c`, `lgammacor.c`, `stirlerr.c`, `chebyshev.c`, `cospi.c`, `pgamma.c` |
+| `crates/ancombc2-stats/src/rmath/rng.rs` (Mersenne-Twister and L'Ecuyer-CMRG `unif_rand`, inversion `norm_rand`, `exp_rand`, `rgamma`, `rchisq`, `rt`, `qnorm5`) | `src/main/RNG.c`, `src/nmath/snorm.c`, `sexp.c`, `rgamma.c`, `rchisq.c`, `rt.c`, `qnorm.c` |
+| `crates/ancombc2-core/src/matrix/native.rs` (`matprod` dispatch, `La_svd`, `La_chol`, `La_chol2inv`; `MASS::ginv`, GPL-2 \| GPL-3, from MASS 7.3) | `src/main/array.c`, `src/modules/lapack/Lapack.c` |
+| `crates/ancombc2-core/src/quadprog.rs` (`dpofa`) | `src/appl/dpofa.f` |
 | `crates/ancombc2-core/src/rnum.rs` (`dnorm4`, `r_mean`, `r_var_narm`, `r_quantile7_narm`, `r_sum_narm`) | `src/nmath/dnorm.c`, `src/main/summary.c`, `src/library/stats/src/cov.c`, `src/library/stats/R/quantile.R` |
+
+## Translation of quadprog
+
+`crates/ancombc2-core/src/quadprog.rs` (`qpgen2`, `dposl`, `dpori`) transcribes
+quadprog 1.5-8 `src/solve.QP.f` and `src/util.f` (S original by Berwin A. Turlach, R
+port by Andreas Weingessel), licensed **GPL (>= 2)**, and is distributed under the
+same terms.
 
 ## Translation of NLopt
 

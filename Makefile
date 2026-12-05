@@ -360,7 +360,7 @@ exact-env-check:
 # depend on its thread count, so the profile pins one BLAS thread.
 DQRLS_BLAS ?= haswell
 DQRLS_CASES ?= $(CURDIR)/validation/exact/evidence/dqrls_cases_$(PROFILE).bin
-.PHONY: dqrls-vs-r fit-stages mle-trace sandwich-check bias-em-check post-em-check
+.PHONY: dqrls-vs-r fit-stages mle-trace sandwich-check bias-em-check post-em-check exact-trend
 dqrls-vs-r:
 	OPENBLAS_NUM_THREADS=1 $(PYTHON) scripts/with_profile_r.py --profile $(PROFILE_JSON) \
 	    scripts/make_dqrls_cases.R $(DQRLS_CASES)
@@ -474,6 +474,20 @@ exact:
 	    $(if $(OUT),--out $(OUT),) \
 	    --json-out $(or $(JSON_OUT),validation/exact/two_arm.json)
 
+# Trend tests with real contrast matrices (S13): regenerate the manifest and inputs
+# (deterministic; the committed inputs must come back unchanged), then run both arms.
+exact-trend:
+	$(PYTHON) scripts/make_trend_cases.py
+	R_LIBS_USER=$(R_LIBS_USER) $(RSCRIPT) --vanilla scripts/make_exact_inputs.R \
+	    --spec validation/exact/fixtures_trend.json \
+	    --out-dir validation/exact/inputs_trend \
+	    --index validation/exact/inputs_trend/built.json
+	$(PYTHON) scripts/run_exact.py --profile $(PROFILE_JSON) \
+	    --input-index validation/exact/inputs_trend/built.json \
+	    --repeats $(or $(REPEATS),2) \
+	    $(if $(OUT),--out $(OUT),) \
+	    --json-out $(or $(JSON_OUT),validation/exact/two_arm_trend.json)
+
 # The 25-case `small` set, as its own campaign with its own observed file. Used as
 # the quick regression after a task that touched the installed package; the full
 # 114-case `exact` above is the one that counts.
@@ -571,6 +585,38 @@ rmath-check:
 	$(PYTHON) scripts/with_profile_r.py --profile $(PROFILE_JSON) \
 	    scripts/gen_rmath_cases.R $(RMATH_CASES) 200000
 	$(CARGO) run --release -p ancombc2-stats --example rmath_check -- $(RMATH_CASES)
+
+# R's RNG (Mersenne-Twister, L'Ecuyer-CMRG, inversion normals, exp_rand, rgamma,
+# rchisq, rt) replayed by the Rust port: every draw's bits and the final .Random.seed.
+RNG_CASES ?= $(CURDIR)/target/rng_cases.txt
+.PHONY: rng-check
+rng-check:
+	mkdir -p $(dir $(RNG_CASES))
+	$(PYTHON) scripts/with_profile_r.py --profile $(PROFILE_JSON) \
+	    scripts/gen_rng_cases.R $(RNG_CASES)
+	$(CARGO) run --release -p ancombc2-stats --example rng_check -- $(RNG_CASES)
+
+# p.adjust with an explicit, fractional n (the mdFDR adjustment), Rust vs R.
+.PHONY: padjust-n-check
+padjust-n-check:
+	$(PYTHON) scripts/with_profile_r.py --profile $(PROFILE_JSON) \
+	    --set-env R_LIBS=$(REPLACEMENT_LIB) \
+	    scripts/check_padjust_n.R
+
+# R's %*%, MASS::ginv, chol, chol2inv computed by Rust on R's own BLAS/LAPACK.
+.PHONY: native-linalg-check
+native-linalg-check:
+	$(PYTHON) scripts/with_profile_r.py --profile $(PROFILE_JSON) \
+	    --set-env R_LIBS=$(REPLACEMENT_LIB) \
+	    scripts/check_native_linalg.R
+
+# Each Rust-backed stage vs the package's own retained R code (backend off vs on),
+# byte for byte, with proof that Rust ran.
+.PHONY: stage-diff-check
+stage-diff-check:
+	$(PYTHON) scripts/with_profile_r.py --profile $(PROFILE_JSON) \
+	    --set-env R_LIBS=$(REPLACEMENT_LIB) \
+	    scripts/check_stages_vs_r.R
 
 # The bridge's own Rust-side checks, which need no R at all.
 r-bridge-rust-tests:
