@@ -167,8 +167,12 @@ ok(!is.null(cand_desc[1, "X-Replacement-Of"]),
 ok(trimws(cand_desc[1, "Authors@R"]) == trimws(
      read.dcf(file.path(orig_path, "DESCRIPTION"))[1, "Authors@R"]),
    "upstream_attribution_retained")
-ok(trimws(cand_desc[1, "License"]) == "Artistic-2.0",
-   "upstream_licence_retained", trimws(cand_desc[1, "License"]))
+# The combined package links GPL-derived Rust code, so it is GPL (>= 2); the
+# upstream Artistic-2.0 terms must still be stated for the retained R sources.
+ok(trimws(cand_desc[1, "License"]) == "GPL (>= 2)",
+   "combined_licence_declared", trimws(cand_desc[1, "License"]))
+ok(grepl("Artistic-2.0", cand_desc[1, "X-Upstream-License"], fixed = TRUE),
+   "upstream_licence_retained", cand_desc[1, "X-Upstream-License"])
 
 # ---- calls reach the same code -------------------------------------------
 # A named call and a positional call with only the required arguments, on a tiny

@@ -1,0 +1,6 @@
+python3 scripts/with_profile_r.py --profile validation/exact/profiles/linux-r453-openblas.json \
+    --set-env R_LIBS=/scratch/mdra00001/ancom-bc2-rust/.rlib/replacement \
+    scripts/check_stages_vs_r.R
+NOT-RUST dunnett n=2 k=3 hommel B=7 Mersenne-Twister rep106 
+STAGES VS R: 704 byte-identical with Rust executing, 1 identical but Rust declined, 0 MISMATCH
+exit 0

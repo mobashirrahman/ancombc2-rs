@@ -59,3 +59,6 @@ validation/exact/evidence/*/
 r/ANCOMBC/src/*.so
 r/ANCOMBC/src/*.o
 r/ANCOMBC/src/*.dll
+
+# Benchmark inputs are rebuilt by `make bench-inputs` (bm5 alone is 10^8 cells).
+benchmarks/package/inputs/

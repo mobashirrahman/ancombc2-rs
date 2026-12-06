@@ -1,0 +1,9 @@
+mkdir -p /scratch/mdra00001/ancom-bc2-rust/target/
+python3 scripts/with_profile_r.py --profile validation/exact/profiles/linux-r453-openblas.json \
+    scripts/gen_rng_cases.R /scratch/mdra00001/ancom-bc2-rust/target/rng_cases.txt
+rng cases: 720 
+cargo run --release -p ancombc2-stats --example rng_check -- /scratch/mdra00001/ancom-bc2-rust/target/rng_cases.txt
+    Finished `release` profile [optimized] target(s) in 0.45s
+     Running `target/release/examples/rng_check /scratch/mdra00001/ancom-bc2-rust/target/rng_cases.txt`
+RNG: 720 cases identical, 0 differ
+exit 0

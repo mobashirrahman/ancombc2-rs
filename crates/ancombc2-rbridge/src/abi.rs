@@ -53,7 +53,7 @@ thread_local! {
     static LAST_ERROR: RefCell<String> = const { RefCell::new(String::new()) };
 }
 
-fn set_error(msg: impl Into<String>) {
+pub(crate) fn set_error(msg: impl Into<String>) {
     LAST_ERROR.with(|e| *e.borrow_mut() = msg.into());
 }
 
@@ -2492,6 +2492,532 @@ pub struct RawFit {
     pub observed: *const u8,
 }
 
+/// **Iterative-MLE probe.** Run the pipeline's own `iter_mle_estimate_theta` on the
+/// same inputs as [`ancombc2_rb_fit_probe`] and write the quantities `.iter_mle`
+/// returns that precede the sandwich: `beta`, `theta`, the residuals `eps`, and the
+/// per-iteration epsilon trace.
+///
+/// The sandwich variance is computed by the core as usual but is not returned: it is
+/// compared separately (IMPROVED_PLAN S10).
+///
+/// # Safety
+///
+/// `raw` must describe valid buffers; `beta_out` needs `n_taxa * p` doubles,
+/// `theta_out` `n_samp`, `eps_out` `n_taxa * n_samp`, `trace_out` `max_iter`, and
+/// `iters_out` one `i32`.
+#[no_mangle]
+pub unsafe extern "C" fn ancombc2_rb_mle_probe(
+    raw: *const RawFit,
+    tol: f64,
+    max_iter: i64,
+    beta_out: *mut f64,
+    theta_out: *mut f64,
+    eps_out: *mut f64,
+    trace_out: *mut f64,
+    iters_out: *mut i32,
+) -> i32 {
+    use ancombc2_core::config::{CompatMode, IterControl};
+    use ancombc2_core::mle::iter_mle_estimate_theta;
+    let r = match raw.as_ref() {
+        Some(r) => r,
+        None => {
+            set_error("the MLE input pointer was null");
+            return RB_ERR_ARGS;
+        }
+    };
+    match catch_unwind(AssertUnwindSafe(|| {
+        let u = |v: Result<usize, BridgeError>| -> Result<usize, (i32, String)> { to_result(v) };
+        let n_samp = u(as_usize(r.n_samp, "n_samp"))?;
+        let p = u(as_usize(r.p, "p"))?;
+        let n_taxa = u(as_usize(r.n_taxa, "n_taxa"))?;
+        if n_samp == 0 || p == 0 || n_taxa == 0 || max_iter < 0 {
+            return Err((RB_ERR_ARGS, "an empty MLE has nothing to measure".into()));
+        }
+        for (what, ptr) in [
+            ("beta", beta_out),
+            ("theta", theta_out),
+            ("eps", eps_out),
+            ("trace", trace_out),
+        ] {
+            if ptr.is_null() {
+                return Err((RB_ERR_ARGS, format!("the {what} output pointer was null")));
+            }
+        }
+        if iters_out.is_null() {
+            return Err((RB_ERR_ARGS, "the iterations output pointer was null".into()));
+        }
+        let x = Matrix::from_vec(
+            n_samp,
+            p,
+            to_result(slice::<f64>(r.x, n_samp * p, "x"))?.to_vec(),
+        )
+        .map_err(|e| (RB_ERR_ARGS, e.to_string()))?;
+        let y = to_result(slice::<f64>(r.y, n_taxa * n_samp, "y"))?.to_vec();
+        let group_cols: Vec<usize> = (1..p).collect();
+        let (m, _cache) = iter_mle_estimate_theta(
+            &x,
+            &y,
+            n_taxa,
+            n_samp,
+            IterControl {
+                tol,
+                max_iter: max_iter as usize,
+            },
+            CompatMode::Ancombc2_15,
+            &group_cols,
+        )
+        .map_err(|e| (RB_ERR_STAGE, e.to_string()))?;
+        unsafe {
+            std::ptr::copy_nonoverlapping(m.beta.as_ptr(), beta_out, m.beta.len());
+            std::ptr::copy_nonoverlapping(m.theta.as_ptr(), theta_out, m.theta.len());
+            std::ptr::copy_nonoverlapping(m.eps.as_ptr(), eps_out, m.eps.len());
+            let k = m.trace.len().min(max_iter as usize);
+            std::ptr::copy_nonoverlapping(m.trace.as_ptr(), trace_out, k);
+            *iters_out = m.iterations as i32;
+        }
+        Ok(())
+    })) {
+        Ok(Ok(())) => RB_OK,
+        Ok(Err((code, msg))) => {
+            set_error(msg);
+            code
+        }
+        Err(payload) => {
+            set_error(format!(
+                "ancombc2-rbridge panicked in mle_probe: {}",
+                panic_message(&payload)
+            ));
+            RB_ERR_PANIC
+        }
+    }
+}
+
+/// **Sandwich probe.** Run the pipeline's `OuterProducts` + `sandwich_all` on a given
+/// design, residual matrix and `XTX_inv`, and write `vcov` and `var_hat`.
+///
+/// `eps` is `n_taxa x n_samp` **row-major**, `x` is `n_samp x p` column-major and
+/// `xtx_inv` is `p x p` column-major. `vcov_out` receives `n_taxa * p * p` doubles,
+/// each taxon's block row-major; `var_hat_out` receives `n_taxa * p`.
+///
+/// # Safety
+///
+/// All pointers must be valid for the sizes above.
+#[no_mangle]
+pub unsafe extern "C" fn ancombc2_rb_sandwich_probe(
+    n_samp: i64,
+    p: i64,
+    n_taxa: i64,
+    x: *const f64,
+    eps: *const f64,
+    xtx_inv: *const f64,
+    vcov_out: *mut f64,
+    var_hat_out: *mut f64,
+) -> i32 {
+    use ancombc2_core::config::CompatMode;
+    use ancombc2_core::vcov::{sandwich_all, OuterProducts, ScopedXtxInverse};
+    if x.is_null() || eps.is_null() || vcov_out.is_null() || var_hat_out.is_null() {
+        set_error("a sandwich probe pointer was null");
+        return RB_ERR_ARGS;
+    }
+    if n_samp <= 0 || p <= 0 || n_taxa <= 0 {
+        set_error("an empty sandwich has nothing to measure");
+        return RB_ERR_ARGS;
+    }
+    let (n_samp, p, n_taxa) = (n_samp as usize, p as usize, n_taxa as usize);
+    match catch_unwind(AssertUnwindSafe(|| {
+        let xm = Matrix::from_vec(
+            n_samp,
+            p,
+            std::slice::from_raw_parts(x, n_samp * p).to_vec(),
+        )
+        .map_err(|e| e.to_string())?;
+        // A null `xtx_inv` means "form it here", on R's own BLAS/LAPACK when the host
+        // installed them (see `vcov::xtx_inverse`).
+        let _guard = if xtx_inv.is_null() {
+            None
+        } else {
+            let xi = Matrix::from_vec(p, p, std::slice::from_raw_parts(xtx_inv, p * p).to_vec())
+                .map_err(|e| e.to_string())?;
+            Some(ScopedXtxInverse::set(xi))
+        };
+        let e = std::slice::from_raw_parts(eps, n_taxa * n_samp);
+        let xx = OuterProducts::build(&xm);
+        let inv = ancombc2_core::vcov::xtx_inverse(&xm);
+        let (vcov, var_hat) = ancombc2_core::parallel::with_thread_budget(thread_budget(), || {
+            sandwich_all(e, n_taxa, n_samp, &xx, &inv, CompatMode::Ancombc2_15)
+        });
+        std::ptr::copy_nonoverlapping(vcov.as_ptr(), vcov_out, vcov.len());
+        std::ptr::copy_nonoverlapping(var_hat.as_ptr(), var_hat_out, var_hat.len());
+        Ok::<(), String>(())
+    })) {
+        Ok(Ok(())) => RB_OK,
+        Ok(Err(m)) => {
+            set_error(m);
+            RB_ERR_ARGS
+        }
+        Err(_) => {
+            set_error("panic in the sandwich probe");
+            RB_ERR_PANIC
+        }
+    }
+}
+
+/// **E-M probe.** Run the pipeline's `bias_em` for one coefficient and write
+/// `delta_em`, `delta_wls`, `var_delta` (three doubles) and the final mixture
+/// parameters `pi0, pi1, pi2, delta, l1, l2, kappa1, kappa2` (eight) plus the
+/// iteration count.
+///
+/// # Safety
+///
+/// `beta` and `var_hat` must hold `n` doubles; `out3` three, `params8` eight and
+/// `iters` one.
+#[no_mangle]
+pub unsafe extern "C" fn ancombc2_rb_em_probe(
+    n: i64,
+    beta: *const f64,
+    var_hat: *const f64,
+    tol: f64,
+    max_iter: i64,
+    out3: *mut f64,
+    params8: *mut f64,
+    iters: *mut i32,
+) -> i32 {
+    if beta.is_null() || var_hat.is_null() || out3.is_null() || params8.is_null() || iters.is_null()
+    {
+        set_error("an E-M probe pointer was null");
+        return RB_ERR_ARGS;
+    }
+    if n <= 0 || max_iter < 0 {
+        set_error("an empty E-M has nothing to measure");
+        return RB_ERR_ARGS;
+    }
+    match catch_unwind(AssertUnwindSafe(|| {
+        let b = std::slice::from_raw_parts(beta, n as usize);
+        let v = std::slice::from_raw_parts(var_hat, n as usize);
+        let r =
+            ancombc2_core::em::bias_em(b, v, tol, max_iter as usize).map_err(|e| e.to_string())?;
+        let o = std::slice::from_raw_parts_mut(out3, 3);
+        o.copy_from_slice(&[r.delta_em, r.delta_wls, r.var_delta]);
+        let p = std::slice::from_raw_parts_mut(params8, 8);
+        let m = r.params;
+        p.copy_from_slice(&[m.pi0, m.pi1, m.pi2, m.delta, m.l1, m.l2, m.kappa1, m.kappa2]);
+        *iters = r.iterations as i32;
+        Ok::<(), String>(())
+    })) {
+        Ok(Ok(())) => RB_OK,
+        Ok(Err(m)) => {
+            set_error(m);
+            RB_ERR_STAGE
+        }
+        Err(_) => {
+            set_error("panic in the E-M probe");
+            RB_ERR_PANIC
+        }
+    }
+}
+
+/// **E-M stage probe.** `which = 0`: the starting parameters for `beta` (eight
+/// doubles into `out`). `which = 1`: one E-step at the eight parameters in `params8`,
+/// writing `r0`, `r1`, `r2` (`3 * n` doubles) into `out`.
+///
+/// # Safety
+///
+/// `beta`, `var_hat` hold `n` doubles; `params8` eight (read when `which == 1`); `out`
+/// is large enough for the stage asked for.
+#[no_mangle]
+pub unsafe extern "C" fn ancombc2_rb_em_stage(
+    which: i32,
+    n: i64,
+    beta: *const f64,
+    var_hat: *const f64,
+    params8: *const f64,
+    out: *mut f64,
+) -> i32 {
+    use ancombc2_core::em::{e_step, initial_params, MixtureParams};
+    if beta.is_null() || var_hat.is_null() || out.is_null() || n <= 0 {
+        set_error("bad E-M stage arguments");
+        return RB_ERR_ARGS;
+    }
+    match catch_unwind(AssertUnwindSafe(|| {
+        let b = std::slice::from_raw_parts(beta, n as usize);
+        let v = std::slice::from_raw_parts(var_hat, n as usize);
+        match which {
+            0 => {
+                let m = initial_params(b);
+                std::slice::from_raw_parts_mut(out, 8).copy_from_slice(&[
+                    m.pi0, m.pi1, m.pi2, m.delta, m.l1, m.l2, m.kappa1, m.kappa2,
+                ]);
+            }
+            1 => {
+                if params8.is_null() {
+                    return Err("the E-step needs parameters".to_string());
+                }
+                let q = std::slice::from_raw_parts(params8, 8);
+                let m = MixtureParams {
+                    pi0: q[0],
+                    pi1: q[1],
+                    pi2: q[2],
+                    delta: q[3],
+                    l1: q[4],
+                    l2: q[5],
+                    kappa1: q[6],
+                    kappa2: q[7],
+                };
+                let (r0, r1, r2) = e_step(b, v, &m);
+                let o = std::slice::from_raw_parts_mut(out, 3 * n as usize);
+                o[..n as usize].copy_from_slice(&r0);
+                o[n as usize..2 * n as usize].copy_from_slice(&r1);
+                o[2 * n as usize..].copy_from_slice(&r2);
+            }
+            _ => return Err(format!("unknown E-M stage {which}")),
+        }
+        Ok::<(), String>(())
+    })) {
+        Ok(Ok(())) => RB_OK,
+        Ok(Err(m)) => {
+            set_error(m);
+            RB_ERR_ARGS
+        }
+        Err(_) => {
+            set_error("panic in the E-M stage probe");
+            RB_ERR_PANIC
+        }
+    }
+}
+
+/// **Post-E-M stage probe.** From `beta_hat` and the second MLE's `var_hat` (both
+/// `n_taxa x p`, **row-major**) and `var_delta` (`p`), compute what
+/// `ancombc_prep.R:222-246` computes: the bias-adjusted variance, `s02`, the regularised
+/// variance, `se_hat` and `W`. `s0_perc` negative means `NULL`.
+///
+/// `outs` points at `3 * n_taxa * p + n_taxa * p + p` doubles, laid out as
+/// `var_bc | var | se | W | s02`.
+///
+/// # Safety
+///
+/// All pointers must be valid for the sizes above.
+#[no_mangle]
+pub unsafe extern "C" fn ancombc2_rb_post_probe(
+    n_taxa: i64,
+    p: i64,
+    beta: *const f64,
+    var_hat: *const f64,
+    var_delta: *const f64,
+    s0_perc: f64,
+    outs: *mut f64,
+) -> i32 {
+    use ancombc2_core::correct::{
+        add_bias_variance, regularised_variances, s0_per_column, wald_statistics,
+    };
+    if beta.is_null() || var_hat.is_null() || var_delta.is_null() || outs.is_null() {
+        set_error("a post-E-M probe pointer was null");
+        return RB_ERR_ARGS;
+    }
+    if n_taxa <= 0 || p <= 0 {
+        set_error("an empty post-E-M stage has nothing to measure");
+        return RB_ERR_ARGS;
+    }
+    let (n, p) = (n_taxa as usize, p as usize);
+    match catch_unwind(AssertUnwindSafe(|| {
+        let b = std::slice::from_raw_parts(beta, n * p);
+        let v = std::slice::from_raw_parts(var_hat, n * p);
+        let vd = std::slice::from_raw_parts(var_delta, p);
+        let perc = if s0_perc < 0.0 { None } else { Some(s0_perc) };
+        let var_bc = add_bias_variance(v, n, p, vd);
+        let s02 = s0_per_column(&var_bc, n, p, perc);
+        let (var, se) = regularised_variances(&var_bc, b, n, p, perc);
+        let w = wald_statistics(b, &se);
+        let o = std::slice::from_raw_parts_mut(outs, 4 * n * p + p);
+        o[..n * p].copy_from_slice(&var_bc);
+        o[n * p..2 * n * p].copy_from_slice(&var);
+        o[2 * n * p..3 * n * p].copy_from_slice(&se);
+        o[3 * n * p..4 * n * p].copy_from_slice(&w);
+        o[4 * n * p..].copy_from_slice(&s02);
+    })) {
+        Ok(()) => RB_OK,
+        Err(_) => {
+            set_error("panic in the post-E-M probe");
+            RB_ERR_PANIC
+        }
+    }
+}
+
+/// **`p.adjust` probe.** `method`: 0 holm, 1 hochberg, 2 hommel, 3 bonferroni, 4 BH,
+/// 5 BY, 6 none. `n` is `p.adjust`'s `n` argument.
+///
+/// # Safety
+///
+/// `p_in` and `out` hold `len` doubles.
+#[no_mangle]
+pub unsafe extern "C" fn ancombc2_rb_padjust_probe(
+    len: i64,
+    p_in: *const f64,
+    method: i32,
+    n: f64,
+    out: *mut f64,
+) -> i32 {
+    use ancombc2_core::stats::{p_adjust_n_checked, AdjustMethod};
+    if p_in.is_null() || out.is_null() || len < 0 {
+        set_error("bad p.adjust probe arguments");
+        return RB_ERR_ARGS;
+    }
+    let m = match method {
+        0 => AdjustMethod::Holm,
+        1 => AdjustMethod::Hochberg,
+        2 => AdjustMethod::Hommel,
+        3 => AdjustMethod::Bonferroni,
+        4 => AdjustMethod::Bh,
+        5 => AdjustMethod::By,
+        6 => AdjustMethod::None,
+        _ => {
+            set_error("unknown p.adjust method");
+            return RB_ERR_ARGS;
+        }
+    };
+    match catch_unwind(AssertUnwindSafe(|| {
+        let p = std::slice::from_raw_parts(p_in, len as usize);
+        match p_adjust_n_checked(p, m, n) {
+            Some(r) => {
+                std::slice::from_raw_parts_mut(out, len as usize).copy_from_slice(&r);
+                true
+            }
+            None => false,
+        }
+    })) {
+        Ok(true) => RB_OK,
+        Ok(false) => {
+            set_error("p.adjust: R itself fails or recycles for this n");
+            crate::stages::RB_DECLINE
+        }
+        Err(_) => {
+            set_error("panic in the p.adjust probe");
+            RB_ERR_PANIC
+        }
+    }
+}
+
+/// **One `.lm_fit_all` pass**, for the R wrapper's use (not a probe): the pipeline's own
+/// `lm_fit_all` on `x` (`n_samp x p`, column-major) and `y` (`n_taxa x n_samp`,
+/// row-major), with `observed` the usable-cell mask. Writes `beta` (`n_taxa x p`,
+/// row-major), `fitted` (`n_taxa x n_samp`, row-major) and `dof` (`n_taxa`), and sets
+/// `*fallback` to `1` when any group needs the per-taxon `lm()` path, in which case the
+/// caller must not use the outputs.
+///
+/// # Safety
+///
+/// Same contract as [`ancombc2_rb_fit_probe`], plus `fallback` must be valid.
+#[no_mangle]
+pub unsafe extern "C" fn ancombc2_rb_fit_all(
+    raw: *const RawFit,
+    beta_out: *mut f64,
+    fitted_out: *mut f64,
+    dof_out: *mut f64,
+    fallback: *mut i32,
+) -> i32 {
+    let r = match raw.as_ref() {
+        Some(r) => r,
+        None => {
+            set_error("the fit input pointer was null");
+            return RB_ERR_ARGS;
+        }
+    };
+    if beta_out.is_null() || fitted_out.is_null() || dof_out.is_null() || fallback.is_null() {
+        set_error("a fit output pointer was null");
+        return RB_ERR_ARGS;
+    }
+    match catch_unwind(AssertUnwindSafe(|| {
+        let u = |v: Result<usize, BridgeError>| -> Result<usize, (i32, String)> { to_result(v) };
+        let n_samp = u(as_usize(r.n_samp, "n_samp"))?;
+        let p = u(as_usize(r.p, "p"))?;
+        let n_taxa = u(as_usize(r.n_taxa, "n_taxa"))?;
+        if n_samp == 0 || p == 0 || n_taxa == 0 || r.observed.is_null() {
+            return Err((RB_ERR_ARGS, "an empty fit has nothing to compute".into()));
+        }
+        let x = Matrix::from_vec(
+            n_samp,
+            p,
+            to_result(slice::<f64>(r.x, n_samp * p, "x"))?.to_vec(),
+        )
+        .map_err(|e| (RB_ERR_ARGS, e.to_string()))?;
+        let y = to_result(slice::<f64>(r.y, n_taxa * n_samp, "y"))?.to_vec();
+        let x_ok: Vec<bool> = (0..n_samp)
+            .map(|j| (0..p).all(|a| !x.get(j, a).is_nan()))
+            .collect();
+        let mut obs: Vec<bool> = (0..n_taxa * n_samp)
+            .map(|k| unsafe { *r.observed.add(k) != 0 })
+            .collect();
+        for row in obs.chunks_mut(n_samp) {
+            for (j, v) in row.iter_mut().enumerate() {
+                *v = *v && x_ok[j];
+            }
+        }
+        // No group columns: the fallback is not reproduced here, it is reported.
+        let cache = DesignCache::build(&obs, n_taxa, n_samp, &x, &[]);
+        let out = ancombc2_core::parallel::with_thread_budget(thread_budget(), || {
+            lm_fit_all(&cache, &y, n_taxa, n_samp)
+        });
+        unsafe {
+            std::ptr::copy_nonoverlapping(out.beta.as_ptr(), beta_out, out.beta.len());
+            std::ptr::copy_nonoverlapping(out.fitted.as_ptr(), fitted_out, out.fitted.len());
+            std::ptr::copy_nonoverlapping(out.dof.as_ptr(), dof_out, out.dof.len());
+            *fallback = i32::from(out.needs_fallback);
+        }
+        Ok(())
+    })) {
+        Ok(Ok(())) => RB_OK,
+        Ok(Err((code, msg))) => {
+            set_error(msg);
+            code
+        }
+        Err(_) => {
+            set_error("panic in fit_all");
+            RB_ERR_PANIC
+        }
+    }
+}
+
+/// **`%*%` probe.** `a` is `m x k`, `b` is `k x n`, both column-major; `out` is `m x n`.
+/// Uses the process's selected BLAS semantics ([`ancombc2_rb_set_blas`]).
+///
+/// # Safety
+///
+/// Buffers must hold `m*k`, `k*n` and `m*n` doubles.
+#[no_mangle]
+pub unsafe extern "C" fn ancombc2_rb_matprod(
+    m: i64,
+    k: i64,
+    n: i64,
+    a: *const f64,
+    b: *const f64,
+    out: *mut f64,
+) -> i32 {
+    use ancombc2_core::matrix::{matprod_selected, Matrix};
+    if a.is_null() || b.is_null() || out.is_null() || m <= 0 || k <= 0 || n <= 0 {
+        set_error("bad matprod arguments");
+        return RB_ERR_ARGS;
+    }
+    let (m, k, n) = (m as usize, k as usize, n as usize);
+    match catch_unwind(AssertUnwindSafe(|| {
+        let am = Matrix::from_vec(m, k, std::slice::from_raw_parts(a, m * k).to_vec())
+            .map_err(|e| e.to_string())?;
+        let bm = Matrix::from_vec(k, n, std::slice::from_raw_parts(b, k * n).to_vec())
+            .map_err(|e| e.to_string())?;
+        let r = matprod_selected(&am, &bm);
+        std::slice::from_raw_parts_mut(out, m * n).copy_from_slice(&r.data);
+        Ok::<(), String>(())
+    })) {
+        Ok(Ok(())) => RB_OK,
+        Ok(Err(e)) => {
+            set_error(e);
+            RB_ERR_ARGS
+        }
+        Err(_) => {
+            set_error("panic in matprod");
+            RB_ERR_PANIC
+        }
+    }
+}
+
 /// **BLAS calibration.** Solve one least-squares problem the way R's `Cdqrls`
 /// does, under a named BLAS, so R can compare the bits with its own `Cdqrls` and
 /// learn which BLAS it is linked to.
@@ -2569,6 +3095,76 @@ pub extern "C" fn ancombc2_rb_set_blas(kind: i32) -> i32 {
     RB_OK
 }
 
+/// The thread budget the R wrapper sets before each parallel stage: the registered
+/// `foreach` worker count (1 under `registerDoSEQ`, `n_cl` inside `ancombc2()`), so
+/// the Rust work never uses more cores than the call asked for.
+static THREAD_BUDGET: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(1);
+
+/// Set the thread budget used by the fit and sandwich stages (values < 1 mean 1).
+#[no_mangle]
+pub extern "C" fn ancombc2_rb_set_threads(n: i32) -> i32 {
+    THREAD_BUDGET.store(n.max(1) as usize, std::sync::atomic::Ordering::Relaxed);
+    RB_OK
+}
+
+pub(crate) fn thread_budget() -> usize {
+    THREAD_BUDGET.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+/// **The sampling fractions** `theta_hat` of `.ancombc2_core`: per sample, the
+/// `colMeans(na.rm = TRUE)` over taxa of `y1[i, ] - rowSums(x * beta1[i, ], na.rm = TRUE)`,
+/// with R's `long double` accumulations ([`ancombc2_core::correct::sampling_fractions`]).
+/// `x` is `n_samp x p` column-major, `y1` and `beta` are row-major (`n_taxa x n_samp`,
+/// `n_taxa x p`); `out` receives `n_samp` doubles.
+///
+/// # Safety
+///
+/// Every pointer must hold the number of doubles stated above.
+#[no_mangle]
+pub unsafe extern "C" fn ancombc2_rb_theta_hat(
+    n_taxa: i64,
+    n_samp: i64,
+    p: i64,
+    x: *const f64,
+    y1: *const f64,
+    beta: *const f64,
+    out: *mut f64,
+) -> i32 {
+    use ancombc2_core::workspace::RMatrix;
+    if x.is_null()
+        || y1.is_null()
+        || beta.is_null()
+        || out.is_null()
+        || n_taxa < 1
+        || n_samp < 1
+        || p < 1
+    {
+        set_error("bad theta_hat arguments");
+        return RB_ERR_ARGS;
+    }
+    let (nt, ns, k) = (n_taxa as usize, n_samp as usize, p as usize);
+    match catch_unwind(AssertUnwindSafe(|| {
+        let xm = Matrix::from_vec(ns, k, std::slice::from_raw_parts(x, ns * k).to_vec())
+            .expect("conformable design");
+        let y = RMatrix {
+            rows: nt,
+            cols: ns,
+            data: std::slice::from_raw_parts(y1, nt * ns).to_vec(),
+        };
+        let b = std::slice::from_raw_parts(beta, nt * k);
+        let th = ancombc2_core::parallel::with_thread_budget(thread_budget(), || {
+            ancombc2_core::correct::sampling_fractions(&y, &xm, b, nt, k)
+        });
+        std::slice::from_raw_parts_mut(out, ns).copy_from_slice(&th);
+    })) {
+        Ok(()) => RB_OK,
+        Err(_) => {
+            set_error("panic in theta_hat");
+            RB_ERR_PANIC
+        }
+    }
+}
+
 /// **Least-squares probe.** Run the pipeline's own `lm_fit_all` and write its three
 /// outputs into the caller's buffers.
 ///
@@ -2644,7 +3240,9 @@ pub unsafe extern "C" fn ancombc2_rb_fit_probe(
         }
         let group_cols: Vec<usize> = (1..p).collect();
         let cache = DesignCache::build(&obs, n_taxa, n_samp, &x, &group_cols);
-        let out = lm_fit_all(&cache, &y, n_taxa, n_samp);
+        let out = ancombc2_core::parallel::with_thread_budget(thread_budget(), || {
+            lm_fit_all(&cache, &y, n_taxa, n_samp)
+        });
 
         unsafe {
             std::ptr::copy_nonoverlapping(out.beta.as_ptr(), beta_out, out.beta.len());

@@ -1,0 +1,47 @@
+profile: linux-r453-openblas   cases: 42   repeats: 1
+  matrix-shape-10x10: match [original:ok, candidate:ok] input=b122b45a2504
+  matrix-shape-100x30: match [original:ok, candidate:ok] input=06de21fda887
+  matrix-shape-1000x100: match [original:ok, candidate:ok] input=0e958c86f061
+  matrix-shape-10000x500: match [original:ok, candidate:ok] input=ae6a0344029e
+  matrix-sparsity-000: match [original:ok, candidate:ok] input=46c0127803e1
+  matrix-sparsity-010: match [original:ok, candidate:ok] input=8df83f868ac0
+  matrix-sparsity-050: match [original:ok, candidate:ok] input=5457a5dadcd2
+  matrix-sparsity-090: match [original:ok, candidate:ok] input=3ca73794cf06
+  matrix-predictor-continuous: match [original:ok, candidate:ok] input=2c165a3e7bb9
+  matrix-predictor-binary: match [original:ok, candidate:ok] input=7d4e112d5cf9
+  matrix-predictor-3group: match [original:ok, candidate:ok] input=be7eb398e598
+  matrix-predictor-5group: match [original:ok, candidate:ok] input=2a90e0db2250
+  matrix-covariates-1: match [original:ok, candidate:ok] input=027d2b79f330
+  matrix-covariates-5: match [original:ok, candidate:ok] input=54b1fb836134
+  matrix-covariates-10: match [original:ok, candidate:ok] input=46da0576e682
+  matrix-covariates-10-interaction: match [original:ok, candidate:ok] input=82e5ea379ad5
+  matrix-groups-balanced: match [original:ok, candidate:ok] input=fadee1e41ecf
+  matrix-groups-unbalanced: match [original:ok, candidate:ok] input=085c96414c49
+  matrix-struczero-absent: match [original:ok, candidate:ok] input=0ddae8f93350
+  matrix-struczero-present: match [original:ok, candidate:ok] input=68af7f9eb5d5
+  matrix-pseudo-0: match [original:ok, candidate:ok] input=19f163ebf8b6
+  matrix-pseudo-0.1: match [original:ok, candidate:ok] input=ff403604dbf2
+  matrix-pseudo-0.5: match [original:ok, candidate:ok] input=9029c3506250
+  matrix-pseudo-1: match [original:ok, candidate:ok] input=1589002f9261
+  matrix-sensitivity-off: match [original:ok, candidate:ok] input=96424648520a
+  matrix-sensitivity-on-conservative: match [original:ok, candidate:ok] input=9f6211799b1a
+  matrix-sensitivity-on-nonconservative: match [original:ok, candidate:ok] input=b5b0579ae4d9
+  matrix-adjust-holm: match [original:ok, candidate:ok] input=922abcd1b975
+  matrix-adjust-hochberg: match [original:ok, candidate:ok] input=cdb2f0ac1281
+  matrix-adjust-hommel: match [original:ok, candidate:ok] input=216733930e35
+  matrix-adjust-bonferroni: match [original:ok, candidate:ok] input=f503aafa1580
+  matrix-adjust-BH: match [original:ok, candidate:ok] input=c123ae9848c6
+  matrix-adjust-BY: match [original:ok, candidate:ok] input=c8af0f94fcaa
+  matrix-adjust-none: match [original:ok, candidate:ok] input=3dcb12e60e1c
+  matrix-int-5group-10cov-binary: match [original:ok, candidate:ok] input=a36c19b96de5
+  matrix-int-struczero-sparsity: match [original:ok, candidate:ok] input=c4b2a4172fc7
+  matrix-int-sparsity90-5group: match [original:ok, candidate:ok] input=0e6241272d74
+  matrix-int-nonconservative-binary: match [original:ok, candidate:ok] input=d3606bfab25e
+  real-atlas1006: error-match [original:ok, candidate:ok] input=ab8151956567
+  real-dietswap: match [original:ok, candidate:ok] input=e0064260dcf5
+  real-qmp-real: error-match [original:ok, candidate:ok] input=4c53081f8a13
+  real-qmp-vignette: match [original:ok, candidate:ok] input=c8e03563b70f
+
+BACKEND EVIDENCE (ANCOMBC_RUST=1, candidate arms' own stderr): Rust executed in 40 of 42 runs;
+  lm_fit_all 202, sandwich_vcov 84, bias_em 197; declined lm_fit_all 54 (per-taxon lm() fallback), sandwich_vcov 14 (odd design width > 3, see rust_dispatch.R), bias_em 0.
+Found by this set: covariates-10-interaction and int-5group-10cov-binary differed before the odd-width guard.

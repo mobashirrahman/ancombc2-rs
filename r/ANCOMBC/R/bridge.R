@@ -510,7 +510,8 @@ rb_row_sums_na_rm <- function(x) base::rowSums(x, na.rm = TRUE)
   })
 }
 
-#' Which BLAS family is R linked to, by bit-for-bit calibration against `Cdqrls`.
+#' Which BLAS family is R linked to, by bit-for-bit calibration against `Cdqrls`
+#' (through `stats::.lm.fit`, its exported entry point).
 #'
 #' @return `0L` (netlib reference), `1L` (OpenBLAS Haswell/Zen kernels) or `NA_integer_`
 #'   when neither reproduces R's own `Cdqrls` on every case. The answer is cached
@@ -519,7 +520,7 @@ rb_blas_kind <- function() {
   if (!is.null(.rb_state$kind)) return(.rb_state$kind)
   battery <- .rb_battery()
   r_ref <- lapply(battery, function(b) {
-    z <- .Call(stats:::C_Cdqrls, b$x, b$y, 1e-7, FALSE)
+    z <- stats::.lm.fit(b$x, b$y, tol = 1e-7)  # the exported wrapper of Cdqrls
     list(coef = z$coefficients, resid = z$residuals, rank = z$rank)
   })
   bits <- function(v) serialize(as.double(v), NULL, ascii = FALSE, xdr = FALSE, version = 3)
@@ -563,4 +564,92 @@ rb_fit_probe <- function(x, y, observed) {
   rb_blas_kind()
   args <- list(x, y, observed, as.double(n_samp), as.double(p), as.double(n_taxa))
   .Call(C_ancombc2_rb_fit_probe, args, PACKAGE = "ANCOMBC")
+}
+
+#' Run the pipeline's `iter_mle` (estimating `theta`) and return what `.iter_mle`
+#' returns before the sandwich: `beta`, `theta`, the residuals `eps`, the epsilon
+#' trace, and the iteration count. Same inputs as [rb_fit_probe()].
+rb_mle_probe <- function(x, y, tol, max_iter) {
+  x <- as.matrix(x)
+  y <- as.matrix(y)
+  observed <- matrix(is.finite(y), nrow(y), ncol(y))
+  rb_blas_kind()
+  args <- list(x, y, observed, as.double(nrow(x)), as.double(ncol(x)),
+               as.double(nrow(y)), as.double(tol), as.double(max_iter))
+  .Call(C_ancombc2_rb_fit_probe, args, PACKAGE = "ANCOMBC")
+}
+
+#' The sandwich variance (`.sandwich_vcov`) computed by the pipeline's Rust code.
+#'
+#' `xtx_inv` is `MASS::ginv(t(x_cc) %*% x_cc)`, computed by R: the SVD and the long
+#' inner-dimension product are not reproducible portably, so R supplies them.
+#'
+#' @return `list(vcov_hat, var_hat)` without dimnames.
+rb_sandwich_probe <- function(x, eps, xtx_inv) {
+  storage.mode(x) <- "double"; storage.mode(eps) <- "double"
+  if (!is.null(xtx_inv)) storage.mode(xtx_inv) <- "double"
+  rb_blas_kind()
+  .Call(C_ancombc2_rb_sandwich_probe, unname(x), unname(eps),
+        if (is.null(xtx_inv)) NULL else unname(xtx_inv),
+        PACKAGE = "ANCOMBC")
+}
+
+#' The E-M bias estimate (`.bias_em`) computed by the pipeline's Rust code, for one
+#' coefficient.
+#'
+#' @return `list(out = c(delta_em, delta_wls, var_delta), params, iterations)`.
+rb_em_probe <- function(beta, var_hat, tol, max_iter) {
+  rb_blas_kind()
+  .Call(C_ancombc2_rb_em_probe, as.double(beta), as.double(var_hat), as.double(tol),
+        as.double(max_iter), PACKAGE = "ANCOMBC")
+}
+
+#' One E-M stage in Rust: `which = 0` the starting parameters, `which = 1` one E-step at
+#' `params` (returns `r0`, `r1`, `r2` concatenated).
+rb_em_stage <- function(which, beta, var_hat, params = NULL) {
+  .Call(C_ancombc2_rb_em_stage, as.double(which), as.double(beta), as.double(var_hat),
+        if (is.null(params)) NULL else as.double(params), PACKAGE = "ANCOMBC")
+}
+
+#' The post-E-M arithmetic (`ancombc_prep.R:222-246`) in Rust. Matrices are `n_taxa x p`.
+#' @return list(var_bc, var, se, W, s02) with matrices in R's shape.
+rb_post_probe <- function(beta, var_hat, var_delta, s0_perc) {
+  rb_blas_kind()
+  n <- nrow(beta); p <- ncol(beta)
+  o <- .Call(C_ancombc2_rb_post_probe, as.double(as.vector(t(beta))),
+             as.double(as.vector(t(var_hat))), as.double(var_delta),
+             if (is.null(s0_perc)) -1 else as.double(s0_perc), as.double(n), as.double(p),
+             PACKAGE = "ANCOMBC")
+  m <- function(i) matrix(o[(i * n * p + 1):((i + 1) * n * p)], n, p, byrow = TRUE)
+  list(var_bc = m(0), var = m(1), se = m(2), W = m(3), s02 = o[(4 * n * p + 1):(4 * n * p + p)])
+}
+
+#' `p.adjust` in Rust; `method` is one of `p.adjust.methods` without "fdr".
+rb_padjust_probe <- function(p, method, n = length(p)) {
+  k <- match(method, c("holm", "hochberg", "hommel", "bonferroni", "BH", "BY", "none")) - 1L
+  stopifnot(!is.na(k))
+  .Call(C_ancombc2_rb_padjust_probe, as.double(p), as.double(k), as.double(n),
+        PACKAGE = "ANCOMBC")
+}
+
+#' `a %*% b` with the Rust implementation of R's matrix product for the calibrated BLAS.
+rb_matprod <- function(a, b) { rb_blas_kind(); .Call(C_ancombc2_rb_matprod, a, b, PACKAGE = "ANCOMBC") }
+
+# ---------------------------------------------------------------------------
+# R's own BLAS/LAPACK through the bridge (exact by construction)
+# ---------------------------------------------------------------------------
+
+#' `a %*% b` computed in Rust with R's `matprod` dispatch on R's own BLAS.
+rb_native_matprod <- function(a, b) {
+  storage.mode(a) <- "double"; storage.mode(b) <- "double"
+  .Call(C_ancombc2_rb_native_matprod, a, b, PACKAGE = "ANCOMBC")
+}
+
+#' `MASS::ginv(x)` (`what = "ginv"`), `chol(x)` or `chol2inv(x)` computed in Rust on
+#' R's own LAPACK. `NULL` where R would raise an error.
+rb_native_linalg <- function(what, x) {
+  k <- match(what, c("ginv", "chol", "chol2inv")) - 1L
+  stopifnot(!is.na(k))
+  x <- as.matrix(x); storage.mode(x) <- "double"
+  .Call(C_ancombc2_rb_native_linalg, k, x, PACKAGE = "ANCOMBC")
 }

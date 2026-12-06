@@ -178,6 +178,9 @@
 
     # Obtain the final estimates for sample-specific biases
     beta1 = t(t(beta1) - delta_em)
+    n_samp = nrow(x)
+    theta_hat = .rust_theta_hat(x, y1, beta1)  # replacement: see rust_dispatch.R
+    if (is.null(theta_hat)) {
     theta_hat = matrix(NA, nrow = nrow(y1), ncol = ncol(y1))
     n_samp = nrow(x)
     for (i in seq_len(nrow(y1))) {
@@ -185,6 +188,7 @@
             base::rowSums(x * rep(beta1[i, ], each = n_samp), na.rm = TRUE)
     }
     theta_hat = colMeans(theta_hat, na.rm = TRUE)
+    }
     names(theta_hat) = colnames(y1)
 
     if (any(is.na(theta_hat))) {
@@ -219,6 +223,9 @@
     var_hat = para2$var_hat
     dof = para2$dof
 
+    rust_prim = .rust_primary(beta_hat, var_hat, var_delta, s0_perc, dof,
+                              para2$vcov_hat, p_adj_method, alpha)  # replacement: see rust_dispatch.R
+    if (is.null(rust_prim)) {
     # Account for the variance of delta
     var_hat = sweep(var_hat, 2, var_delta, "+") +
         2 * sqrt(sweep(var_hat, 2, var_delta, "*"))
@@ -237,16 +244,19 @@
         diag(para2$vcov_hat[[i]]) = var_hat[i, ]
         return(para2$vcov_hat[[i]])
     })
+    } else list2env(rust_prim[c("var_hat", "se_hat", "vcov_hat")], envir = environment())
 
     # 4. Primary results
     if (verbose) {
         message("ANCOM-BC2 primary results ...")
     }
+    if (is.null(rust_prim)) {
     W = beta_hat/se_hat
     p_hat = 2 * pt(abs(W), df = dof, lower.tail = FALSE)
     p_hat[is.na(p_hat)] = 1
     q_hat = apply(p_hat, 2, function(x) p.adjust(x, method = p_adj_method))
     diff_abn = q_hat <= alpha & !is.na(q_hat)
+    } else list2env(rust_prim[c("W", "p_hat", "q_hat", "diff_abn")], envir = environment())
 
     beta_prim = data.frame(beta_hat, check.names = FALSE)
     se_prim = data.frame(se_hat, check.names = FALSE)

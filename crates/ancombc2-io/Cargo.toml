@@ -4,7 +4,7 @@ description = "Matrix and configuration IO for ancombc2-rs"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
-license.workspace = true
+license = "GPL-2.0-or-later OR MIT"
 repository.workspace = true
 authors.workspace = true
 

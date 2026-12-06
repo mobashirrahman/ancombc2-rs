@@ -114,14 +114,13 @@ def identity_digest_of(pkg_path: str) -> str:
     return package_identity_digest(p)
 
 
-def run_arm(profile: dict, arm: str, case: Path, out_root: Path, repeat: int,
-            extra_env: dict[str, str] | None = None,
-            timeout: int = 7200) -> ArmRun:
+def arm_command(profile: dict, arm: str, case: Path, out_dir: Path,
+                extra_env: dict[str, str] | None = None) -> tuple[list[str], dict[str, str]]:
+    """The argv and environment of one arm: shared by run_arm and the benchmark
+    driver (scripts/bench_pkg.py), so a timed arm is launched exactly as a
+    compared one."""
     lib = Path(profile["oracle"]["installed_library"] if arm == "original"
                else profile["replacement"]["installed_library"]).resolve()
-    out_dir = out_root / f"{arm}-r{repeat}"
-    out_dir.mkdir(parents=True, exist_ok=True)
-
     rscript = profile["runtime"]["interpreter_argv"]
     argv = list(rscript) + [
         str(RUNNER),
@@ -154,11 +153,27 @@ def run_arm(profile: dict, arm: str, case: Path, out_root: Path, repeat: int,
     env["R_LIBS_SITE"] = ":".join(site)
     if extra_env:
         env.update({str(k): str(v) for k, v in extra_env.items()})
+    return argv, env
+
+
+def run_arm(profile: dict, arm: str, case: Path, out_root: Path, repeat: int,
+            extra_env: dict[str, str] | None = None,
+            timeout: int = 7200) -> ArmRun:
+    out_dir = out_root / f"{arm}-r{repeat}"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    argv, env = arm_command(profile, arm, case, out_dir, extra_env)
 
     proc = subprocess.run(argv, capture_output=True, text=True, env=env,
                           cwd=str(REPO), timeout=timeout)
     run = ArmRun(arm=arm, repeat=repeat, argv=argv, returncode=proc.returncode,
                  out_dir=out_dir, stdout=proc.stdout, stderr=proc.stderr)
+    # Keep each arm's stderr next to its payload: the replacement's backend counters
+    # (`ANCOMBC-RUST-BACKEND ...`, written when ANCOMBC_RUST_REPORT=1) are the evidence
+    # that the Rust path executed rather than the retained R, and C4 asks for it.
+    try:
+        (out_dir / "stderr.txt").write_text(proc.stderr or "")
+    except OSError:
+        pass
     meta = read_kv(out_dir / "meta.tsv")
     run.outcome = meta.get("outcome", "<no-meta>")
     run.pkg_path = meta.get("pkg_path", "<none>")

@@ -8,14 +8,16 @@
 //! compatibility bug, not a harmless detail.
 
 pub mod dist;
+pub mod ld;
 pub mod nelder_mead;
 pub mod padjust;
 pub mod quantile;
+pub mod rmath;
 
 pub use dist::{
     chisq_lower, chisq_upper, dnorm, erf, erfc, f_upper, pgamma_lower, pgamma_upper, t_two_sided,
     t_upper,
 };
 pub use nelder_mead::{nelder_mead, nelder_mead_1d, nelder_mead_scalar, NmResult, NmStatus};
-pub use padjust::{p_adjust, p_adjust_n, AdjustMethod};
+pub use padjust::{p_adjust, p_adjust_n, p_adjust_n_checked, AdjustMethod};
 pub use quantile::{quantile_type7, quantile_type7_unsorted, var_unbiased};

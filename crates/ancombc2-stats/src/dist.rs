@@ -84,7 +84,7 @@ pub fn t_upper(x: f64, df: f64) -> f64 {
         return qnorm_upper(x);
     }
     // R's pt(x, df, lower = FALSE) = 0.5 * I_{df/(df+x^2)}(df/2, 1/2)
-    (0.5 * pbeta_reg(df / (df + x * x), df / 2.0, 0.5)).clamp(0.0, 1.0)
+    (0.5 * pbeta_reg_xy(df / (df + x * x), x * x / (df + x * x), df / 2.0, 0.5)).clamp(0.0, 1.0)
 }
 
 /// `2 * pt(-|x|, df)`.
@@ -136,21 +136,33 @@ pub fn f_upper(x: f64, df1: f64, df2: f64) -> f64 {
 
 /// Regularised incomplete beta `I_x(a, b)`, as in R's `pbeta`.
 pub fn pbeta_reg(x: f64, a: f64, b: f64) -> f64 {
-    if x.is_nan() || a.is_nan() || b.is_nan() {
+    pbeta_reg_xy(x, 1.0 - x, a, b)
+}
+
+/// `I_x(a, b)` given **both** `x` and `y = 1 - x`.
+///
+/// When `x` is near 1 the subtraction `1 - x` has already thrown away its low digits,
+/// and `a * ln(x)` -- with `a` in the thousands for a t statistic at large `df` --
+/// multiplies that loss up. A caller that can form `y` directly (the t distribution
+/// has `y = t^2 / (df + t^2)`) passes it here so the logarithms are taken accurately.
+pub fn pbeta_reg_xy(x: f64, y: f64, a: f64, b: f64) -> f64 {
+    if x.is_nan() || y.is_nan() || a.is_nan() || b.is_nan() {
         return f64::NAN;
     }
     if x <= 0.0 {
         return 0.0;
     }
-    if x >= 1.0 {
+    if y <= 0.0 {
         return 1.0;
     }
+    let ln_x = if y < 0.5 { (-y).ln_1p() } else { x.ln() };
+    let ln_y = if x < 0.5 { (-x).ln_1p() } else { y.ln() };
     let lbeta = ln_gamma(a + b) - ln_gamma(a) - ln_gamma(b);
-    let front = (lbeta + a * x.ln() + b * (1.0 - x).ln()).exp();
+    let front = (lbeta + a * ln_x + b * ln_y).exp();
     let res = if x < (a + 1.0) / (a + b + 2.0) {
         front * betacf(a, b, x) / a
     } else {
-        1.0 - ((lbeta + b * (1.0 - x).ln() + a * x.ln()).exp()) * betacf(b, a, 1.0 - x) / b
+        1.0 - front * betacf(b, a, y) / b
     };
     res.clamp(0.0, 1.0)
 }
@@ -325,29 +337,29 @@ pub fn erf(x: f64) -> f64 {
 
 /// `ln Γ(x)` (Lanczos approximation, g = 7, n = 9).
 pub fn ln_gamma(x: f64) -> f64 {
-    const LANCZOS: [f64; 9] = [
-        0.999_999_999_999_809_9,
-        676.520_368_121_885_1,
-        -1_259.139_216_722_402_7,
-        771.323_428_777_653_1,
-        -176.615_029_162_140_6,
-        12.507_343_278_686_905,
-        -0.138_571_095_265_720_1,
-        9.984_369_578_019_572e-6,
-        1.505_632_735_149_311_6e-7,
-    ];
     if x < 0.5 {
         // reflection
-        (std::f64::consts::PI / (std::f64::consts::PI * x).sin()).ln() - ln_gamma(1.0 - x)
-    } else {
-        let z = x - 1.0;
-        let mut a = LANCZOS[0];
-        let t = z + 7.5;
-        for (i, &c) in LANCZOS.iter().enumerate().skip(1) {
-            a += c / (z + i as f64);
-        }
-        0.5 * (2.0 * std::f64::consts::PI).ln() + (z + 0.5) * t.ln() - t + a.ln()
+        return (std::f64::consts::PI / (std::f64::consts::PI * x).sin())
+            .abs()
+            .ln()
+            - ln_gamma(1.0 - x);
     }
+    // Shift up to x >= 10 with the exact recurrence lgamma(x) = lgamma(x + 1) - ln(x),
+    // then the Stirling series, whose truncation error at x >= 10 is below 1e-16.
+    let mut shift = 1.0f64;
+    let mut z = x;
+    while z < 10.0 {
+        shift *= z;
+        z += 1.0;
+    }
+    let z2 = 1.0 / (z * z);
+    let series = (1.0 / 12.0
+        - z2 * (1.0 / 360.0
+            - z2 * (1.0 / 1260.0
+                - z2 * (1.0 / 1680.0
+                    - z2 * (1.0 / 1188.0 - z2 * (691.0 / 360_360.0 - z2 / 156.0))))))
+        / z;
+    (z - 0.5) * z.ln() - z + 0.918_938_533_204_672_7 + series - shift.ln()
 }
 
 /// `dnorm(x, mean, sd)`.

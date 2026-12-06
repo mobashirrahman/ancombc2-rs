@@ -35,9 +35,15 @@
  * unpacked back with `Rf_mkChar` on the way out. Rust never sees a SEXP.
  */
 
+#define USE_FC_LEN_T
 #include <R.h>
 #include <Rinternals.h>
 #include <R_ext/Rdynload.h>
+#include <R_ext/BLAS.h>
+#include <R_ext/Lapack.h>
+#ifndef FCONE
+# define FCONE
+#endif
 
 #include <stdint.h>
 #include <stdlib.h>
@@ -644,6 +650,176 @@ int32_t ancombc2_rb_reducer(struct rb_reducer *out) {
 }
 
 /* ------------------------------------------------------------------------ */
+/* C_ancombc2_rb_sandwich_probe                                              */
+/* ------------------------------------------------------------------------ */
+
+extern int32_t ancombc2_rb_sandwich_probe(int64_t n_samp, int64_t p, int64_t n_taxa,
+                                          const double *x, const double *eps,
+                                          const double *xtx_inv, double *vcov,
+                                          double *var_hat);
+
+/* Arguments: x (n_samp x p), eps (n_taxa x n_samp), xtx_inv (p x p), all double.
+ * Returns list(vcov_hat = list of p x p matrices, var_hat = n_taxa x p matrix), in the
+ * shapes `.sandwich_vcov` returns (without dimnames, which R restores). */
+SEXP C_ancombc2_rb_sandwich_probe(SEXP x, SEXP eps, SEXP xtx_inv) {
+  /* `xtx_inv = NULL`: Rust forms it itself on R's own BLAS/LAPACK. */
+  const int own_inv = Rf_isNull(xtx_inv);
+  if (TYPEOF(x) != REALSXP || TYPEOF(eps) != REALSXP ||
+      (!own_inv && TYPEOF(xtx_inv) != REALSXP)) {
+    Rf_error("sandwich probe takes double matrices");
+  }
+  SEXP dx = Rf_getAttrib(x, R_DimSymbol), de = Rf_getAttrib(eps, R_DimSymbol);
+  if (Rf_length(dx) != 2 || Rf_length(de) != 2) Rf_error("`x` and `eps` must be matrices");
+  int64_t n_samp = INTEGER(dx)[0], p = INTEGER(dx)[1];
+  int64_t n_taxa = INTEGER(de)[0];
+  if (INTEGER(de)[1] != n_samp) Rf_error("`eps` must have one column per sample");
+  if (!own_inv && XLENGTH(xtx_inv) != p * p) Rf_error("`xtx_inv` must be p x p");
+  double *erow = (double *) R_alloc((size_t) (n_taxa * n_samp), sizeof(double));
+  for (int64_t t = 0; t < n_taxa; t++)
+    for (int64_t j = 0; j < n_samp; j++) erow[t * n_samp + j] = REAL(eps)[t + j * n_taxa];
+  double *vc = (double *) R_alloc((size_t) (n_taxa * p * p), sizeof(double));
+  double *vh = (double *) R_alloc((size_t) (n_taxa * p), sizeof(double));
+  int32_t st = ancombc2_rb_sandwich_probe(n_samp, p, n_taxa, REAL(x), erow,
+                                          own_inv ? NULL : REAL(xtx_inv), vc, vh);
+  if (st != RB_OK) rb_error(st, "sandwich probe");
+  SEXP list = PROTECT(Rf_allocVector(VECSXP, n_taxa));
+  for (int64_t t = 0; t < n_taxa; t++) {
+    SEXP m = PROTECT(Rf_allocMatrix(REALSXP, (int) p, (int) p));
+    for (int64_t a = 0; a < p; a++)
+      for (int64_t b = 0; b < p; b++) REAL(m)[a + b * p] = vc[t * p * p + a * p + b];
+    SET_VECTOR_ELT(list, t, m);
+    UNPROTECT(1);
+  }
+  SEXP vhat = PROTECT(Rf_allocMatrix(REALSXP, (int) n_taxa, (int) p));
+  for (int64_t t = 0; t < n_taxa; t++)
+    for (int64_t a = 0; a < p; a++) REAL(vhat)[t + a * n_taxa] = vh[t * p + a];
+  SEXP out = PROTECT(Rf_allocVector(VECSXP, 2));
+  SEXP nm = PROTECT(Rf_allocVector(STRSXP, 2));
+  SET_VECTOR_ELT(out, 0, list); SET_STRING_ELT(nm, 0, Rf_mkChar("vcov_hat"));
+  SET_VECTOR_ELT(out, 1, vhat); SET_STRING_ELT(nm, 1, Rf_mkChar("var_hat"));
+  Rf_setAttrib(out, R_NamesSymbol, nm);
+  UNPROTECT(4);
+  return out;
+}
+
+/* ------------------------------------------------------------------------ */
+/* C_ancombc2_rb_em_probe                                                    */
+/* ------------------------------------------------------------------------ */
+
+extern int32_t ancombc2_rb_em_probe(int64_t n, const double *beta, const double *var_hat,
+                                    double tol, int64_t max_iter, double *out3,
+                                    double *params8, int32_t *iters);
+
+/* Arguments: beta, var_hat (double vectors, same length), tol, max_iter.
+ * Returns list(out = c(delta_em, delta_wls, var_delta), params = c(pi0, pi1, pi2, delta,
+ * l1, l2, kappa1, kappa2), iterations). */
+SEXP C_ancombc2_rb_em_probe(SEXP beta, SEXP var_hat, SEXP tol, SEXP max_iter) {
+  if (TYPEOF(beta) != REALSXP || TYPEOF(var_hat) != REALSXP || XLENGTH(beta) != XLENGTH(var_hat)) {
+    Rf_error("E-M probe takes two double vectors of the same length");
+  }
+  SEXP out3 = PROTECT(Rf_allocVector(REALSXP, 3));
+  SEXP p8 = PROTECT(Rf_allocVector(REALSXP, 8));
+  int32_t iters = 0;
+  int32_t st = ancombc2_rb_em_probe((int64_t) XLENGTH(beta), REAL(beta), REAL(var_hat),
+                                    scalar_real(tol, "tol"),
+                                    (int64_t) scalar_real(max_iter, "max_iter"),
+                                    REAL(out3), REAL(p8), &iters);
+  if (st != RB_OK) { UNPROTECT(2); rb_error(st, "E-M probe"); }
+  SEXP out = PROTECT(Rf_allocVector(VECSXP, 3));
+  SEXP nm = PROTECT(Rf_allocVector(STRSXP, 3));
+  SET_VECTOR_ELT(out, 0, out3); SET_STRING_ELT(nm, 0, Rf_mkChar("out"));
+  SET_VECTOR_ELT(out, 1, p8); SET_STRING_ELT(nm, 1, Rf_mkChar("params"));
+  SET_VECTOR_ELT(out, 2, Rf_ScalarInteger(iters)); SET_STRING_ELT(nm, 2, Rf_mkChar("iterations"));
+  Rf_setAttrib(out, R_NamesSymbol, nm);
+  UNPROTECT(4);
+  return out;
+}
+
+/* ------------------------------------------------------------------------ */
+/* C_ancombc2_rb_em_stage                                                    */
+/* ------------------------------------------------------------------------ */
+
+extern int32_t ancombc2_rb_em_stage(int32_t which, int64_t n, const double *beta,
+                                    const double *var_hat, const double *params8,
+                                    double *out);
+
+/* Arguments: which (0 initial values, 1 one E-step), beta, var_hat, params (length 8 or
+ * NULL). Returns the stage's doubles: 8 for `which == 0`, 3 * n for `which == 1`. */
+SEXP C_ancombc2_rb_em_stage(SEXP which, SEXP beta, SEXP var_hat, SEXP params) {
+  int w = (int) scalar_real(which, "which");
+  if (TYPEOF(beta) != REALSXP || TYPEOF(var_hat) != REALSXP || XLENGTH(beta) != XLENGTH(var_hat))
+    Rf_error("E-M stage takes two double vectors of the same length");
+  int64_t n = (int64_t) XLENGTH(beta);
+  const double *pp = NULL;
+  if (w == 1) {
+    if (TYPEOF(params) != REALSXP || XLENGTH(params) != 8) Rf_error("`params` must be 8 doubles");
+    pp = REAL(params);
+  }
+  SEXP out = PROTECT(Rf_allocVector(REALSXP, w == 0 ? 8 : 3 * n));
+  int32_t st = ancombc2_rb_em_stage(w, n, REAL(beta), REAL(var_hat), pp, REAL(out));
+  if (st != RB_OK) { UNPROTECT(1); rb_error(st, "E-M stage"); }
+  UNPROTECT(1);
+  return out;
+}
+
+/* ------------------------------------------------------------------------ */
+/* C_ancombc2_rb_post_probe / C_ancombc2_rb_padjust_probe                    */
+/* ------------------------------------------------------------------------ */
+
+extern int32_t ancombc2_rb_post_probe(int64_t n_taxa, int64_t p, const double *beta,
+                                      const double *var_hat, const double *var_delta,
+                                      double s0_perc, double *outs);
+extern int32_t ancombc2_rb_padjust_probe(int64_t len, const double *p_in, int32_t method,
+                                         double n, double *out);
+
+/* beta, var_hat: row-major flat doubles (n_taxa * p); var_delta: p doubles; s0_perc
+ * (negative = NULL); n_taxa; p. Returns one double vector `var_bc | var | se | W | s02`. */
+SEXP C_ancombc2_rb_post_probe(SEXP beta, SEXP var_hat, SEXP var_delta, SEXP s0, SEXP n_taxa,
+                              SEXP p) {
+  int64_t n = (int64_t) scalar_real(n_taxa, "n_taxa"), k = (int64_t) scalar_real(p, "p");
+  if (TYPEOF(beta) != REALSXP || TYPEOF(var_hat) != REALSXP || TYPEOF(var_delta) != REALSXP ||
+      XLENGTH(beta) != n * k || XLENGTH(var_hat) != n * k || XLENGTH(var_delta) != k)
+    Rf_error("post-E-M probe: inconsistent sizes");
+  SEXP out = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t) (4 * n * k + k)));
+  int32_t st = ancombc2_rb_post_probe(n, k, REAL(beta), REAL(var_hat), REAL(var_delta),
+                                      scalar_real(s0, "s0_perc"), REAL(out));
+  if (st != RB_OK) { UNPROTECT(1); rb_error(st, "post-E-M probe"); }
+  UNPROTECT(1);
+  return out;
+}
+
+SEXP C_ancombc2_rb_padjust_probe(SEXP pv, SEXP method, SEXP n) {
+  if (TYPEOF(pv) != REALSXP) Rf_error("p.adjust probe takes a double vector");
+  SEXP out = PROTECT(Rf_allocVector(REALSXP, XLENGTH(pv)));
+  int32_t st = ancombc2_rb_padjust_probe((int64_t) XLENGTH(pv), REAL(pv),
+                                         (int32_t) scalar_real(method, "method"),
+                                         scalar_real(n, "n"), REAL(out));
+  if (st != RB_OK) { UNPROTECT(1); rb_error(st, "p.adjust probe"); }
+  UNPROTECT(1);
+  return out;
+}
+
+/* ------------------------------------------------------------------------ */
+/* C_ancombc2_rb_matprod                                                     */
+/* ------------------------------------------------------------------------ */
+
+extern int32_t ancombc2_rb_matprod(int64_t m, int64_t k, int64_t n, const double *a,
+                                   const double *b, double *out);
+
+SEXP C_ancombc2_rb_matprod(SEXP a, SEXP b) {
+  SEXP da = Rf_getAttrib(a, R_DimSymbol), db = Rf_getAttrib(b, R_DimSymbol);
+  if (TYPEOF(a) != REALSXP || TYPEOF(b) != REALSXP || Rf_length(da) != 2 || Rf_length(db) != 2 ||
+      INTEGER(da)[1] != INTEGER(db)[0])
+    Rf_error("matprod probe takes conformable double matrices");
+  int64_t m = INTEGER(da)[0], k = INTEGER(da)[1], n = INTEGER(db)[1];
+  SEXP out = PROTECT(Rf_allocMatrix(REALSXP, (int) m, (int) n));
+  int32_t st = ancombc2_rb_matprod(m, k, n, REAL(a), REAL(b), REAL(out));
+  if (st != RB_OK) { UNPROTECT(1); rb_error(st, "matprod probe"); }
+  UNPROTECT(1);
+  return out;
+}
+
+/* ------------------------------------------------------------------------ */
 /* C_ancombc2_rb_dqrls / C_ancombc2_rb_set_blas                              */
 /* ------------------------------------------------------------------------ */
 
@@ -681,6 +857,35 @@ SEXP C_ancombc2_rb_dqrls(SEXP kind, SEXP x, SEXP y, SEXP tol) {
   return out;
 }
 
+extern int32_t ancombc2_rb_set_threads(int32_t n);
+
+SEXP C_ancombc2_rb_set_threads(SEXP n) {
+  ancombc2_rb_set_threads((int32_t) scalar_real(n, "n"));
+  return R_NilValue;
+}
+
+extern int32_t ancombc2_rb_theta_hat(int64_t n_taxa, int64_t n_samp, int64_t p,
+                                    const double *x, const double *y1, const double *beta,
+                                    double *out);
+
+/* x: n_samp x p double matrix; y1t = t(y1) and betat = t(beta1) as double vectors
+ * (row-major n_taxa x n_samp and n_taxa x p). Returns theta_hat (n_samp doubles). */
+SEXP C_ancombc2_rb_theta_hat(SEXP x, SEXP y1t, SEXP betat) {
+  SEXP dx = Rf_getAttrib(x, R_DimSymbol);
+  if (TYPEOF(x) != REALSXP || TYPEOF(y1t) != REALSXP || TYPEOF(betat) != REALSXP ||
+      Rf_length(dx) != 2)
+    Rf_error("theta_hat takes double inputs and a design matrix");
+  int64_t ns = INTEGER(dx)[0], k = INTEGER(dx)[1];
+  if (ns < 1 || k < 1 || XLENGTH(y1t) % ns != 0) Rf_error("theta_hat: inconsistent sizes");
+  int64_t nt = XLENGTH(y1t) / ns;
+  if (nt < 1 || XLENGTH(betat) != nt * k) Rf_error("theta_hat: inconsistent sizes");
+  SEXP out = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t) ns));
+  int32_t st = ancombc2_rb_theta_hat(nt, ns, k, REAL(x), REAL(y1t), REAL(betat), REAL(out));
+  if (st != RB_OK) { UNPROTECT(1); rb_error(st, "theta_hat"); }
+  UNPROTECT(1);
+  return out;
+}
+
 SEXP C_ancombc2_rb_set_blas(SEXP kind) {
   int32_t st = ancombc2_rb_set_blas((int32_t) scalar_real(kind, "kind"));
   if (st != RB_OK) rb_error(st, "set BLAS");
@@ -702,6 +907,11 @@ struct rb_fit {
 
 extern int32_t ancombc2_rb_fit_probe(const struct rb_fit *in, double *beta,
                                      double *fitted, double *dof, int *groups);
+extern int32_t ancombc2_rb_fit_all(const struct rb_fit *in, double *beta, double *fitted,
+                                   double *dof, int32_t *fallback);
+extern int32_t ancombc2_rb_mle_probe(const struct rb_fit *in, double tol,
+                                     int64_t max_iter, double *beta, double *theta,
+                                     double *eps, double *trace, int32_t *iters);
 
 /* Arguments:
  *   0 x  1 y  2 observed  3 n_samp  4 p  5 n_taxa
@@ -717,11 +927,16 @@ SEXP C_ancombc2_rb_fit_probe(SEXP args) {
   int nprot = 0;
   #define UNPROTECT_TO(n) do { while (nprot > (n)) { UNPROTECT(1); nprot--; } } while (0)
 
-  const int nargs = 6;
+  /* Six arguments for the one-shot fit; eight (`tol`, `max_iter` appended) to run
+   * the iterative MLE on the same inputs. */
   if (TYPEOF(args) != VECSXP) Rf_error("internal: fit probe takes a VECSXP");
-  if (Rf_length(args) != nargs) {
-    Rf_error("internal: fit probe takes %d arguments, got %d", nargs, Rf_length(args));
+  if (Rf_length(args) != 6 && Rf_length(args) != 7 && Rf_length(args) != 8) {
+    Rf_error("internal: fit probe takes 6, 7 or 8 arguments, got %d", Rf_length(args));
   }
+  const int run_mle = (Rf_length(args) == 8);
+  /* Seven: the production fit (`ancombc2_rb_fit_all`), which also reports whether the
+   * per-taxon `lm()` fallback was needed. The seventh argument is a flag only. */
+  const int run_all = (Rf_length(args) == 7);
 
   SEXP x = VECTOR_ELT(args, 0);
   SEXP y = VECTOR_ELT(args, 1);
@@ -835,6 +1050,61 @@ SEXP C_ancombc2_rb_fit_probe(SEXP args) {
     in.x = dp; in.y = yp;
     in.n_samp = n_samp; in.p = p; in.n_taxa = n_taxa;
     in.observed = oflat;
+
+    if (run_mle) {
+      double tol = scalar_real(VECTOR_ELT(args, 6), "tol");
+      int64_t max_iter = (int64_t) scalar_real(VECTOR_ELT(args, 7), "max_iter");
+      SEXP mb = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t) (n_taxa * p))); nprot++;
+      SEXP mt = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t) n_samp)); nprot++;
+      SEXP me = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t) (n_taxa * n_samp))); nprot++;
+      SEXP mtr = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t) (max_iter > 0 ? max_iter : 1))); nprot++;
+      int32_t iters = 0;
+      for (R_xlen_t k = 0; k < XLENGTH(mtr); k++) REAL(mtr)[k] = R_NaReal;
+      int32_t st2 = ancombc2_rb_mle_probe(&in, tol, max_iter, REAL(mb), REAL(mt),
+                                          REAL(me), REAL(mtr), &iters);
+      if (st2 != RB_OK) { UNPROTECT_TO(0); rb_error(st2, "mle probe"); }
+      /* Row-major (taxon-major) back to R's column-major, as for the fit probe. */
+      SEXP b_r = PROTECT(Rf_allocMatrix(REALSXP, (int) n_taxa, (int) p)); nprot++;
+      for (int64_t t = 0; t < n_taxa; t++)
+        for (int64_t a = 0; a < p; a++) REAL(b_r)[a * n_taxa + t] = REAL(mb)[t * p + a];
+      SEXP e_r = PROTECT(Rf_allocMatrix(REALSXP, (int) n_taxa, (int) n_samp)); nprot++;
+      for (int64_t t = 0; t < n_taxa; t++)
+        for (int64_t j = 0; j < n_samp; j++) REAL(e_r)[j * n_taxa + t] = REAL(me)[t * n_samp + j];
+      SEXP outm = PROTECT(Rf_allocVector(VECSXP, 5)); nprot++;
+      SEXP nm = PROTECT(Rf_allocVector(STRSXP, 5)); nprot++;
+      SET_VECTOR_ELT(outm, 0, b_r); SET_STRING_ELT(nm, 0, Rf_mkChar("beta"));
+      SET_VECTOR_ELT(outm, 1, mt); SET_STRING_ELT(nm, 1, Rf_mkChar("theta"));
+      SET_VECTOR_ELT(outm, 2, e_r); SET_STRING_ELT(nm, 2, Rf_mkChar("eps"));
+      SET_VECTOR_ELT(outm, 3, mtr); SET_STRING_ELT(nm, 3, Rf_mkChar("trace"));
+      SET_VECTOR_ELT(outm, 4, Rf_ScalarInteger(iters)); SET_STRING_ELT(nm, 4, Rf_mkChar("iterations"));
+      Rf_setAttrib(outm, R_NamesSymbol, nm);
+      UNPROTECT_TO(0);
+      return outm;
+    }
+
+    if (run_all) {
+      SEXP ab = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t) (n_taxa * p))); nprot++;
+      SEXP af = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t) (n_taxa * n_samp))); nprot++;
+      SEXP ad = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t) n_taxa)); nprot++;
+      int32_t fb = 0;
+      int32_t st3 = ancombc2_rb_fit_all(&in, REAL(ab), REAL(af), REAL(ad), &fb);
+      if (st3 != RB_OK) { UNPROTECT_TO(0); rb_error(st3, "fit"); }
+      SEXP bm = PROTECT(Rf_allocMatrix(REALSXP, (int) n_taxa, (int) p)); nprot++;
+      for (int64_t t = 0; t < n_taxa; t++)
+        for (int64_t a = 0; a < p; a++) REAL(bm)[a * n_taxa + t] = REAL(ab)[t * p + a];
+      SEXP fm = PROTECT(Rf_allocMatrix(REALSXP, (int) n_taxa, (int) n_samp)); nprot++;
+      for (int64_t t = 0; t < n_taxa; t++)
+        for (int64_t j = 0; j < n_samp; j++) REAL(fm)[j * n_taxa + t] = REAL(af)[t * n_samp + j];
+      SEXP outa = PROTECT(Rf_allocVector(VECSXP, 4)); nprot++;
+      SEXP nma = PROTECT(Rf_allocVector(STRSXP, 4)); nprot++;
+      SET_VECTOR_ELT(outa, 0, bm); SET_STRING_ELT(nma, 0, Rf_mkChar("beta"));
+      SET_VECTOR_ELT(outa, 1, fm); SET_STRING_ELT(nma, 1, Rf_mkChar("fitted"));
+      SET_VECTOR_ELT(outa, 2, ad); SET_STRING_ELT(nma, 2, Rf_mkChar("dof"));
+      SET_VECTOR_ELT(outa, 3, Rf_ScalarLogical(fb != 0)); SET_STRING_ELT(nma, 3, Rf_mkChar("fallback"));
+      Rf_setAttrib(outa, R_NamesSymbol, nma);
+      UNPROTECT_TO(0);
+      return outa;
+    }
 
     SEXP beta = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t) (n_taxa * p))); nprot++;
     SEXP fitted = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t) (n_taxa * n_samp))); nprot++;
@@ -1529,7 +1799,434 @@ SEXP C_ancombc2_rb_version(void) {
   return copy_bridge_string(ancombc2_rb_version, "version");
 }
 
+/* ------------------------------------------------------------------------ */
+/* R's own BLAS/LAPACK for the Rust stages                                  */
+/* ------------------------------------------------------------------------ */
+/*
+ * Matching R bit for bit on `%*%`, `svd`, `chol` and `chol2inv` means calling the
+ * library R calls. These wrappers give Rust plain C signatures (characters by value,
+ * dimensions by value, `info` returned) and pass gfortran's hidden string lengths
+ * (`FCONE`) exactly as R's own Lapack.c does. They are installed into the bridge once,
+ * at load, by `R_init_ANCOMBC`.
+ */
+static void rb_dgemm(char ta, char tb, int m, int n, int k, double alpha,
+                     const double *a, int lda, const double *b, int ldb,
+                     double beta, double *c, int ldc) {
+  F77_CALL(dgemm)(&ta, &tb, &m, &n, &k, &alpha, a, &lda, b, &ldb, &beta, c, &ldc
+                  FCONE FCONE);
+}
+static void rb_dgemv(char tr, int m, int n, double alpha, const double *a, int lda,
+                     const double *x, int incx, double beta, double *y, int incy) {
+  F77_CALL(dgemv)(&tr, &m, &n, &alpha, a, &lda, x, &incx, &beta, y, &incy FCONE);
+}
+static int rb_dgesdd(char jobz, int m, int n, double *a, int lda, double *s,
+                     double *u, int ldu, double *vt, int ldvt, double *work, int lwork,
+                     int *iwork) {
+  int info = 0;
+  F77_CALL(dgesdd)(&jobz, &m, &n, a, &lda, s, u, &ldu, vt, &ldvt, work, &lwork, iwork,
+                   &info FCONE);
+  return info;
+}
+static int rb_dpotrf(char uplo, int n, double *a, int lda) {
+  int info = 0;
+  F77_CALL(dpotrf)(&uplo, &n, a, &lda, &info FCONE);
+  return info;
+}
+static int rb_dpotri(char uplo, int n, double *a, int lda) {
+  int info = 0;
+  F77_CALL(dpotri)(&uplo, &n, a, &lda, &info FCONE);
+  return info;
+}
+static double rb_ddot(int n, const double *x, int incx, const double *y, int incy) {
+  return F77_CALL(ddot)(&n, x, &incx, y, &incy);
+}
+static void rb_daxpy(int n, double a, const double *x, int incx, double *y, int incy) {
+  F77_CALL(daxpy)(&n, &a, x, &incx, y, &incy);
+}
+static void rb_dscal(int n, double a, double *x, int incx) {
+  F77_CALL(dscal)(&n, &a, x, &incx);
+}
+static double rb_dnrm2(int n, const double *x, int incx) {
+  return F77_CALL(dnrm2)(&n, x, &incx);
+}
+typedef void (*rb_dgemm_t)(char, char, int, int, int, double, const double *, int,
+                           const double *, int, double, double *, int);
+typedef void (*rb_dgemv_t)(char, int, int, double, const double *, int, const double *,
+                           int, double, double *, int);
+typedef int (*rb_dgesdd_t)(char, int, int, double *, int, double *, double *, int,
+                           double *, int, double *, int, int *);
+typedef int (*rb_dpot_t)(char, int, double *, int);
+typedef double (*rb_ddot_t)(int, const double *, int, const double *, int);
+typedef void (*rb_daxpy_t)(int, double, const double *, int, double *, int);
+typedef void (*rb_dscal_t)(int, double, double *, int);
+typedef double (*rb_dnrm2_t)(int, const double *, int);
+extern int32_t ancombc2_rb_set_native_linalg(rb_dgemm_t, rb_dgemv_t, rb_dgesdd_t,
+                                             rb_dpot_t, rb_dpot_t, rb_ddot_t,
+                                             rb_daxpy_t, rb_dscal_t, rb_dnrm2_t);
+extern int32_t ancombc2_rb_native_matprod(const double *x, int64_t nrx, int64_t ncx,
+                                          const double *y, int64_t nry, int64_t ncy,
+                                          double *z);
+extern int32_t ancombc2_rb_native_linalg_probe(int32_t what, const double *x, int64_t n,
+                                               int64_t p, double *out);
+
+/* `x %*% y` through the bridge, both arguments numeric matrices. */
+SEXP C_ancombc2_rb_native_matprod(SEXP x, SEXP y) {
+  if (!isReal(x) || !isMatrix(x) || !isReal(y) || !isMatrix(y))
+    Rf_error("native matprod takes two double matrices");
+  int nrx = Rf_nrows(x), ncx = Rf_ncols(x), nry = Rf_nrows(y), ncy = Rf_ncols(y);
+  if (ncx != nry) Rf_error("non-conformable arguments");
+  SEXP z = PROTECT(Rf_allocMatrix(REALSXP, nrx, ncy));
+  int32_t st = ancombc2_rb_native_matprod(REAL(x), nrx, ncx, REAL(y), nry, ncy, REAL(z));
+  if (st != RB_OK) { UNPROTECT(1); rb_error(st, "native matprod"); }
+  UNPROTECT(1);
+  return z;
+}
+
+/* ginv (what = 0), chol (1), chol2inv (2) through the bridge. A computation R would
+ * refuse returns NULL rather than an answer. */
+SEXP C_ancombc2_rb_native_linalg(SEXP what, SEXP x) {
+  if (!isReal(x) || !isMatrix(x)) Rf_error("native linalg takes a double matrix");
+  int w = Rf_asInteger(what), n = Rf_nrows(x), p = Rf_ncols(x);
+  SEXP z = PROTECT(w == 0 ? Rf_allocMatrix(REALSXP, p, n) : Rf_allocMatrix(REALSXP, n, n));
+  int32_t st = ancombc2_rb_native_linalg_probe(w, REAL(x), n, p, REAL(z));
+  UNPROTECT(1);
+  if (st == 5) return R_NilValue;
+  if (st != RB_OK) rb_error(st, "native linalg");
+  return z;
+}
+
+extern int32_t ancombc2_rb_primary(int64_t n, int64_t p, const double *beta,
+                                   const double *var_hat, const double *var_delta,
+                                   double s0_perc, const double *dof, int32_t method,
+                                   double alpha, double *var_out, double *se_out,
+                                   double *w_out, double *p_out, double *q_out,
+                                   int32_t *diff_out);
+
+/* The primary results of `.ancombc2_core` (steps 3-4) in Rust. Returns
+ * list(var_hat, se_hat, vcov_hat, W, p_hat, q_hat, diff_abn) in the reference's shapes:
+ * n x p matrices carrying beta_hat's dimnames, and vcov_hat an unnamed list whose
+ * matrices are vcov's with the diagonal replaced by var_hat[i, ] (`diag<-`). */
+SEXP C_ancombc2_rb_primary(SEXP beta, SEXP var_hat, SEXP var_delta, SEXP s0, SEXP dof,
+                           SEXP method, SEXP alpha, SEXP vcov) {
+  if (!isReal(beta) || !isMatrix(beta) || !isReal(var_hat) || !isReal(var_delta))
+    Rf_error("primary: beta/var_hat/var_delta must be double");
+  int n = Rf_nrows(beta), p = Rf_ncols(beta);
+  if (XLENGTH(var_hat) != (R_xlen_t) n * p || XLENGTH(var_delta) != p ||
+      XLENGTH(dof) != (R_xlen_t) n * p || TYPEOF(vcov) != VECSXP || XLENGTH(vcov) != n)
+    Rf_error("primary: inconsistent shapes");
+  SEXP dofd = PROTECT(Rf_coerceVector(dof, REALSXP));
+  SEXP dn = Rf_getAttrib(beta, R_DimNamesSymbol);
+  const char *nm[] = {"var_hat", "se_hat", "vcov_hat", "W", "p_hat", "q_hat", "diff_abn", ""};
+  SEXP out = PROTECT(Rf_mkNamed(VECSXP, nm));
+  SEXP mats[6];
+  for (int k = 0; k < 6; k++) {
+    mats[k] = Rf_allocMatrix(k == 5 ? LGLSXP : REALSXP, n, p);
+    SET_VECTOR_ELT(out, k < 2 ? k : k + 1, mats[k]);
+    if (!Rf_isNull(dn)) Rf_setAttrib(mats[k], R_DimNamesSymbol, dn);
+  }
+  int32_t st = ancombc2_rb_primary(n, p, REAL(beta), REAL(var_hat), REAL(var_delta),
+                                   Rf_isNull(s0) ? -1.0 : Rf_asReal(s0), REAL(dofd),
+                                   Rf_asInteger(method), Rf_asReal(alpha),
+                                   REAL(mats[0]), REAL(mats[1]), REAL(mats[2]),
+                                   REAL(mats[3]), REAL(mats[4]), LOGICAL(mats[5]));
+  if (st != RB_OK) { UNPROTECT(2); rb_error(st, "primary results"); }
+  SEXP vl = PROTECT(Rf_allocVector(VECSXP, n));
+  for (int i = 0; i < n; i++) {
+    SEXP m = PROTECT(Rf_duplicate(VECTOR_ELT(vcov, i)));
+    if (!isReal(m) || Rf_nrows(m) != p || Rf_ncols(m) != p) {
+      UNPROTECT(4); Rf_error("primary: vcov[[%d]] is not a p x p double matrix", i + 1);
+    }
+    for (int k = 0; k < p; k++) REAL(m)[k + (R_xlen_t) k * p] = REAL(mats[0])[i + (R_xlen_t) k * n];
+    SET_VECTOR_ELT(vl, i, m);
+    UNPROTECT(1);
+  }
+  SET_VECTOR_ELT(out, 2, vl);
+  UNPROTECT(3);
+  return out;
+}
+
+extern int32_t ancombc2_rb_global_f(int64_t n, int64_t p, const double *beta,
+                                    const double *const *vcov, int64_t k,
+                                    const int32_t *group, const double *dof,
+                                    int32_t method, double alpha, double *w_out,
+                                    double *p_out, double *q_out, int32_t *diff_out);
+
+/* `.ancombc_global_F` (dof given) in Rust. `group` is 1-based. Returns
+ * list(W, p_val, q_val, diff_abn), unnamed vectors of length n. */
+SEXP C_ancombc2_rb_global_f(SEXP beta, SEXP vcov, SEXP group, SEXP dof, SEXP method,
+                            SEXP alpha) {
+  if (!isReal(beta) || !isMatrix(beta) || TYPEOF(vcov) != VECSXP || !isInteger(group) ||
+      !isReal(dof))
+    Rf_error("global test: bad argument types");
+  int n = Rf_nrows(beta), p = Rf_ncols(beta), k = Rf_length(group);
+  if (XLENGTH(vcov) != n || XLENGTH(dof) != n) Rf_error("global test: inconsistent shapes");
+  const double **vp = (const double **) R_alloc(n, sizeof(double *));
+  for (int i = 0; i < n; i++) {
+    SEXP m = VECTOR_ELT(vcov, i);
+    if (!isReal(m) || XLENGTH(m) != (R_xlen_t) p * p) Rf_error("global test: vcov[[%d]]", i + 1);
+    vp[i] = REAL(m);
+  }
+  int32_t *g = (int32_t *) R_alloc(k, sizeof(int32_t));
+  for (int a = 0; a < k; a++) {
+    if (INTEGER(group)[a] < 1 || INTEGER(group)[a] > p) Rf_error("global test: group index");
+    g[a] = INTEGER(group)[a] - 1;
+  }
+  const char *nm[] = {"W", "p_val", "q_val", "diff_abn", ""};
+  SEXP out = PROTECT(Rf_mkNamed(VECSXP, nm));
+  SEXP w = Rf_allocVector(REALSXP, n);   SET_VECTOR_ELT(out, 0, w);
+  SEXP pv = Rf_allocVector(REALSXP, n);  SET_VECTOR_ELT(out, 1, pv);
+  SEXP qv = Rf_allocVector(REALSXP, n);  SET_VECTOR_ELT(out, 2, qv);
+  SEXP dv = Rf_allocVector(LGLSXP, n);   SET_VECTOR_ELT(out, 3, dv);
+  int32_t st = ancombc2_rb_global_f(n, p, REAL(beta), vp, k, g, REAL(dof),
+                                    Rf_asInteger(method), Rf_asReal(alpha),
+                                    REAL(w), REAL(pv), REAL(qv), LOGICAL(dv));
+  UNPROTECT(1);
+  if (st != RB_OK) rb_error(st, "global test");
+  return out;
+}
+
+extern int32_t ancombc2_rb_pairwise(int64_t n, int64_t p, const double *beta,
+                                    const double *const *vcov, int64_t k,
+                                    const int32_t *group, const double *dof,
+                                    int32_t fwer, double alpha, double *beta_out,
+                                    double *se_out, double *w_out, double *p_out,
+                                    double *q_out, int32_t *diff_out);
+
+/* `.ancombc_pair` (fixed effects) in Rust. `group` is 1-based; `dn` is the dimnames
+ * list every output matrix carries. Returns list(beta, se, W, p_val, q_val, diff_abn),
+ * or NULL where the reference itself errors. */
+SEXP C_ancombc2_rb_pairwise(SEXP beta, SEXP vcov, SEXP group, SEXP dof, SEXP fwer,
+                            SEXP alpha, SEXP dn) {
+  if (!isReal(beta) || !isMatrix(beta) || TYPEOF(vcov) != VECSXP || !isInteger(group) ||
+      !isReal(dof) || TYPEOF(dn) != VECSXP)
+    Rf_error("pairwise: bad argument types");
+  int n = Rf_nrows(beta), p = Rf_ncols(beta), k = Rf_length(group);
+  int m = k + k * (k - 1) / 2;
+  if (XLENGTH(vcov) != n || XLENGTH(dof) != n || k < 2) Rf_error("pairwise: shapes");
+  const double **vp = (const double **) R_alloc(n, sizeof(double *));
+  for (int i = 0; i < n; i++) {
+    SEXP mm = VECTOR_ELT(vcov, i);
+    if (!isReal(mm) || XLENGTH(mm) != (R_xlen_t) p * p) Rf_error("pairwise: vcov[[%d]]", i + 1);
+    vp[i] = REAL(mm);
+  }
+  int32_t *g = (int32_t *) R_alloc(k, sizeof(int32_t));
+  for (int a = 0; a < k; a++) {
+    if (INTEGER(group)[a] < 1 || INTEGER(group)[a] > p) Rf_error("pairwise: group index");
+    g[a] = INTEGER(group)[a] - 1;
+  }
+  const char *nm[] = {"beta", "se", "W", "p_val", "q_val", "diff_abn", ""};
+  SEXP out = PROTECT(Rf_mkNamed(VECSXP, nm));
+  SEXP mats[6];
+  for (int c = 0; c < 6; c++) {
+    mats[c] = Rf_allocMatrix(c == 5 ? LGLSXP : REALSXP, n, m);
+    SET_VECTOR_ELT(out, c, mats[c]);
+    Rf_setAttrib(mats[c], R_DimNamesSymbol, dn);
+  }
+  int32_t st = ancombc2_rb_pairwise(n, p, REAL(beta), vp, k, g, REAL(dof),
+                                    Rf_asInteger(fwer), Rf_asReal(alpha), REAL(mats[0]),
+                                    REAL(mats[1]), REAL(mats[2]), REAL(mats[3]),
+                                    REAL(mats[4]), LOGICAL(mats[5]));
+  UNPROTECT(1);
+  if (st == 5) return R_NilValue;
+  if (st != RB_OK) rb_error(st, "pairwise");
+  return out;
+}
+
+extern int32_t ancombc2_rb_dunnett(int64_t n, int64_t k, const double *beta,
+                                   const double *var, const double *dof, int64_t b_iter,
+                                   int32_t fwer, double alpha, int32_t *seed,
+                                   int64_t seed_len, double *se_out, double *w_out,
+                                   double *p_out, double *q_out, int32_t *diff_out);
+
+/* `.ancombc_dunn` in Rust. `beta`, `var`, `dof` are the n x k group sub-matrices
+ * (double); `dn` their dimnames. The `rt` draws come from, and advance, the global
+ * `.Random.seed` exactly as R's own would. Returns list(se, W, p_val, q_val, diff_abn)
+ * or NULL (nothing consumed) when Rust declines. */
+SEXP C_ancombc2_rb_dunnett(SEXP beta, SEXP var, SEXP dof, SEXP B, SEXP fwer, SEXP alpha,
+                           SEXP dn) {
+  if (!isReal(beta) || !isReal(var) || !isReal(dof) || !isMatrix(beta) ||
+      TYPEOF(dn) != VECSXP)
+    Rf_error("Dunnett: bad argument types");
+  int n = Rf_nrows(beta), k = Rf_ncols(beta);
+  if (XLENGTH(var) != XLENGTH(beta) || XLENGTH(dof) != XLENGTH(beta))
+    Rf_error("Dunnett: inconsistent shapes");
+  SEXP sym = Rf_install(".Random.seed");
+  SEXP seed0 = Rf_findVarInFrame(R_GlobalEnv, sym);
+  if (seed0 == R_UnboundValue || TYPEOF(seed0) != INTSXP) return R_NilValue;
+  SEXP seed = PROTECT(Rf_duplicate(seed0));
+  const char *nm[] = {"se", "W", "p_val", "q_val", "diff_abn", ""};
+  SEXP out = PROTECT(Rf_mkNamed(VECSXP, nm));
+  SEXP mats[5];
+  for (int c = 0; c < 5; c++) {
+    mats[c] = Rf_allocMatrix(c == 4 ? LGLSXP : REALSXP, n, k);
+    SET_VECTOR_ELT(out, c, mats[c]);
+    Rf_setAttrib(mats[c], R_DimNamesSymbol, dn);
+  }
+  int32_t st = ancombc2_rb_dunnett(n, k, REAL(beta), REAL(var), REAL(dof),
+                                   (int64_t) Rf_asReal(B), Rf_asInteger(fwer),
+                                   Rf_asReal(alpha), INTEGER(seed), XLENGTH(seed),
+                                   REAL(mats[0]), REAL(mats[1]), REAL(mats[2]),
+                                   REAL(mats[3]), LOGICAL(mats[4]));
+  if (st == 5) { UNPROTECT(2); return R_NilValue; }
+  if (st != RB_OK) { UNPROTECT(2); rb_error(st, "Dunnett"); }
+  Rf_defineVar(sym, seed, R_GlobalEnv);
+  UNPROTECT(2);
+  return out;
+}
+
+extern int32_t ancombc2_rb_trend_fit(int64_t n, int64_t p, const double *beta,
+                                     const double *const *vcov, int64_t k,
+                                     const int32_t *group, int64_t n_con,
+                                     const double *const *contrast, const int32_t *m,
+                                     const int32_t *sel, const int32_t *const *node,
+                                     const int32_t *node_len, double *w_out,
+                                     double *beta_out);
+extern int32_t ancombc2_rb_trend_null(int64_t n, int64_t k, const double *var,
+                                      const double *w_trend, int64_t n_con,
+                                      const double *const *contrast, const int32_t *m,
+                                      const int32_t *sel, const int32_t *const *node,
+                                      const int32_t *node_len, int64_t b_iter,
+                                      const int32_t *seeds, int32_t method, double alpha,
+                                      double *p_out, double *q_out, int32_t *diff_out);
+
+typedef struct {
+  int n_con;
+  const double **contrast;
+  int32_t *m;
+  const int32_t **node;
+  int32_t *node_len;
+} rb_trend_spec;
+
+/* contrast: list of double matrices (m_j x k); node: list of 0-based int vectors;
+ * sel: int vector n_con * k (0-based). */
+static rb_trend_spec rb_trend_unpack(SEXP contrast, SEXP node, SEXP sel, int k) {
+  rb_trend_spec t;
+  if (TYPEOF(contrast) != VECSXP || TYPEOF(node) != VECSXP || !isInteger(sel))
+    Rf_error("trend: bad argument types");
+  t.n_con = Rf_length(contrast);
+  if (Rf_length(node) != t.n_con || XLENGTH(sel) != (R_xlen_t) t.n_con * k)
+    Rf_error("trend: inconsistent shapes");
+  t.contrast = (const double **) R_alloc(t.n_con, sizeof(double *));
+  t.m = (int32_t *) R_alloc(t.n_con, sizeof(int32_t));
+  t.node = (const int32_t **) R_alloc(t.n_con, sizeof(int32_t *));
+  t.node_len = (int32_t *) R_alloc(t.n_con, sizeof(int32_t));
+  for (int j = 0; j < t.n_con; j++) {
+    SEXP c = VECTOR_ELT(contrast, j), nd = VECTOR_ELT(node, j);
+    if (!isReal(c) || !isMatrix(c) || Rf_ncols(c) != k || !isInteger(nd) || XLENGTH(nd) < 1)
+      Rf_error("trend: contrast/node %d", j + 1);
+    t.contrast[j] = REAL(c);
+    t.m[j] = Rf_nrows(c);
+    t.node[j] = INTEGER(nd);
+    t.node_len[j] = (int32_t) XLENGTH(nd);
+    for (R_xlen_t a = 0; a < XLENGTH(nd); a++)
+      if (INTEGER(nd)[a] < 0 || INTEGER(nd)[a] >= k) Rf_error("trend: node index");
+  }
+  for (R_xlen_t a = 0; a < XLENGTH(sel); a++)
+    if (INTEGER(sel)[a] < 0 || INTEGER(sel)[a] >= t.n_con * k) Rf_error("trend: sel index");
+  return t;
+}
+
+/* `.ancombc_trend` part 1 (no RNG). Returns list(W, beta) or NULL (decline). */
+SEXP C_ancombc2_rb_trend_fit(SEXP beta, SEXP vcov, SEXP group, SEXP contrast, SEXP sel,
+                             SEXP node) {
+  if (!isReal(beta) || !isMatrix(beta) || TYPEOF(vcov) != VECSXP || !isInteger(group))
+    Rf_error("trend: bad argument types");
+  int n = Rf_nrows(beta), p = Rf_ncols(beta), k = Rf_length(group);
+  if (XLENGTH(vcov) < n) Rf_error("trend: vcov");
+  rb_trend_spec t = rb_trend_unpack(contrast, node, sel, k);
+  const double **vp = (const double **) R_alloc(n, sizeof(double *));
+  for (int i = 0; i < n; i++) {
+    SEXP mm = VECTOR_ELT(vcov, i);
+    if (!isReal(mm) || XLENGTH(mm) != (R_xlen_t) p * p) Rf_error("trend: vcov[[%d]]", i + 1);
+    vp[i] = REAL(mm);
+  }
+  int32_t *g = (int32_t *) R_alloc(k, sizeof(int32_t));
+  for (int a = 0; a < k; a++) {
+    if (INTEGER(group)[a] < 1 || INTEGER(group)[a] > p) Rf_error("trend: group index");
+    g[a] = INTEGER(group)[a] - 1;
+  }
+  const char *nm[] = {"W", "beta", ""};
+  SEXP out = PROTECT(Rf_mkNamed(VECSXP, nm));
+  SEXP w = Rf_allocVector(REALSXP, n);   SET_VECTOR_ELT(out, 0, w);
+  SEXP bo = Rf_allocMatrix(REALSXP, n, k); SET_VECTOR_ELT(out, 1, bo);
+  int32_t st = ancombc2_rb_trend_fit(n, p, REAL(beta), vp, k, g, t.n_con, t.contrast, t.m,
+                                     INTEGER(sel), t.node, t.node_len, REAL(w), REAL(bo));
+  UNPROTECT(1);
+  if (st == 5) return R_NilValue;
+  if (st != RB_OK) rb_error(st, "trend fit");
+  return out;
+}
+
+/* `.ancombc_trend` part 2: the null draws from the doRNG streams (`seeds`, an integer
+ * 7 x B matrix). Returns list(p_val, q_val, diff_abn). */
+SEXP C_ancombc2_rb_trend_null(SEXP var, SEXP w_trend, SEXP contrast, SEXP sel, SEXP node,
+                              SEXP seeds, SEXP method, SEXP alpha) {
+  if (!isReal(var) || !isMatrix(var) || !isReal(w_trend) || !isInteger(seeds))
+    Rf_error("trend: bad argument types");
+  int n = Rf_nrows(var), k = Rf_ncols(var);
+  if (XLENGTH(w_trend) != n || XLENGTH(seeds) % 7 != 0) Rf_error("trend: shapes");
+  rb_trend_spec t = rb_trend_unpack(contrast, node, sel, k);
+  int64_t b_iter = XLENGTH(seeds) / 7;
+  const char *nm[] = {"p_val", "q_val", "diff_abn", ""};
+  SEXP out = PROTECT(Rf_mkNamed(VECSXP, nm));
+  SEXP pv = Rf_allocVector(REALSXP, n); SET_VECTOR_ELT(out, 0, pv);
+  SEXP qv = Rf_allocVector(REALSXP, n); SET_VECTOR_ELT(out, 1, qv);
+  SEXP dv = Rf_allocVector(LGLSXP, n);  SET_VECTOR_ELT(out, 2, dv);
+  int32_t st = ancombc2_rb_trend_null(n, k, REAL(var), REAL(w_trend), t.n_con, t.contrast,
+                                      t.m, INTEGER(sel), t.node, t.node_len, b_iter,
+                                      INTEGER(seeds), Rf_asInteger(method), Rf_asReal(alpha),
+                                      REAL(pv), REAL(qv), LOGICAL(dv));
+  UNPROTECT(1);
+  if (st != RB_OK) rb_error(st, "trend null");
+  return out;
+}
+
+extern int32_t ancombc2_rb_sens_p(int64_t n_tax, int64_t n_samp, const double *o,
+                                  const double *samp_frac, double pseudo, int64_t n_used,
+                                  const int32_t *rows, const double *x, int64_t p,
+                                  const int32_t *pairs, int64_t n_pairs,
+                                  const int32_t *assign, int32_t group_term, double *out);
+
+/* `.ancombc2_sens_fit` for one pseudo-count. `rows` 1-based; `pairs` 0-based (id1, id2)
+ * positions; `dn` the output's dimnames. Returns the p-value matrix or NULL. */
+SEXP C_ancombc2_rb_sens_p(SEXP o, SEXP samp_frac, SEXP pseudo, SEXP rows, SEXP x,
+                          SEXP pairs, SEXP assign, SEXP group_term, SEXP dn) {
+  if (!isReal(o) || !isMatrix(o) || !isReal(samp_frac) || !isInteger(rows) || !isReal(x) ||
+      !isMatrix(x) || !isInteger(pairs) || !isInteger(assign) || TYPEOF(dn) != VECSXP)
+    Rf_error("sensitivity: bad argument types");
+  int nt = Rf_nrows(o), ns = Rf_ncols(o), nu = Rf_nrows(x), p = Rf_ncols(x);
+  int np = Rf_length(pairs) / 2, gt = Rf_asInteger(group_term);
+  if (XLENGTH(samp_frac) != ns || XLENGTH(rows) != nu || XLENGTH(assign) != p)
+    Rf_error("sensitivity: inconsistent shapes");
+  int32_t *r0 = (int32_t *) R_alloc(nu, sizeof(int32_t));
+  for (int u = 0; u < nu; u++) {
+    if (INTEGER(rows)[u] < 1 || INTEGER(rows)[u] > ns) Rf_error("sensitivity: row index");
+    r0[u] = INTEGER(rows)[u] - 1;
+  }
+  for (int a = 0; a < 2 * np; a++)
+    if (INTEGER(pairs)[a] < 0 || INTEGER(pairs)[a] >= p) Rf_error("sensitivity: pair index");
+  int ncol = p + np + (gt >= 0 ? 1 : 0);
+  SEXP out = PROTECT(Rf_allocMatrix(REALSXP, nt, ncol));
+  int32_t st = ancombc2_rb_sens_p(nt, ns, REAL(o), REAL(samp_frac), Rf_asReal(pseudo), nu, r0,
+                                  REAL(x), p, INTEGER(pairs), np, INTEGER(assign), gt,
+                                  REAL(out));
+  if (st == 5) { UNPROTECT(1); return R_NilValue; }
+  if (st != RB_OK) { UNPROTECT(1); rb_error(st, "sensitivity"); }
+  Rf_setAttrib(out, R_DimNamesSymbol, dn);
+  UNPROTECT(1);
+  return out;
+}
+
 static const R_CallMethodDef CallEntries[] = {
+  {"C_ancombc2_rb_sens_p",           (DL_FUNC) &C_ancombc2_rb_sens_p,           9},
+  {"C_ancombc2_rb_trend_fit",        (DL_FUNC) &C_ancombc2_rb_trend_fit,        6},
+  {"C_ancombc2_rb_trend_null",       (DL_FUNC) &C_ancombc2_rb_trend_null,       8},
+  {"C_ancombc2_rb_dunnett",          (DL_FUNC) &C_ancombc2_rb_dunnett,          7},
+  {"C_ancombc2_rb_pairwise",         (DL_FUNC) &C_ancombc2_rb_pairwise,         7},
+  {"C_ancombc2_rb_global_f",         (DL_FUNC) &C_ancombc2_rb_global_f,         6},
+  {"C_ancombc2_rb_primary",          (DL_FUNC) &C_ancombc2_rb_primary,          8},
+  {"C_ancombc2_rb_native_matprod",   (DL_FUNC) &C_ancombc2_rb_native_matprod,   2},
+  {"C_ancombc2_rb_native_linalg",    (DL_FUNC) &C_ancombc2_rb_native_linalg,    2},
   /* Arity 1: the probe takes a single VECSXP, not 30 separate arguments.
    * Registering it as 30 would make `.Call` expect 30 arguments and reject the
    * list -- which is exactly what happened on the first run. */
@@ -1539,6 +2236,14 @@ static const R_CallMethodDef CallEntries[] = {
   {"C_ancombc2_rb_fit_probe",        (DL_FUNC) &C_ancombc2_rb_fit_probe,        1},
   {"C_ancombc2_rb_dqrls",            (DL_FUNC) &C_ancombc2_rb_dqrls,            4},
   {"C_ancombc2_rb_set_blas",         (DL_FUNC) &C_ancombc2_rb_set_blas,         1},
+  {"C_ancombc2_rb_set_threads",      (DL_FUNC) &C_ancombc2_rb_set_threads,      1},
+  {"C_ancombc2_rb_theta_hat",        (DL_FUNC) &C_ancombc2_rb_theta_hat,        3},
+  {"C_ancombc2_rb_sandwich_probe",   (DL_FUNC) &C_ancombc2_rb_sandwich_probe,   3},
+  {"C_ancombc2_rb_em_probe",         (DL_FUNC) &C_ancombc2_rb_em_probe,         4},
+  {"C_ancombc2_rb_em_stage",         (DL_FUNC) &C_ancombc2_rb_em_stage,         4},
+  {"C_ancombc2_rb_post_probe",       (DL_FUNC) &C_ancombc2_rb_post_probe,       6},
+  {"C_ancombc2_rb_matprod",          (DL_FUNC) &C_ancombc2_rb_matprod,          2},
+  {"C_ancombc2_rb_padjust_probe",    (DL_FUNC) &C_ancombc2_rb_padjust_probe,    3},
   {"C_ancombc2_rb_oracle_sha", (DL_FUNC) &C_ancombc2_rb_oracle_sha,  0},
   {"C_ancombc2_rb_version",    (DL_FUNC) &C_ancombc2_rb_version,     0},
   {NULL, NULL, 0}
@@ -1546,6 +2251,8 @@ static const R_CallMethodDef CallEntries[] = {
 
 void R_init_ANCOMBC(DllInfo *dll) {
   R_registerRoutines(dll, NULL, CallEntries, NULL, NULL);
+  ancombc2_rb_set_native_linalg(rb_dgemm, rb_dgemv, rb_dgesdd, rb_dpotrf, rb_dpotri,
+                                rb_ddot, rb_daxpy, rb_dscal, rb_dnrm2);
   /* Symbols are looked up by name from `useDynLib(ANCOMBC, .registration = TRUE)`,
    * so a renamed Rust function is a load-time error rather than a run-time one. */
   R_useDynamicSymbols(dll, FALSE);

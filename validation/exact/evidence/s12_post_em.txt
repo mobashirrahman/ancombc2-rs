@@ -1,0 +1,126 @@
+python3 scripts/with_profile_r.py --profile validation/exact/profiles/linux-r453-openblas.json \
+    --set-env R_LIBS=/scratch/mdra00001/ancom-bc2-rust/.rlib/replacement \
+    scripts/check_post_em.R
+
+--- post-E-M: 50 x 2  (50 x 2, s0_perc 0.05)
+ok    50 x 2: bias-adjusted variance 
+ok    50 x 2: s02 
+ok    50 x 2: regularised variance 
+ok    50 x 2: se_hat 
+ok    50 x 2: W 
+
+--- post-E-M: 500 x 5  (500 x 5, s0_perc 0.05)
+ok    500 x 5: bias-adjusted variance 
+ok    500 x 5: s02 
+ok    500 x 5: regularised variance 
+ok    500 x 5: se_hat 
+ok    500 x 5: W 
+
+--- post-E-M: s0_perc = NULL  (500 x 3, s0_perc NULL)
+ok    s0_perc = NULL: bias-adjusted variance 
+ok    s0_perc = NULL: s02 
+ok    s0_perc = NULL: regularised variance 
+ok    s0_perc = NULL: se_hat 
+ok    s0_perc = NULL: W 
+
+--- post-E-M: NA beta and NA variance  (80 x 4, s0_perc 0.1)
+ok    NA beta and NA variance: bias-adjusted variance 
+ok    NA beta and NA variance: s02 
+ok    NA beta and NA variance: regularised variance 
+ok    NA beta and NA variance: se_hat 
+ok    NA beta and NA variance: W 
+
+--- post-E-M: var_delta = 0  (40 x 2, s0_perc 0.05)
+ok    var_delta = 0: bias-adjusted variance 
+ok    var_delta = 0: s02 
+ok    var_delta = 0: regularised variance 
+ok    var_delta = 0: se_hat 
+ok    var_delta = 0: W 
+
+--- post-E-M: var_delta >> variance  (40 x 2, s0_perc 0.05)
+ok    var_delta >> variance: bias-adjusted variance 
+ok    var_delta >> variance: s02 
+ok    var_delta >> variance: regularised variance 
+ok    var_delta >> variance: se_hat 
+ok    var_delta >> variance: W 
+
+--- post-E-M: zero variance and zero beta (0/0)  (30 x 2, s0_perc NULL)
+ok    zero variance and zero beta (0/0): bias-adjusted variance 
+ok    zero variance and zero beta (0/0): s02 
+ok    zero variance and zero beta (0/0): regularised variance 
+ok    zero variance and zero beta (0/0): se_hat 
+ok    zero variance and zero beta (0/0): W 
+
+--- post-E-M: one column  (30 x 1, s0_perc 0.05)
+ok    one column: bias-adjusted variance 
+ok    one column: s02 
+ok    one column: regularised variance 
+ok    one column: se_hat 
+ok    one column: W 
+
+--- post-E-M: an infinite variance  (12 x 2, s0_perc 0.05)
+ok    an infinite variance: bias-adjusted variance 
+ok    an infinite variance: s02 
+ok    an infinite variance: regularised variance 
+ok    an infinite variance: se_hat 
+ok    an infinite variance: W 
+
+--- p.adjust
+ok    p.adjust holm       n = 1 
+ok    p.adjust hochberg   n = 1 
+ok    p.adjust hommel     n = 1 
+ok    p.adjust bonferroni n = 1 
+ok    p.adjust BH         n = 1 
+ok    p.adjust BY         n = 1 
+ok    p.adjust none       n = 1 
+ok    p.adjust holm       n = 2 
+ok    p.adjust hochberg   n = 2 
+ok    p.adjust hommel     n = 2 
+ok    p.adjust bonferroni n = 2 
+ok    p.adjust BH         n = 2 
+ok    p.adjust BY         n = 2 
+ok    p.adjust none       n = 2 
+ok    p.adjust holm       n = 5 
+ok    p.adjust hochberg   n = 5 
+ok    p.adjust hommel     n = 5 
+ok    p.adjust bonferroni n = 5 
+ok    p.adjust BH         n = 5 
+ok    p.adjust BY         n = 5 
+ok    p.adjust none       n = 5 
+ok    p.adjust holm       n = 100 
+ok    p.adjust hochberg   n = 100 
+ok    p.adjust hommel     n = 100 
+ok    p.adjust bonferroni n = 100 
+ok    p.adjust BH         n = 100 
+ok    p.adjust BY         n = 100 
+ok    p.adjust none       n = 100 
+ok    p.adjust holm       n = 1000 
+ok    p.adjust hochberg   n = 1000 
+ok    p.adjust hommel     n = 1000 
+ok    p.adjust bonferroni n = 1000 
+ok    p.adjust BH         n = 1000 
+ok    p.adjust BY         n = 1000 
+ok    p.adjust none       n = 1000 
+ok    p.adjust holm       heavy ties 
+ok    p.adjust hochberg   heavy ties 
+ok    p.adjust hommel     heavy ties 
+ok    p.adjust bonferroni heavy ties 
+ok    p.adjust BH         heavy ties 
+ok    p.adjust BY         heavy ties 
+ok    p.adjust none       heavy ties 
+ok    p.adjust holm       zeros and ones 
+ok    p.adjust hochberg   zeros and ones 
+ok    p.adjust hommel     zeros and ones 
+ok    p.adjust bonferroni zeros and ones 
+ok    p.adjust BH         zeros and ones 
+ok    p.adjust BY         zeros and ones 
+ok    p.adjust none       zeros and ones 
+ok    p.adjust holm       n larger than length 
+ok    p.adjust hochberg   n larger than length 
+ok    p.adjust hommel     n larger than length 
+ok    p.adjust bonferroni n larger than length 
+ok    p.adjust BH         n larger than length 
+ok    p.adjust BY         n larger than length 
+ok    p.adjust none       n larger than length 
+
+101/101 checks passed

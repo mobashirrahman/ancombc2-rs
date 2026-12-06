@@ -1,0 +1,66 @@
+# S20: the distributable archive, installed standalone, checked and re-run exact
+# 2026-12-05T12:12:26Z  profile linux-r453-openblas (R 4.5.3, OpenBLAS)
+
+## archive (make replacement-archive -> scripts/stage_rust_sources.sh, R CMD build)
+  tested archive sha256: e03e70246497be3506ec4f745e63db851f0050a471ab060a23da0a540e6d7059
+  final  archive sha256: a5f24d3a69da1f598f5b1c78501e842c4db205220bb5b1a20c24b23116306e7b
+  final vs tested: diff -rq of the unpacked trees:
+    Files ANCOMBC/build/partial.rdb and ANCOMBC/build/partial.rdb differ
+    Files ANCOMBC/DESCRIPTION and ANCOMBC/DESCRIPTION differ
+    Only in ANCOMBC/src/rust: LICENSES
+    (Packaged: timestamp only in DESCRIPTION; build/partial.rdb is R's build-time Rd db)
+  contents: 775 entries; build products (*.so, *.o, target/, fingerprint): 0
+  vendored crates:
+    vendor/crossbeam-deque-0.8.8/
+    vendor/crossbeam-epoch-0.9.21/
+    vendor/crossbeam-utils-0.8.23/
+    vendor/either-1.18.0/
+    vendor/proc-macro2-1.0.107/
+    vendor/quote-1.0.47/
+    vendor/rayon-1.12.0/
+    vendor/rayon-core-1.13.0/
+    vendor/syn-2.0.119/
+    vendor/thiserror-1.0.69/
+    vendor/thiserror-impl-1.0.69/
+    vendor/unicode-ident-1.0.26/
+
+## standalone install (make replacement-standalone)
+  outside the checkout, env -u R_LIBS -u R_LIBS_USER, CARGO_HOME empty, CARGO_NET_OFFLINE=true;
+  Makevars builds src/rust with --offline --locked from the vendored crates.
+  R CMD INSTALL: 1 x DONE; crates fetched into CARGO_HOME: 0
+
+## R CMD check --no-manual --ignore-vignettes (tested archive; _R_CHECK_FORCE_SUGGESTS_=false)
+  * checking for hidden files and directories ... NOTE
+  * checking tests ...
+    Running ‘bridge_selftest.R’
+    Running ‘bridge-check.R’
+    Running ‘output_selftest.R’
+    Running ‘testthat.R’
+  Status: 1 NOTE
+  output_selftest.R under check: 43/43 checks passed
+  testthat.R: [ FAIL 0 | WARN 0 | SKIP 4 | PASS 0 ] -- upstream's tests skip: mia/microbiome/phyloseq (Suggests) are not installed in this profile
+  NOTE: hidden files are vendor/*/.cargo-checksum.json and .cargo_vcs_info.json; cargo needs the checksums
+
+## replacement-check against the standalone library
+    [PASS] original_resolves_uniquely
+    [PASS] candidate_is_not_the_original_installation
+    [PASS] original_is_not_the_candidate_installation
+    [PASS] no_namespace_loaded_from_the_original_library
+    [PASS] original_library_absent_from_candidate_search_path
+    [PASS] every_original_export_is_present
+    [PASS] no_export_added_beyond_the_original
+    [PASS] the_export_set_is_the_original_seven
+    0 check(s) failed
+
+## exact required-114, candidate = standalone library
+  profile: linux-r453-openblas   cases: 114   repeats: 1
+  verdicts: 114 match, 0 mismatch
+  candidate reports: 114, with Rust executing: 81
+  Rust calls:   lm_fit_all=1035, sandwich_vcov=536, bias_em=920, primary=271, global_F=58, pairwise=70, dunnett=16, sens_fit=100
+  declined:     lm_fit_all=209, bias_em=3, primary=3, dunnett=1
+## exact trend-9, candidate = standalone library
+  profile: linux-r453-openblas   cases: 9   repeats: 2
+  verdicts: 9 match, 0 mismatch
+  candidate reports: 18, with Rust executing: 18
+  Rust calls:   lm_fit_all=184, sandwich_vcov=84, bias_em=220, primary=42, global_F=42, trend=18, pairwise=8, dunnett=10
+  declined:     lm_fit_all=44

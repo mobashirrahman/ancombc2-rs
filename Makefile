@@ -360,7 +360,9 @@ exact-env-check:
 # depend on its thread count, so the profile pins one BLAS thread.
 DQRLS_BLAS ?= haswell
 DQRLS_CASES ?= $(CURDIR)/validation/exact/evidence/dqrls_cases_$(PROFILE).bin
-.PHONY: dqrls-vs-r fit-stages
+.PHONY: dqrls-vs-r fit-stages mle-trace sandwich-check bias-em-check theta-hat-check post-em-check exact-trend \
+        bench-cases bench-inputs bench-validate bench-campaign \
+        replacement-archive replacement-standalone
 dqrls-vs-r:
 	OPENBLAS_NUM_THREADS=1 $(PYTHON) scripts/with_profile_r.py --profile $(PROFILE_JSON) \
 	    scripts/make_dqrls_cases.R $(DQRLS_CASES)
@@ -448,6 +450,33 @@ replacement-build:
 	$(PYTHON) scripts/with_profile_r.py --profile $(PROFILE_JSON) --r-cmd \
 	    R CMD INSTALL --library=$(REPLACEMENT_LIB) r/ANCOMBC
 
+# S20: the distributable archive. `replacement-archive` stages the package with its
+# Rust sources, Cargo.lock and vendored crates (scripts/stage_rust_sources.sh) and
+# runs R CMD build. `replacement-standalone` installs that archive outside the
+# checkout, offline and with an empty CARGO_HOME, into a fresh timestamped library
+# (never reused, so nothing is deleted), and fails if cargo fetched any crate.
+ARCHIVE_DIR ?= $(CURDIR)/target/r-archive
+ifndef STANDALONE_DIR
+STANDALONE_DIR := $(CURDIR)/target/r-standalone/$(shell date +%Y%m%dT%H%M%S)
+endif
+R_CMD_ARGV = $(shell $(PYTHON) -c "import json,shlex;print(shlex.join(json.load(open('$(PROFILE_JSON)'))['runtime']['r_cmd_argv']))")
+CARGO_BIN_DIR = $(dir $(shell rustup which cargo 2>/dev/null || command -v cargo))
+
+replacement-archive:
+	scripts/stage_rust_sources.sh $(ARCHIVE_DIR) $(R_CMD_ARGV)
+	sha256sum $(ARCHIVE_DIR)/ANCOMBC_*.tar.gz
+
+replacement-standalone: replacement-archive
+	mkdir -p $(STANDALONE_DIR)/lib $(STANDALONE_DIR)/cargo-home $(STANDALONE_DIR)/work
+	cp $(ARCHIVE_DIR)/ANCOMBC_*.tar.gz $(STANDALONE_DIR)/work/
+	cd $(STANDALONE_DIR)/work && env -u R_LIBS -u R_LIBS_USER \
+	    CARGO_HOME=$(STANDALONE_DIR)/cargo-home CARGO_NET_OFFLINE=true \
+	    PATH=$(CARGO_BIN_DIR):$$PATH \
+	    $(R_CMD_ARGV) CMD INSTALL --library=$(STANDALONE_DIR)/lib ANCOMBC_*.tar.gz
+	@test -z "$$(find $(STANDALONE_DIR)/cargo-home -name '*.crate')" \
+	    || { echo "standalone install fetched crates from a registry"; exit 1; }
+	@echo "standalone library: $(STANDALONE_DIR)/lib"
+
 replacement-check:
 	$(PYTHON) scripts/with_profile_r.py --profile $(PROFILE_JSON) \
 	    scripts/check_replacement.R \
@@ -473,6 +502,51 @@ exact:
 	    --observed-out validation/exact/observed.json \
 	    $(if $(OUT),--out $(OUT),) \
 	    --json-out $(or $(JSON_OUT),validation/exact/two_arm.json)
+
+# Trend tests with real contrast matrices (S13): regenerate the manifest and inputs
+# (deterministic; the committed inputs must come back unchanged), then run both arms.
+exact-trend:
+	$(PYTHON) scripts/make_trend_cases.py
+	R_LIBS_USER=$(R_LIBS_USER) $(RSCRIPT) --vanilla scripts/make_exact_inputs.R \
+	    --spec validation/exact/fixtures_trend.json \
+	    --out-dir validation/exact/inputs_trend \
+	    --index validation/exact/inputs_trend/built.json
+	$(PYTHON) scripts/run_exact.py --profile $(PROFILE_JSON) \
+	    --input-index validation/exact/inputs_trend/built.json \
+	    --repeats $(or $(REPEATS),2) \
+	    $(if $(OUT),--out $(OUT),) \
+	    --json-out $(or $(JSON_OUT),validation/exact/two_arm_trend.json)
+
+# S15/S16: package-vs-package benchmarks. Each dataset's config becomes ONE
+# argument object both arms load (scripts/make_bench_cases.py, then the exact input
+# builder); scripts/bench_pkg.py times both installed packages under the exact
+# harness's launch, checks every run's result digest, and scores a ratio only for
+# a valid case. BENCH_CASES selects cases (default: all built); inputs are rebuilt,
+# not committed (bm5 alone is 10^8 cells).
+BENCH_CASES ?=
+bench-cases:
+	$(PYTHON) scripts/make_bench_cases.py
+
+bench-inputs: bench-cases
+	$(PYTHON) scripts/with_profile_r.py --profile $(PROFILE_JSON) \
+	    scripts/make_exact_inputs.R --spec benchmarks/package/fixtures_bench.json \
+	    --out-dir benchmarks/package/inputs --index benchmarks/package/inputs/built.json \
+	    $(if $(BENCH_CASES),--only $(BENCH_CASES),)
+
+# The driver's own negative checks (judge + synthetic process-tree sampler), then a
+# small paired smoke campaign. Needs `make bench-inputs` (it does not rebuild a
+# subset: --only rewrites built.json with just those cases).
+bench-validate:
+	$(PYTHON) scripts/bench_pkg.py --selftest
+	@test -f benchmarks/package/inputs/built.json || { echo "run make bench-inputs first"; exit 1; }
+	$(PYTHON) scripts/bench_pkg.py --profile $(PROFILE_JSON) \
+	    --cases bm1-w1,bm1-defaults,bm2-w1,bm2-w8 --repeats 2 --warmups 1 --label smoke
+
+bench-campaign:
+	$(PYTHON) scripts/bench_pkg.py --profile $(PROFILE_JSON) \
+	    $(if $(BENCH_CASES),--cases $(BENCH_CASES),) \
+	    --repeats $(or $(REPEATS),3) --warmups $(or $(WARMUPS),1) \
+	    $(if $(LABEL),--label $(LABEL),)
 
 # The 25-case `small` set, as its own campaign with its own observed file. Used as
 # the quick regression after a task that touched the installed package; the full
@@ -537,6 +611,78 @@ fit-stages:
 	$(PYTHON) scripts/with_profile_r.py --profile $(PROFILE_JSON) \
 	    --set-env R_LIBS=$(REPLACEMENT_LIB) \
 	    scripts/check_fit_stages.R
+
+# S09: the iterative MLE, iteration by iteration, against the pinned source.
+mle-trace:
+	$(PYTHON) scripts/with_profile_r.py --profile $(PROFILE_JSON) \
+	    --set-env R_LIBS=$(REPLACEMENT_LIB) \
+	    scripts/check_mle_trace.R
+
+# S10: the sandwich variance against the pinned `.sandwich_vcov`.
+sandwich-check:
+	$(PYTHON) scripts/with_profile_r.py --profile $(PROFILE_JSON) \
+	    --set-env R_LIBS=$(REPLACEMENT_LIB) \
+	    scripts/check_sandwich.R
+
+# S11: the E-M bias estimate against the pinned `.bias_em` (real nloptr).
+bias-em-check:
+	$(PYTHON) scripts/with_profile_r.py --profile $(PROFILE_JSON) \
+	    --set-env R_LIBS=$(REPLACEMENT_LIB) \
+	    scripts/check_bias_em.R
+
+# The Rust sampling fractions and the sanity-check fast path against the original code.
+theta-hat-check:
+	$(PYTHON) scripts/with_profile_r.py --profile $(PROFILE_JSON) \
+	    --set-env R_LIBS=$(REPLACEMENT_LIB) \
+	    scripts/check_theta_hat.R
+
+# S12 (part): post-E-M arithmetic and p.adjust against the pinned statements / stats::p.adjust.
+post-em-check:
+	$(PYTHON) scripts/with_profile_r.py --profile $(PROFILE_JSON) \
+	    --set-env R_LIBS=$(REPLACEMENT_LIB) \
+	    scripts/check_post_em.R
+
+# S12: R's nmath distribution functions (pt, pf, pbeta / TOMS 708), transcribed
+# into ancombc2-stats::rmath, against the profile's R on ~7.6M points, bit for bit.
+RMATH_CASES ?= $(CURDIR)/target/rmath_cases.bin
+.PHONY: rmath-check
+rmath-check:
+	mkdir -p $(dir $(RMATH_CASES))
+	$(PYTHON) scripts/with_profile_r.py --profile $(PROFILE_JSON) \
+	    scripts/gen_rmath_cases.R $(RMATH_CASES) 200000
+	$(CARGO) run --release -p ancombc2-stats --example rmath_check -- $(RMATH_CASES)
+
+# R's RNG (Mersenne-Twister, L'Ecuyer-CMRG, inversion normals, exp_rand, rgamma,
+# rchisq, rt) replayed by the Rust port: every draw's bits and the final .Random.seed.
+RNG_CASES ?= $(CURDIR)/target/rng_cases.txt
+.PHONY: rng-check
+rng-check:
+	mkdir -p $(dir $(RNG_CASES))
+	$(PYTHON) scripts/with_profile_r.py --profile $(PROFILE_JSON) \
+	    scripts/gen_rng_cases.R $(RNG_CASES)
+	$(CARGO) run --release -p ancombc2-stats --example rng_check -- $(RNG_CASES)
+
+# p.adjust with an explicit, fractional n (the mdFDR adjustment), Rust vs R.
+.PHONY: padjust-n-check
+padjust-n-check:
+	$(PYTHON) scripts/with_profile_r.py --profile $(PROFILE_JSON) \
+	    --set-env R_LIBS=$(REPLACEMENT_LIB) \
+	    scripts/check_padjust_n.R
+
+# R's %*%, MASS::ginv, chol, chol2inv computed by Rust on R's own BLAS/LAPACK.
+.PHONY: native-linalg-check
+native-linalg-check:
+	$(PYTHON) scripts/with_profile_r.py --profile $(PROFILE_JSON) \
+	    --set-env R_LIBS=$(REPLACEMENT_LIB) \
+	    scripts/check_native_linalg.R
+
+# Each Rust-backed stage vs the package's own retained R code (backend off vs on),
+# byte for byte, with proof that Rust ran.
+.PHONY: stage-diff-check
+stage-diff-check:
+	$(PYTHON) scripts/with_profile_r.py --profile $(PROFILE_JSON) \
+	    --set-env R_LIBS=$(REPLACEMENT_LIB) \
+	    scripts/check_stages_vs_r.R
 
 # The bridge's own Rust-side checks, which need no R at all.
 r-bridge-rust-tests:

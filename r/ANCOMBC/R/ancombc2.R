@@ -812,6 +812,9 @@ ancombc2 = function(data, taxa_are_rows = TRUE,
 .ancombc2_sens_fit = function(data, samp_frac, meta_data, fix_formula, fix_eff,
                               pseudo, group, group_eff,
                               pairwise, global, p_fun) {
+    rust_ss = .rust_sens_fit(data, samp_frac, meta_data, fix_formula, fix_eff, pseudo,
+                             group, group_eff, pairwise, global)  # replacement: see rust_dispatch.R
+    if (!is.null(rust_ss)) return(rust_ss)
     O = as.matrix(data)
     O[O == 0] = pseudo
     o = log(O)

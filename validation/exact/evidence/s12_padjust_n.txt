@@ -1,0 +1,5 @@
+python3 scripts/with_profile_r.py --profile validation/exact/profiles/linux-r453-openblas.json \
+    --set-env R_LIBS=/scratch/mdra00001/ancom-bc2-rust/.rlib/replacement \
+    scripts/check_padjust_n.R
+P.ADJUST(n): 19857 identical, 79 Rust declined (R succeeded), 64 R failed, 0 MISMATCH
+exit 0

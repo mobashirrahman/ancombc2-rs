@@ -1,3 +1,8 @@
+//! **Provenance.** Statement-for-statement transcription of R 4.5.3
+//! (`src/appl/dqrdc2.f`, `dqrsl.f`, `dqrls.f`; `src/extra/blas/blas2.f90`), which is
+//! GPL-2.0-or-later, (C) R Core Team. See `NOTICE.md` -- the licence of this file is an
+//! open maintainer decision.
+//!
 //! A transcription of R's `Cdqrls` path: `dqrdc2` + `dqrsl` + `dqrls`.
 //!
 //! `stats::lm.fit` is not a LAPACK call. It is
@@ -254,6 +259,8 @@ pub struct DqrlsFit {
     /// 0-based: `pivot[j]` is the original column now in position `j`.
     pub pivot: Vec<usize>,
     pub rank: usize,
+    /// The packed QR (`n x p`, column-major): `lm`'s `qr$qr`.
+    pub qr: Vec<f64>,
 }
 
 /// R's `dqrdc2`. `x` is `n x p` column-major and is overwritten by the packed QR.
@@ -488,6 +495,7 @@ pub fn dqrls<B: Blas>(x: Vec<f64>, n: usize, p: usize, y: &[f64], tol: f64) -> D
         qraux,
         pivot: jpvt,
         rank: k,
+        qr: xx,
     }
 }
 
@@ -526,6 +534,13 @@ pub fn dqrls_multi_selected(
     ys: &[&[f64]],
     tol: f64,
 ) -> DqrlsMulti {
+    // Inside R the host BLAS is installed (crate::matrix::native): R's own
+    // dqrdc2/dqrsl call exactly these ddot/daxpy/dnrm2, so using them is exact by
+    // construction and runs at the host BLAS's speed. The software emulations below
+    // remain for processes without R (the CLI) and as the calibrated fallback.
+    if crate::matrix::native::native().is_some() {
+        return dqrls_multi::<crate::matrix::native::NativeBlas>(x, n, p, ys, tol);
+    }
     match blas_kind() {
         #[cfg(target_arch = "x86_64")]
         BlasKind::OpenBlasHaswell => dqrls_multi::<OpenBlasHaswell<false>>(x, n, p, ys, tol),

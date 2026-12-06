@@ -1,0 +1,2771 @@
+{
+  "schema": "ancombc2-exact-input-index/1",
+  "spec": "validation/exact/fixtures_generated.json",
+  "out_dir": "validation/exact/inputs_generated",
+  "profile": "linux-r453-openblas",
+  "builder": "scripts/make_exact_inputs.R",
+  "hashed_by": "scripts/check_exact_inputs.py (this file carries no digests, ",
+  "hashing_note": "because R has no base sha256 and two implementations of ",
+  "cases": [
+    {
+      "id": "gen-001",
+      "input": "validation/exact/inputs_generated/gen-001.rds",
+      "input_bytes": 1308,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "2group", "cont1", "nosens", "zero0"],
+      "source": {
+        "dir": "validation/exact/generated-src/g001",
+        "counts": "validation/exact/generated-src/g001/counts.tsv",
+        "meta": "validation/exact/generated-src/g001/meta.tsv",
+        "config": null
+      },
+      "n_tax": 12,
+      "n_samp": 18,
+      "overrides": ["p_adj_method=hochberg", "pseudo_sens=FALSE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-002",
+      "input": "validation/exact/inputs_generated/gen-002.rds",
+      "input_bytes": 12526,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "2group", "cont2", "nosens", "zero50"],
+      "source": {
+        "dir": "validation/exact/generated-src/g002",
+        "counts": "validation/exact/generated-src/g002/counts.tsv",
+        "meta": "validation/exact/generated-src/g002/meta.tsv",
+        "config": null
+      },
+      "n_tax": 300,
+      "n_samp": 36,
+      "overrides": ["p_adj_method=hommel", "pseudo_sens=FALSE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-003",
+      "input": "validation/exact/inputs_generated/gen-003.rds",
+      "input_bytes": 10177,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "3group", "cont1", "nosens", "zero30"],
+      "source": {
+        "dir": "validation/exact/generated-src/g003",
+        "counts": "validation/exact/generated-src/g003/counts.tsv",
+        "meta": "validation/exact/generated-src/g003/meta.tsv",
+        "config": null
+      },
+      "n_tax": 300,
+      "n_samp": 24,
+      "overrides": ["p_adj_method=bonferroni", "pseudo_sens=FALSE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-004",
+      "input": "validation/exact/inputs_generated/gen-004.rds",
+      "input_bytes": 1658,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "3group", "cont1", "sens", "zero0"],
+      "source": {
+        "dir": "validation/exact/generated-src/g004",
+        "counts": "validation/exact/generated-src/g004/counts.tsv",
+        "meta": "validation/exact/generated-src/g004/meta.tsv",
+        "config": null
+      },
+      "n_tax": 40,
+      "n_samp": 12,
+      "overrides": "p_adj_method=BH",
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-005",
+      "input": "validation/exact/inputs_generated/gen-005.rds",
+      "input_bytes": 6389,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "2group", "cont1", "nosens", "zero0"],
+      "source": {
+        "dir": "validation/exact/generated-src/g005",
+        "counts": "validation/exact/generated-src/g005/counts.tsv",
+        "meta": "validation/exact/generated-src/g005/meta.tsv",
+        "config": null
+      },
+      "n_tax": 150,
+      "n_samp": 24,
+      "overrides": ["p_adj_method=BY", "pseudo_sens=FALSE", "pseudo=0.5"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-006",
+      "input": "validation/exact/inputs_generated/gen-006.rds",
+      "input_bytes": 3876,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "2group", "cont1", "nosens", "zero0"],
+      "source": {
+        "dir": "validation/exact/generated-src/g006",
+        "counts": "validation/exact/generated-src/g006/counts.tsv",
+        "meta": "validation/exact/generated-src/g006/meta.tsv",
+        "config": null
+      },
+      "n_tax": 80,
+      "n_samp": 24,
+      "overrides": ["p_adj_method=none", "pseudo_sens=FALSE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-007",
+      "input": "validation/exact/inputs_generated/gen-007.rds",
+      "input_bytes": 7036,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "2group", "cont2", "nosens", "zero50"],
+      "source": {
+        "dir": "validation/exact/generated-src/g007",
+        "counts": "validation/exact/generated-src/g007/counts.tsv",
+        "meta": "validation/exact/generated-src/g007/meta.tsv",
+        "config": null
+      },
+      "n_tax": 300,
+      "n_samp": 18,
+      "overrides": ["p_adj_method=holm", "pseudo_sens=FALSE", "prv_cut=0.2"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-008",
+      "input": "validation/exact/inputs_generated/gen-008.rds",
+      "input_bytes": 26261,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "3group", "cont1", "sens", "zero0"],
+      "source": {
+        "dir": "validation/exact/generated-src/g008",
+        "counts": "validation/exact/generated-src/g008/counts.tsv",
+        "meta": "validation/exact/generated-src/g008/meta.tsv",
+        "config": null
+      },
+      "n_tax": 300,
+      "n_samp": 60,
+      "overrides": "p_adj_method=hochberg",
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-009",
+      "input": "validation/exact/inputs_generated/gen-009.rds",
+      "input_bytes": 5254,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "3group", "cont1", "nosens", "zero10"],
+      "source": {
+        "dir": "validation/exact/generated-src/g009",
+        "counts": "validation/exact/generated-src/g009/counts.tsv",
+        "meta": "validation/exact/generated-src/g009/meta.tsv",
+        "config": null
+      },
+      "n_tax": 80,
+      "n_samp": 36,
+      "overrides": ["p_adj_method=hommel", "pseudo_sens=FALSE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-010",
+      "input": "validation/exact/inputs_generated/gen-010.rds",
+      "input_bytes": 26232,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "2group", "cont1", "nosens", "zero0"],
+      "source": {
+        "dir": "validation/exact/generated-src/g010",
+        "counts": "validation/exact/generated-src/g010/counts.tsv",
+        "meta": "validation/exact/generated-src/g010/meta.tsv",
+        "config": null
+      },
+      "n_tax": 300,
+      "n_samp": 60,
+      "overrides": ["p_adj_method=bonferroni", "pseudo_sens=FALSE", "pseudo=0.5"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-011",
+      "input": "validation/exact/inputs_generated/gen-011.rds",
+      "input_bytes": 4570,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "4group", "cont2", "nosens", "zero50"],
+      "source": {
+        "dir": "validation/exact/generated-src/g011",
+        "counts": "validation/exact/generated-src/g011/counts.tsv",
+        "meta": "validation/exact/generated-src/g011/meta.tsv",
+        "config": null
+      },
+      "n_tax": 80,
+      "n_samp": 36,
+      "overrides": ["p_adj_method=BH", "pseudo_sens=FALSE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-012",
+      "input": "validation/exact/inputs_generated/gen-012.rds",
+      "input_bytes": 1280,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "3group", "cont1", "sens", "zero0"],
+      "source": {
+        "dir": "validation/exact/generated-src/g012",
+        "counts": "validation/exact/generated-src/g012/counts.tsv",
+        "meta": "validation/exact/generated-src/g012/meta.tsv",
+        "config": null
+      },
+      "n_tax": 20,
+      "n_samp": 12,
+      "overrides": "p_adj_method=BY",
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-013",
+      "input": "validation/exact/inputs_generated/gen-013.rds",
+      "input_bytes": 9157,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "2group", "cont2", "nosens", "zero0"],
+      "source": {
+        "dir": "validation/exact/generated-src/g013",
+        "counts": "validation/exact/generated-src/g013/counts.tsv",
+        "meta": "validation/exact/generated-src/g013/meta.tsv",
+        "config": null
+      },
+      "n_tax": 300,
+      "n_samp": 18,
+      "overrides": ["p_adj_method=none", "pseudo_sens=FALSE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-014",
+      "input": "validation/exact/inputs_generated/gen-014.rds",
+      "input_bytes": 3053,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "2group", "cont1", "nosens", "zero50"],
+      "source": {
+        "dir": "validation/exact/generated-src/g014",
+        "counts": "validation/exact/generated-src/g014/counts.tsv",
+        "meta": "validation/exact/generated-src/g014/meta.tsv",
+        "config": null
+      },
+      "n_tax": 80,
+      "n_samp": 24,
+      "overrides": ["p_adj_method=holm", "pseudo_sens=FALSE", "prv_cut=0.2"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-015",
+      "input": "validation/exact/inputs_generated/gen-015.rds",
+      "input_bytes": 6833,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "3group", "cont2", "nosens", "zero50"],
+      "source": {
+        "dir": "validation/exact/generated-src/g015",
+        "counts": "validation/exact/generated-src/g015/counts.tsv",
+        "meta": "validation/exact/generated-src/g015/meta.tsv",
+        "config": null
+      },
+      "n_tax": 80,
+      "n_samp": 60,
+      "overrides": ["p_adj_method=hochberg", "pseudo_sens=FALSE", "pseudo=0.5"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-016",
+      "input": "validation/exact/inputs_generated/gen-016.rds",
+      "input_bytes": 2781,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "2group", "cont2", "sens", "zero50"],
+      "source": {
+        "dir": "validation/exact/generated-src/g016",
+        "counts": "validation/exact/generated-src/g016/counts.tsv",
+        "meta": "validation/exact/generated-src/g016/meta.tsv",
+        "config": null
+      },
+      "n_tax": 80,
+      "n_samp": 18,
+      "overrides": "p_adj_method=hommel",
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-017",
+      "input": "validation/exact/inputs_generated/gen-017.rds",
+      "input_bytes": 3057,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "2group", "cont1", "nosens", "zero10"],
+      "source": {
+        "dir": "validation/exact/generated-src/g017",
+        "counts": "validation/exact/generated-src/g017/counts.tsv",
+        "meta": "validation/exact/generated-src/g017/meta.tsv",
+        "config": null
+      },
+      "n_tax": 12,
+      "n_samp": 80,
+      "overrides": ["p_adj_method=bonferroni", "pseudo_sens=FALSE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-018",
+      "input": "validation/exact/inputs_generated/gen-018.rds",
+      "input_bytes": 8005,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "3group", "cont1", "nosens", "zero10"],
+      "source": {
+        "dir": "validation/exact/generated-src/g018",
+        "counts": "validation/exact/generated-src/g018/counts.tsv",
+        "meta": "validation/exact/generated-src/g018/meta.tsv",
+        "config": null
+      },
+      "n_tax": 80,
+      "n_samp": 60,
+      "overrides": ["p_adj_method=BH", "pseudo_sens=FALSE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-019",
+      "input": "validation/exact/inputs_generated/gen-019.rds",
+      "input_bytes": 2275,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "2group", "cont1", "nosens", "zero10"],
+      "source": {
+        "dir": "validation/exact/generated-src/g019",
+        "counts": "validation/exact/generated-src/g019/counts.tsv",
+        "meta": "validation/exact/generated-src/g019/meta.tsv",
+        "config": null
+      },
+      "n_tax": 20,
+      "n_samp": 36,
+      "overrides": ["p_adj_method=BY", "pseudo_sens=FALSE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-020",
+      "input": "validation/exact/inputs_generated/gen-020.rds",
+      "input_bytes": 8613,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "2group", "cont1", "sens", "zero0"],
+      "source": {
+        "dir": "validation/exact/generated-src/g020",
+        "counts": "validation/exact/generated-src/g020/counts.tsv",
+        "meta": "validation/exact/generated-src/g020/meta.tsv",
+        "config": null
+      },
+      "n_tax": 150,
+      "n_samp": 36,
+      "overrides": ["p_adj_method=none", "pseudo=0.5"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-021",
+      "input": "validation/exact/inputs_generated/gen-021.rds",
+      "input_bytes": 12089,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "2group", "cont1", "nosens", "zero30"],
+      "source": {
+        "dir": "validation/exact/generated-src/g021",
+        "counts": "validation/exact/generated-src/g021/counts.tsv",
+        "meta": "validation/exact/generated-src/g021/meta.tsv",
+        "config": null
+      },
+      "n_tax": 150,
+      "n_samp": 60,
+      "overrides": ["p_adj_method=holm", "pseudo_sens=FALSE", "prv_cut=0.2"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-022",
+      "input": "validation/exact/inputs_generated/gen-022.rds",
+      "input_bytes": 1842,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "4group", "cont2", "nosens", "zero0"],
+      "source": {
+        "dir": "validation/exact/generated-src/g022",
+        "counts": "validation/exact/generated-src/g022/counts.tsv",
+        "meta": "validation/exact/generated-src/g022/meta.tsv",
+        "config": null
+      },
+      "n_tax": 40,
+      "n_samp": 12,
+      "overrides": ["p_adj_method=hochberg", "pseudo_sens=FALSE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-023",
+      "input": "validation/exact/inputs_generated/gen-023.rds",
+      "input_bytes": 10696,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "2group", "cont2", "nosens", "zero50"],
+      "source": {
+        "dir": "validation/exact/generated-src/g023",
+        "counts": "validation/exact/generated-src/g023/counts.tsv",
+        "meta": "validation/exact/generated-src/g023/meta.tsv",
+        "config": null
+      },
+      "n_tax": 150,
+      "n_samp": 60,
+      "overrides": ["p_adj_method=hommel", "pseudo_sens=FALSE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-024",
+      "input": "validation/exact/inputs_generated/gen-024.rds",
+      "input_bytes": 2956,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "4group", "cont1", "sens", "zero10"],
+      "source": {
+        "dir": "validation/exact/generated-src/g024",
+        "counts": "validation/exact/generated-src/g024/counts.tsv",
+        "meta": "validation/exact/generated-src/g024/meta.tsv",
+        "config": null
+      },
+      "n_tax": 80,
+      "n_samp": 16,
+      "overrides": "p_adj_method=bonferroni",
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-025",
+      "input": "validation/exact/inputs_generated/gen-025.rds",
+      "input_bytes": 4187,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "2group", "cont2", "nosens", "zero50"],
+      "source": {
+        "dir": "validation/exact/generated-src/g025",
+        "counts": "validation/exact/generated-src/g025/counts.tsv",
+        "meta": "validation/exact/generated-src/g025/meta.tsv",
+        "config": null
+      },
+      "n_tax": 150,
+      "n_samp": 18,
+      "overrides": ["p_adj_method=BH", "pseudo_sens=FALSE", "pseudo=0.5"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-026",
+      "input": "validation/exact/inputs_generated/gen-026.rds",
+      "input_bytes": 3725,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "2group", "cont1", "nosens", "zero0"],
+      "source": {
+        "dir": "validation/exact/generated-src/g026",
+        "counts": "validation/exact/generated-src/g026/counts.tsv",
+        "meta": "validation/exact/generated-src/g026/meta.tsv",
+        "config": null
+      },
+      "n_tax": 150,
+      "n_samp": 12,
+      "overrides": ["p_adj_method=BY", "pseudo_sens=FALSE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-027",
+      "input": "validation/exact/inputs_generated/gen-027.rds",
+      "input_bytes": 4765,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "2group", "cont1", "nosens", "zero30"],
+      "source": {
+        "dir": "validation/exact/generated-src/g027",
+        "counts": "validation/exact/generated-src/g027/counts.tsv",
+        "meta": "validation/exact/generated-src/g027/meta.tsv",
+        "config": null
+      },
+      "n_tax": 80,
+      "n_samp": 36,
+      "overrides": ["p_adj_method=none", "pseudo_sens=FALSE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-028",
+      "input": "validation/exact/inputs_generated/gen-028.rds",
+      "input_bytes": 11643,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "2group", "cont1", "sens", "zero0"],
+      "source": {
+        "dir": "validation/exact/generated-src/g028",
+        "counts": "validation/exact/generated-src/g028/counts.tsv",
+        "meta": "validation/exact/generated-src/g028/meta.tsv",
+        "config": null
+      },
+      "n_tax": 300,
+      "n_samp": 24,
+      "overrides": ["p_adj_method=holm", "prv_cut=0.2"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-029",
+      "input": "validation/exact/inputs_generated/gen-029.rds",
+      "input_bytes": 3688,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "2group", "cont1", "nosens", "zero10"],
+      "source": {
+        "dir": "validation/exact/generated-src/g029",
+        "counts": "validation/exact/generated-src/g029/counts.tsv",
+        "meta": "validation/exact/generated-src/g029/meta.tsv",
+        "config": null
+      },
+      "n_tax": 20,
+      "n_samp": 80,
+      "overrides": ["p_adj_method=hochberg", "pseudo_sens=FALSE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-030",
+      "input": "validation/exact/inputs_generated/gen-030.rds",
+      "input_bytes": 13017,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "3group", "cont2", "nosens", "zero30"],
+      "source": {
+        "dir": "validation/exact/generated-src/g030",
+        "counts": "validation/exact/generated-src/g030/counts.tsv",
+        "meta": "validation/exact/generated-src/g030/meta.tsv",
+        "config": null
+      },
+      "n_tax": 150,
+      "n_samp": 60,
+      "overrides": ["p_adj_method=hommel", "pseudo_sens=FALSE", "pseudo=0.5"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-031",
+      "input": "validation/exact/inputs_generated/gen-031.rds",
+      "input_bytes": 1464,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "2group", "cont1", "nosens", "zero30"],
+      "source": {
+        "dir": "validation/exact/generated-src/g031",
+        "counts": "validation/exact/generated-src/g031/counts.tsv",
+        "meta": "validation/exact/generated-src/g031/meta.tsv",
+        "config": null
+      },
+      "n_tax": 12,
+      "n_samp": 24,
+      "overrides": ["p_adj_method=bonferroni", "pseudo_sens=FALSE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-032",
+      "input": "validation/exact/inputs_generated/gen-032.rds",
+      "input_bytes": 2242,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "2group", "cont2", "sens", "zero10"],
+      "source": {
+        "dir": "validation/exact/generated-src/g032",
+        "counts": "validation/exact/generated-src/g032/counts.tsv",
+        "meta": "validation/exact/generated-src/g032/meta.tsv",
+        "config": null
+      },
+      "n_tax": 40,
+      "n_samp": 18,
+      "overrides": "p_adj_method=BH",
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-033",
+      "input": "validation/exact/inputs_generated/gen-033.rds",
+      "input_bytes": 4913,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "2group", "cont1", "nosens", "zero10"],
+      "source": {
+        "dir": "validation/exact/generated-src/g033",
+        "counts": "validation/exact/generated-src/g033/counts.tsv",
+        "meta": "validation/exact/generated-src/g033/meta.tsv",
+        "config": null
+      },
+      "n_tax": 150,
+      "n_samp": 18,
+      "overrides": ["p_adj_method=BY", "pseudo_sens=FALSE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-034",
+      "input": "validation/exact/inputs_generated/gen-034.rds",
+      "input_bytes": 3485,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "4group", "cont2", "nosens", "zero50"],
+      "source": {
+        "dir": "validation/exact/generated-src/g034",
+        "counts": "validation/exact/generated-src/g034/counts.tsv",
+        "meta": "validation/exact/generated-src/g034/meta.tsv",
+        "config": null
+      },
+      "n_tax": 80,
+      "n_samp": 24,
+      "overrides": ["p_adj_method=none", "pseudo_sens=FALSE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-035",
+      "input": "validation/exact/inputs_generated/gen-035.rds",
+      "input_bytes": 8014,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "4group", "cont1", "nosens", "zero50"],
+      "source": {
+        "dir": "validation/exact/generated-src/g035",
+        "counts": "validation/exact/generated-src/g035/counts.tsv",
+        "meta": "validation/exact/generated-src/g035/meta.tsv",
+        "config": null
+      },
+      "n_tax": 80,
+      "n_samp": 80,
+      "overrides": ["p_adj_method=holm", "pseudo_sens=FALSE", "pseudo=0.5", "prv_cut=0.2"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-036",
+      "input": "validation/exact/inputs_generated/gen-036.rds",
+      "input_bytes": 1167,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "3group", "cont2", "sens", "zero50"],
+      "source": {
+        "dir": "validation/exact/generated-src/g036",
+        "counts": "validation/exact/generated-src/g036/counts.tsv",
+        "meta": "validation/exact/generated-src/g036/meta.tsv",
+        "config": null
+      },
+      "n_tax": 12,
+      "n_samp": 12,
+      "overrides": "p_adj_method=hochberg",
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-037",
+      "input": "validation/exact/inputs_generated/gen-037.rds",
+      "input_bytes": 1794,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "2group", "cont1", "nosens", "zero10"],
+      "source": {
+        "dir": "validation/exact/generated-src/g037",
+        "counts": "validation/exact/generated-src/g037/counts.tsv",
+        "meta": "validation/exact/generated-src/g037/meta.tsv",
+        "config": null
+      },
+      "n_tax": 12,
+      "n_samp": 36,
+      "overrides": ["p_adj_method=hommel", "pseudo_sens=FALSE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-038",
+      "input": "validation/exact/inputs_generated/gen-038.rds",
+      "input_bytes": 1111,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "4group", "cont1", "nosens", "zero30"],
+      "source": {
+        "dir": "validation/exact/generated-src/g038",
+        "counts": "validation/exact/generated-src/g038/counts.tsv",
+        "meta": "validation/exact/generated-src/g038/meta.tsv",
+        "config": null
+      },
+      "n_tax": 12,
+      "n_samp": 12,
+      "overrides": ["p_adj_method=bonferroni", "pseudo_sens=FALSE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-039",
+      "input": "validation/exact/inputs_generated/gen-039.rds",
+      "input_bytes": 5855,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "3group", "cont2", "nosens", "zero30"],
+      "source": {
+        "dir": "validation/exact/generated-src/g039",
+        "counts": "validation/exact/generated-src/g039/counts.tsv",
+        "meta": "validation/exact/generated-src/g039/meta.tsv",
+        "config": null
+      },
+      "n_tax": 150,
+      "n_samp": 24,
+      "overrides": ["p_adj_method=BH", "pseudo_sens=FALSE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-040",
+      "input": "validation/exact/inputs_generated/gen-040.rds",
+      "input_bytes": 3036,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "2group", "cont1", "sens", "zero10"],
+      "source": {
+        "dir": "validation/exact/generated-src/g040",
+        "counts": "validation/exact/generated-src/g040/counts.tsv",
+        "meta": "validation/exact/generated-src/g040/meta.tsv",
+        "config": null
+      },
+      "n_tax": 12,
+      "n_samp": 80,
+      "overrides": ["p_adj_method=BY", "pseudo=0.5"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-041",
+      "input": "validation/exact/inputs_generated/gen-041.rds",
+      "input_bytes": 4838,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "4group", "cont1", "nosens", "zero30"],
+      "source": {
+        "dir": "validation/exact/generated-src/g041",
+        "counts": "validation/exact/generated-src/g041/counts.tsv",
+        "meta": "validation/exact/generated-src/g041/meta.tsv",
+        "config": null
+      },
+      "n_tax": 80,
+      "n_samp": 36,
+      "overrides": ["p_adj_method=none", "pseudo_sens=FALSE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-042",
+      "input": "validation/exact/inputs_generated/gen-042.rds",
+      "input_bytes": 1578,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "2group", "cont1", "nosens", "zero30"],
+      "source": {
+        "dir": "validation/exact/generated-src/g042",
+        "counts": "validation/exact/generated-src/g042/counts.tsv",
+        "meta": "validation/exact/generated-src/g042/meta.tsv",
+        "config": null
+      },
+      "n_tax": 40,
+      "n_samp": 12,
+      "overrides": ["p_adj_method=holm", "pseudo_sens=FALSE", "prv_cut=0.2"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-043",
+      "input": "validation/exact/inputs_generated/gen-043.rds",
+      "input_bytes": 11420,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "2group", "cont2", "nosens", "zero0"],
+      "source": {
+        "dir": "validation/exact/generated-src/g043",
+        "counts": "validation/exact/generated-src/g043/counts.tsv",
+        "meta": "validation/exact/generated-src/g043/meta.tsv",
+        "config": null
+      },
+      "n_tax": 300,
+      "n_samp": 24,
+      "overrides": ["p_adj_method=hochberg", "pseudo_sens=FALSE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-044",
+      "input": "validation/exact/inputs_generated/gen-044.rds",
+      "input_bytes": 2446,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "2group", "cont1", "sens", "zero0"],
+      "source": {
+        "dir": "validation/exact/generated-src/g044",
+        "counts": "validation/exact/generated-src/g044/counts.tsv",
+        "meta": "validation/exact/generated-src/g044/meta.tsv",
+        "config": null
+      },
+      "n_tax": 80,
+      "n_samp": 12,
+      "overrides": "p_adj_method=hommel",
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-045",
+      "input": "validation/exact/inputs_generated/gen-045.rds",
+      "input_bytes": 5716,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "2group", "cont2", "nosens", "zero0"],
+      "source": {
+        "dir": "validation/exact/generated-src/g045",
+        "counts": "validation/exact/generated-src/g045/counts.tsv",
+        "meta": "validation/exact/generated-src/g045/meta.tsv",
+        "config": null
+      },
+      "n_tax": 80,
+      "n_samp": 36,
+      "overrides": ["p_adj_method=bonferroni", "pseudo_sens=FALSE", "pseudo=0.5"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-046",
+      "input": "validation/exact/inputs_generated/gen-046.rds",
+      "input_bytes": 3866,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "2group", "cont2", "nosens", "zero50"],
+      "source": {
+        "dir": "validation/exact/generated-src/g046",
+        "counts": "validation/exact/generated-src/g046/counts.tsv",
+        "meta": "validation/exact/generated-src/g046/meta.tsv",
+        "config": null
+      },
+      "n_tax": 20,
+      "n_samp": 80,
+      "overrides": ["p_adj_method=BH", "pseudo_sens=FALSE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-047",
+      "input": "validation/exact/inputs_generated/gen-047.rds",
+      "input_bytes": 2458,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "3group", "cont2", "nosens", "zero30"],
+      "source": {
+        "dir": "validation/exact/generated-src/g047",
+        "counts": "validation/exact/generated-src/g047/counts.tsv",
+        "meta": "validation/exact/generated-src/g047/meta.tsv",
+        "config": null
+      },
+      "n_tax": 20,
+      "n_samp": 36,
+      "overrides": ["p_adj_method=BY", "pseudo_sens=FALSE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-048",
+      "input": "validation/exact/inputs_generated/gen-048.rds",
+      "input_bytes": 2013,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "2group", "cont1", "sens", "zero50"],
+      "source": {
+        "dir": "validation/exact/generated-src/g048",
+        "counts": "validation/exact/generated-src/g048/counts.tsv",
+        "meta": "validation/exact/generated-src/g048/meta.tsv",
+        "config": null
+      },
+      "n_tax": 40,
+      "n_samp": 24,
+      "overrides": "p_adj_method=none",
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-049",
+      "input": "validation/exact/inputs_generated/gen-049.rds",
+      "input_bytes": 28537,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "3group", "cont1", "nosens", "zero30"],
+      "source": {
+        "dir": "validation/exact/generated-src/g049",
+        "counts": "validation/exact/generated-src/g049/counts.tsv",
+        "meta": "validation/exact/generated-src/g049/meta.tsv",
+        "config": null
+      },
+      "n_tax": 300,
+      "n_samp": 78,
+      "overrides": ["p_adj_method=holm", "pseudo_sens=FALSE", "prv_cut=0.2"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-050",
+      "input": "validation/exact/inputs_generated/gen-050.rds",
+      "input_bytes": 5600,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "2group", "cont2", "nosens", "zero50"],
+      "source": {
+        "dir": "validation/exact/generated-src/g050",
+        "counts": "validation/exact/generated-src/g050/counts.tsv",
+        "meta": "validation/exact/generated-src/g050/meta.tsv",
+        "config": null
+      },
+      "n_tax": 40,
+      "n_samp": 80,
+      "overrides": ["p_adj_method=hochberg", "pseudo_sens=FALSE", "pseudo=0.5"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-051",
+      "input": "validation/exact/inputs_generated/gen-051.rds",
+      "input_bytes": 6078,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "3group", "cont2", "nosens", "zero30"],
+      "source": {
+        "dir": "validation/exact/generated-src/g051",
+        "counts": "validation/exact/generated-src/g051/counts.tsv",
+        "meta": "validation/exact/generated-src/g051/meta.tsv",
+        "config": null
+      },
+      "n_tax": 150,
+      "n_samp": 24,
+      "overrides": ["p_adj_method=hommel", "pseudo_sens=FALSE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-052",
+      "input": "validation/exact/inputs_generated/gen-052.rds",
+      "input_bytes": 3522,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "3group", "cont1", "sens", "zero30"],
+      "source": {
+        "dir": "validation/exact/generated-src/g052",
+        "counts": "validation/exact/generated-src/g052/counts.tsv",
+        "meta": "validation/exact/generated-src/g052/meta.tsv",
+        "config": null
+      },
+      "n_tax": 150,
+      "n_samp": 12,
+      "overrides": "p_adj_method=bonferroni",
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-053",
+      "input": "validation/exact/inputs_generated/gen-053.rds",
+      "input_bytes": 33019,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "4group", "cont1", "nosens", "zero10"],
+      "source": {
+        "dir": "validation/exact/generated-src/g053",
+        "counts": "validation/exact/generated-src/g053/counts.tsv",
+        "meta": "validation/exact/generated-src/g053/meta.tsv",
+        "config": null
+      },
+      "n_tax": 300,
+      "n_samp": 80,
+      "overrides": ["p_adj_method=BH", "pseudo_sens=FALSE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-054",
+      "input": "validation/exact/inputs_generated/gen-054.rds",
+      "input_bytes": 3139,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "2group", "cont1", "nosens", "zero50"],
+      "source": {
+        "dir": "validation/exact/generated-src/g054",
+        "counts": "validation/exact/generated-src/g054/counts.tsv",
+        "meta": "validation/exact/generated-src/g054/meta.tsv",
+        "config": null
+      },
+      "n_tax": 80,
+      "n_samp": 24,
+      "overrides": ["p_adj_method=BY", "pseudo_sens=FALSE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-055",
+      "input": "validation/exact/inputs_generated/gen-055.rds",
+      "input_bytes": 5123,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "3group", "cont1", "nosens", "zero50"],
+      "source": {
+        "dir": "validation/exact/generated-src/g055",
+        "counts": "validation/exact/generated-src/g055/counts.tsv",
+        "meta": "validation/exact/generated-src/g055/meta.tsv",
+        "config": null
+      },
+      "n_tax": 300,
+      "n_samp": 12,
+      "overrides": ["p_adj_method=none", "pseudo_sens=FALSE", "pseudo=0.5"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-056",
+      "input": "validation/exact/inputs_generated/gen-056.rds",
+      "input_bytes": 5090,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "2group", "cont1", "sens", "zero0"],
+      "source": {
+        "dir": "validation/exact/generated-src/g056",
+        "counts": "validation/exact/generated-src/g056/counts.tsv",
+        "meta": "validation/exact/generated-src/g056/meta.tsv",
+        "config": null
+      },
+      "n_tax": 80,
+      "n_samp": 36,
+      "overrides": ["p_adj_method=holm", "prv_cut=0.2"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-057",
+      "input": "validation/exact/inputs_generated/gen-057.rds",
+      "input_bytes": 3232,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "3group", "cont1", "nosens", "zero0"],
+      "source": {
+        "dir": "validation/exact/generated-src/g057",
+        "counts": "validation/exact/generated-src/g057/counts.tsv",
+        "meta": "validation/exact/generated-src/g057/meta.tsv",
+        "config": null
+      },
+      "n_tax": 80,
+      "n_samp": 18,
+      "overrides": ["p_adj_method=hochberg", "pseudo_sens=FALSE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-058",
+      "input": "validation/exact/inputs_generated/gen-058.rds",
+      "input_bytes": 2114,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "4group", "cont2", "nosens", "zero10"],
+      "source": {
+        "dir": "validation/exact/generated-src/g058",
+        "counts": "validation/exact/generated-src/g058/counts.tsv",
+        "meta": "validation/exact/generated-src/g058/meta.tsv",
+        "config": null
+      },
+      "n_tax": 40,
+      "n_samp": 16,
+      "overrides": ["p_adj_method=hommel", "pseudo_sens=FALSE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-059",
+      "input": "validation/exact/inputs_generated/gen-059.rds",
+      "input_bytes": 3006,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "2group", "cont1", "nosens", "zero10"],
+      "source": {
+        "dir": "validation/exact/generated-src/g059",
+        "counts": "validation/exact/generated-src/g059/counts.tsv",
+        "meta": "validation/exact/generated-src/g059/meta.tsv",
+        "config": null
+      },
+      "n_tax": 12,
+      "n_samp": 80,
+      "overrides": ["p_adj_method=bonferroni", "pseudo_sens=FALSE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-060",
+      "input": "validation/exact/inputs_generated/gen-060.rds",
+      "input_bytes": 10316,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "4group", "cont1", "sens", "zero30"],
+      "source": {
+        "dir": "validation/exact/generated-src/g060",
+        "counts": "validation/exact/generated-src/g060/counts.tsv",
+        "meta": "validation/exact/generated-src/g060/meta.tsv",
+        "config": null
+      },
+      "n_tax": 300,
+      "n_samp": 24,
+      "overrides": ["p_adj_method=BH", "pseudo=0.5"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-061",
+      "input": "validation/exact/inputs_generated/gen-061.rds",
+      "input_bytes": 11397,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "2group", "cont1", "nosens", "zero10"],
+      "source": {
+        "dir": "validation/exact/generated-src/g061",
+        "counts": "validation/exact/generated-src/g061/counts.tsv",
+        "meta": "validation/exact/generated-src/g061/meta.tsv",
+        "config": null
+      },
+      "n_tax": 300,
+      "n_samp": 24,
+      "overrides": ["p_adj_method=BY", "pseudo_sens=FALSE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-062",
+      "input": "validation/exact/inputs_generated/gen-062.rds",
+      "input_bytes": 17498,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "3group", "cont1", "nosens", "zero0"],
+      "source": {
+        "dir": "validation/exact/generated-src/g062",
+        "counts": "validation/exact/generated-src/g062/counts.tsv",
+        "meta": "validation/exact/generated-src/g062/meta.tsv",
+        "config": null
+      },
+      "n_tax": 150,
+      "n_samp": 78,
+      "overrides": ["p_adj_method=none", "pseudo_sens=FALSE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-063",
+      "input": "validation/exact/inputs_generated/gen-063.rds",
+      "input_bytes": 3196,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "2group", "cont1", "nosens", "zero0"],
+      "source": {
+        "dir": "validation/exact/generated-src/g063",
+        "counts": "validation/exact/generated-src/g063/counts.tsv",
+        "meta": "validation/exact/generated-src/g063/meta.tsv",
+        "config": null
+      },
+      "n_tax": 80,
+      "n_samp": 18,
+      "overrides": ["p_adj_method=holm", "pseudo_sens=FALSE", "prv_cut=0.2"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-064",
+      "input": "validation/exact/inputs_generated/gen-064.rds",
+      "input_bytes": 26267,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "2group", "cont1", "sens", "zero0"],
+      "source": {
+        "dir": "validation/exact/generated-src/g064",
+        "counts": "validation/exact/generated-src/g064/counts.tsv",
+        "meta": "validation/exact/generated-src/g064/meta.tsv",
+        "config": null
+      },
+      "n_tax": 300,
+      "n_samp": 60,
+      "overrides": "p_adj_method=hochberg",
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-065",
+      "input": "validation/exact/inputs_generated/gen-065.rds",
+      "input_bytes": 1542,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "2group", "cont1", "nosens", "zero10"],
+      "source": {
+        "dir": "validation/exact/generated-src/g065",
+        "counts": "validation/exact/generated-src/g065/counts.tsv",
+        "meta": "validation/exact/generated-src/g065/meta.tsv",
+        "config": null
+      },
+      "n_tax": 20,
+      "n_samp": 18,
+      "overrides": ["p_adj_method=hommel", "pseudo_sens=FALSE", "pseudo=0.5"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-066",
+      "input": "validation/exact/inputs_generated/gen-066.rds",
+      "input_bytes": 1814,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "2group", "cont1", "nosens", "zero0"],
+      "source": {
+        "dir": "validation/exact/generated-src/g066",
+        "counts": "validation/exact/generated-src/g066/counts.tsv",
+        "meta": "validation/exact/generated-src/g066/meta.tsv",
+        "config": null
+      },
+      "n_tax": 20,
+      "n_samp": 24,
+      "overrides": ["p_adj_method=bonferroni", "pseudo_sens=FALSE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-067",
+      "input": "validation/exact/inputs_generated/gen-067.rds",
+      "input_bytes": 14617,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "4group", "cont2", "nosens", "zero0"],
+      "source": {
+        "dir": "validation/exact/generated-src/g067",
+        "counts": "validation/exact/generated-src/g067/counts.tsv",
+        "meta": "validation/exact/generated-src/g067/meta.tsv",
+        "config": null
+      },
+      "n_tax": 150,
+      "n_samp": 60,
+      "overrides": ["p_adj_method=BH", "pseudo_sens=FALSE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-068",
+      "input": "validation/exact/inputs_generated/gen-068.rds",
+      "input_bytes": 1470,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "2group", "cont1", "sens", "zero30"],
+      "source": {
+        "dir": "validation/exact/generated-src/g068",
+        "counts": "validation/exact/generated-src/g068/counts.tsv",
+        "meta": "validation/exact/generated-src/g068/meta.tsv",
+        "config": null
+      },
+      "n_tax": 20,
+      "n_samp": 18,
+      "overrides": "p_adj_method=BY",
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-069",
+      "input": "validation/exact/inputs_generated/gen-069.rds",
+      "input_bytes": 2133,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "2group", "cont1", "nosens", "zero0"],
+      "source": {
+        "dir": "validation/exact/generated-src/g069",
+        "counts": "validation/exact/generated-src/g069/counts.tsv",
+        "meta": "validation/exact/generated-src/g069/meta.tsv",
+        "config": null
+      },
+      "n_tax": 40,
+      "n_samp": 18,
+      "overrides": ["p_adj_method=none", "pseudo_sens=FALSE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-070",
+      "input": "validation/exact/inputs_generated/gen-070.rds",
+      "input_bytes": 4590,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "2group", "cont2", "nosens", "zero50"],
+      "source": {
+        "dir": "validation/exact/generated-src/g070",
+        "counts": "validation/exact/generated-src/g070/counts.tsv",
+        "meta": "validation/exact/generated-src/g070/meta.tsv",
+        "config": null
+      },
+      "n_tax": 40,
+      "n_samp": 60,
+      "overrides": ["p_adj_method=holm", "pseudo_sens=FALSE", "pseudo=0.5", "prv_cut=0.2"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-071",
+      "input": "validation/exact/inputs_generated/gen-071.rds",
+      "input_bytes": 5009,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "3group", "cont1", "nosens", "zero0"],
+      "source": {
+        "dir": "validation/exact/generated-src/g071",
+        "counts": "validation/exact/generated-src/g071/counts.tsv",
+        "meta": "validation/exact/generated-src/g071/meta.tsv",
+        "config": null
+      },
+      "n_tax": 40,
+      "n_samp": 60,
+      "overrides": ["p_adj_method=hochberg", "pseudo_sens=FALSE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-072",
+      "input": "validation/exact/inputs_generated/gen-072.rds",
+      "input_bytes": 3432,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "3group", "cont1", "sens", "zero30"],
+      "source": {
+        "dir": "validation/exact/generated-src/g072",
+        "counts": "validation/exact/generated-src/g072/counts.tsv",
+        "meta": "validation/exact/generated-src/g072/meta.tsv",
+        "config": null
+      },
+      "n_tax": 150,
+      "n_samp": 12,
+      "overrides": "p_adj_method=hommel",
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-073",
+      "input": "validation/exact/inputs_generated/gen-073.rds",
+      "input_bytes": 9435,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "2group", "cont1", "nosens", "zero30"],
+      "source": {
+        "dir": "validation/exact/generated-src/g073",
+        "counts": "validation/exact/generated-src/g073/counts.tsv",
+        "meta": "validation/exact/generated-src/g073/meta.tsv",
+        "config": null
+      },
+      "n_tax": 80,
+      "n_samp": 80,
+      "overrides": ["p_adj_method=bonferroni", "pseudo_sens=FALSE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-074",
+      "input": "validation/exact/inputs_generated/gen-074.rds",
+      "input_bytes": 15850,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "4group", "cont1", "nosens", "zero30"],
+      "source": {
+        "dir": "validation/exact/generated-src/g074",
+        "counts": "validation/exact/generated-src/g074/counts.tsv",
+        "meta": "validation/exact/generated-src/g074/meta.tsv",
+        "config": null
+      },
+      "n_tax": 150,
+      "n_samp": 80,
+      "overrides": ["p_adj_method=BH", "pseudo_sens=FALSE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-075",
+      "input": "validation/exact/inputs_generated/gen-075.rds",
+      "input_bytes": 1690,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "3group", "cont1", "nosens", "zero0"],
+      "source": {
+        "dir": "validation/exact/generated-src/g075",
+        "counts": "validation/exact/generated-src/g075/counts.tsv",
+        "meta": "validation/exact/generated-src/g075/meta.tsv",
+        "config": null
+      },
+      "n_tax": 40,
+      "n_samp": 12,
+      "overrides": ["p_adj_method=BY", "pseudo_sens=FALSE", "pseudo=0.5"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-076",
+      "input": "validation/exact/inputs_generated/gen-076.rds",
+      "input_bytes": 2841,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "4group", "cont2", "sens", "zero30"],
+      "source": {
+        "dir": "validation/exact/generated-src/g076",
+        "counts": "validation/exact/generated-src/g076/counts.tsv",
+        "meta": "validation/exact/generated-src/g076/meta.tsv",
+        "config": null
+      },
+      "n_tax": 80,
+      "n_samp": 16,
+      "overrides": "p_adj_method=none",
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-077",
+      "input": "validation/exact/inputs_generated/gen-077.rds",
+      "input_bytes": 2671,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "2group", "cont2", "nosens", "zero0"],
+      "source": {
+        "dir": "validation/exact/generated-src/g077",
+        "counts": "validation/exact/generated-src/g077/counts.tsv",
+        "meta": "validation/exact/generated-src/g077/meta.tsv",
+        "config": null
+      },
+      "n_tax": 40,
+      "n_samp": 24,
+      "overrides": ["p_adj_method=holm", "pseudo_sens=FALSE", "prv_cut=0.2"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-078",
+      "input": "validation/exact/inputs_generated/gen-078.rds",
+      "input_bytes": 2934,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "4group", "cont1", "nosens", "zero0"],
+      "source": {
+        "dir": "validation/exact/generated-src/g078",
+        "counts": "validation/exact/generated-src/g078/counts.tsv",
+        "meta": "validation/exact/generated-src/g078/meta.tsv",
+        "config": null
+      },
+      "n_tax": 80,
+      "n_samp": 16,
+      "overrides": ["p_adj_method=hochberg", "pseudo_sens=FALSE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-079",
+      "input": "validation/exact/inputs_generated/gen-079.rds",
+      "input_bytes": 34495,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "2group", "cont2", "nosens", "zero0"],
+      "source": {
+        "dir": "validation/exact/generated-src/g079",
+        "counts": "validation/exact/generated-src/g079/counts.tsv",
+        "meta": "validation/exact/generated-src/g079/meta.tsv",
+        "config": null
+      },
+      "n_tax": 300,
+      "n_samp": 80,
+      "overrides": ["p_adj_method=hommel", "pseudo_sens=FALSE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-080",
+      "input": "validation/exact/inputs_generated/gen-080.rds",
+      "input_bytes": 8705,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "4group", "cont1", "sens", "zero10"],
+      "source": {
+        "dir": "validation/exact/generated-src/g080",
+        "counts": "validation/exact/generated-src/g080/counts.tsv",
+        "meta": "validation/exact/generated-src/g080/meta.tsv",
+        "config": null
+      },
+      "n_tax": 150,
+      "n_samp": 36,
+      "overrides": ["p_adj_method=bonferroni", "pseudo=0.5"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-081",
+      "input": "validation/exact/inputs_generated/gen-081.rds",
+      "input_bytes": 2718,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "4group", "cont2", "nosens", "zero0"],
+      "source": {
+        "dir": "validation/exact/generated-src/g081",
+        "counts": "validation/exact/generated-src/g081/counts.tsv",
+        "meta": "validation/exact/generated-src/g081/meta.tsv",
+        "config": null
+      },
+      "n_tax": 40,
+      "n_samp": 24,
+      "overrides": ["p_adj_method=BH", "pseudo_sens=FALSE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-082",
+      "input": "validation/exact/inputs_generated/gen-082.rds",
+      "input_bytes": 3093,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "3group", "cont1", "nosens", "zero50"],
+      "source": {
+        "dir": "validation/exact/generated-src/g082",
+        "counts": "validation/exact/generated-src/g082/counts.tsv",
+        "meta": "validation/exact/generated-src/g082/meta.tsv",
+        "config": null
+      },
+      "n_tax": 150,
+      "n_samp": 12,
+      "overrides": ["p_adj_method=BY", "pseudo_sens=FALSE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-083",
+      "input": "validation/exact/inputs_generated/gen-083.rds",
+      "input_bytes": 5460,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "2group", "cont1", "nosens", "zero0"],
+      "source": {
+        "dir": "validation/exact/generated-src/g083",
+        "counts": "validation/exact/generated-src/g083/counts.tsv",
+        "meta": "validation/exact/generated-src/g083/meta.tsv",
+        "config": null
+      },
+      "n_tax": 80,
+      "n_samp": 36,
+      "overrides": ["p_adj_method=none", "pseudo_sens=FALSE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-084",
+      "input": "validation/exact/inputs_generated/gen-084.rds",
+      "input_bytes": 10839,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "2group", "cont1", "sens", "zero0"],
+      "source": {
+        "dir": "validation/exact/generated-src/g084",
+        "counts": "validation/exact/generated-src/g084/counts.tsv",
+        "meta": "validation/exact/generated-src/g084/meta.tsv",
+        "config": null
+      },
+      "n_tax": 80,
+      "n_samp": 80,
+      "overrides": ["p_adj_method=holm", "prv_cut=0.2"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-085",
+      "input": "validation/exact/inputs_generated/gen-085.rds",
+      "input_bytes": 18148,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "4group", "cont1", "nosens", "zero0"],
+      "source": {
+        "dir": "validation/exact/generated-src/g085",
+        "counts": "validation/exact/generated-src/g085/counts.tsv",
+        "meta": "validation/exact/generated-src/g085/meta.tsv",
+        "config": null
+      },
+      "n_tax": 150,
+      "n_samp": 80,
+      "overrides": ["p_adj_method=hochberg", "pseudo_sens=FALSE", "pseudo=0.5"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-086",
+      "input": "validation/exact/inputs_generated/gen-086.rds",
+      "input_bytes": 1706,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "2group", "cont2", "nosens", "zero0"],
+      "source": {
+        "dir": "validation/exact/generated-src/g086",
+        "counts": "validation/exact/generated-src/g086/counts.tsv",
+        "meta": "validation/exact/generated-src/g086/meta.tsv",
+        "config": null
+      },
+      "n_tax": 12,
+      "n_samp": 24,
+      "overrides": ["p_adj_method=hommel", "pseudo_sens=FALSE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-087",
+      "input": "validation/exact/inputs_generated/gen-087.rds",
+      "input_bytes": 3115,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "2group", "cont1", "nosens", "zero0"],
+      "source": {
+        "dir": "validation/exact/generated-src/g087",
+        "counts": "validation/exact/generated-src/g087/counts.tsv",
+        "meta": "validation/exact/generated-src/g087/meta.tsv",
+        "config": null
+      },
+      "n_tax": 12,
+      "n_samp": 80,
+      "overrides": ["p_adj_method=bonferroni", "pseudo_sens=FALSE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-088",
+      "input": "validation/exact/inputs_generated/gen-088.rds",
+      "input_bytes": 5703,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "2group", "cont1", "sens", "zero30"],
+      "source": {
+        "dir": "validation/exact/generated-src/g088",
+        "counts": "validation/exact/generated-src/g088/counts.tsv",
+        "meta": "validation/exact/generated-src/g088/meta.tsv",
+        "config": null
+      },
+      "n_tax": 150,
+      "n_samp": 24,
+      "overrides": "p_adj_method=BH",
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-089",
+      "input": "validation/exact/inputs_generated/gen-089.rds",
+      "input_bytes": 2351,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "2group", "cont1", "nosens", "zero0"],
+      "source": {
+        "dir": "validation/exact/generated-src/g089",
+        "counts": "validation/exact/generated-src/g089/counts.tsv",
+        "meta": "validation/exact/generated-src/g089/meta.tsv",
+        "config": null
+      },
+      "n_tax": 20,
+      "n_samp": 36,
+      "overrides": ["p_adj_method=BY", "pseudo_sens=FALSE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-090",
+      "input": "validation/exact/inputs_generated/gen-090.rds",
+      "input_bytes": 34933,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "4group", "cont2", "nosens", "zero0"],
+      "source": {
+        "dir": "validation/exact/generated-src/g090",
+        "counts": "validation/exact/generated-src/g090/counts.tsv",
+        "meta": "validation/exact/generated-src/g090/meta.tsv",
+        "config": null
+      },
+      "n_tax": 300,
+      "n_samp": 80,
+      "overrides": ["p_adj_method=none", "pseudo_sens=FALSE", "pseudo=0.5"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-091",
+      "input": "validation/exact/inputs_generated/gen-091.rds",
+      "input_bytes": 13327,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "2group", "cont1", "nosens", "zero50"],
+      "source": {
+        "dir": "validation/exact/generated-src/g091",
+        "counts": "validation/exact/generated-src/g091/counts.tsv",
+        "meta": "validation/exact/generated-src/g091/meta.tsv",
+        "config": null
+      },
+      "n_tax": 150,
+      "n_samp": 80,
+      "overrides": ["p_adj_method=holm", "pseudo_sens=FALSE", "prv_cut=0.2"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-092",
+      "input": "validation/exact/inputs_generated/gen-092.rds",
+      "input_bytes": 1665,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "2group", "cont1", "sens", "zero30"],
+      "source": {
+        "dir": "validation/exact/generated-src/g092",
+        "counts": "validation/exact/generated-src/g092/counts.tsv",
+        "meta": "validation/exact/generated-src/g092/meta.tsv",
+        "config": null
+      },
+      "n_tax": 20,
+      "n_samp": 24,
+      "overrides": "p_adj_method=hochberg",
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-093",
+      "input": "validation/exact/inputs_generated/gen-093.rds",
+      "input_bytes": 7897,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "2group", "cont1", "nosens", "zero10"],
+      "source": {
+        "dir": "validation/exact/generated-src/g093",
+        "counts": "validation/exact/generated-src/g093/counts.tsv",
+        "meta": "validation/exact/generated-src/g093/meta.tsv",
+        "config": null
+      },
+      "n_tax": 80,
+      "n_samp": 60,
+      "overrides": ["p_adj_method=hommel", "pseudo_sens=FALSE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-094",
+      "input": "validation/exact/inputs_generated/gen-094.rds",
+      "input_bytes": 34181,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "2group", "cont1", "nosens", "zero0"],
+      "source": {
+        "dir": "validation/exact/generated-src/g094",
+        "counts": "validation/exact/generated-src/g094/counts.tsv",
+        "meta": "validation/exact/generated-src/g094/meta.tsv",
+        "config": null
+      },
+      "n_tax": 300,
+      "n_samp": 80,
+      "overrides": ["p_adj_method=bonferroni", "pseudo_sens=FALSE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-095",
+      "input": "validation/exact/inputs_generated/gen-095.rds",
+      "input_bytes": 2764,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "2group", "cont2", "nosens", "zero0"],
+      "source": {
+        "dir": "validation/exact/generated-src/g095",
+        "counts": "validation/exact/generated-src/g095/counts.tsv",
+        "meta": "validation/exact/generated-src/g095/meta.tsv",
+        "config": null
+      },
+      "n_tax": 40,
+      "n_samp": 24,
+      "overrides": ["p_adj_method=BH", "pseudo_sens=FALSE", "pseudo=0.5"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-096",
+      "input": "validation/exact/inputs_generated/gen-096.rds",
+      "input_bytes": 2435,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "2group", "cont1", "sens", "zero10"],
+      "source": {
+        "dir": "validation/exact/generated-src/g096",
+        "counts": "validation/exact/generated-src/g096/counts.tsv",
+        "meta": "validation/exact/generated-src/g096/meta.tsv",
+        "config": null
+      },
+      "n_tax": 40,
+      "n_samp": 24,
+      "overrides": "p_adj_method=BY",
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-097",
+      "input": "validation/exact/inputs_generated/gen-097.rds",
+      "input_bytes": 6357,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "4group", "cont1", "nosens", "zero0"],
+      "source": {
+        "dir": "validation/exact/generated-src/g097",
+        "counts": "validation/exact/generated-src/g097/counts.tsv",
+        "meta": "validation/exact/generated-src/g097/meta.tsv",
+        "config": null
+      },
+      "n_tax": 40,
+      "n_samp": 80,
+      "overrides": ["p_adj_method=none", "pseudo_sens=FALSE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-098",
+      "input": "validation/exact/inputs_generated/gen-098.rds",
+      "input_bytes": 3318,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "3group", "cont1", "nosens", "zero50"],
+      "source": {
+        "dir": "validation/exact/generated-src/g098",
+        "counts": "validation/exact/generated-src/g098/counts.tsv",
+        "meta": "validation/exact/generated-src/g098/meta.tsv",
+        "config": null
+      },
+      "n_tax": 20,
+      "n_samp": 78,
+      "overrides": ["p_adj_method=holm", "pseudo_sens=FALSE", "prv_cut=0.2"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-099",
+      "input": "validation/exact/inputs_generated/gen-099.rds",
+      "input_bytes": 6071,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "2group", "cont1", "nosens", "zero0"],
+      "source": {
+        "dir": "validation/exact/generated-src/g099",
+        "counts": "validation/exact/generated-src/g099/counts.tsv",
+        "meta": "validation/exact/generated-src/g099/meta.tsv",
+        "config": null
+      },
+      "n_tax": 40,
+      "n_samp": 80,
+      "overrides": ["p_adj_method=hochberg", "pseudo_sens=FALSE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-100",
+      "input": "validation/exact/inputs_generated/gen-100.rds",
+      "input_bytes": 6356,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "2group", "cont1", "sens", "zero10"],
+      "source": {
+        "dir": "validation/exact/generated-src/g100",
+        "counts": "validation/exact/generated-src/g100/counts.tsv",
+        "meta": "validation/exact/generated-src/g100/meta.tsv",
+        "config": null
+      },
+      "n_tax": 300,
+      "n_samp": 12,
+      "overrides": ["p_adj_method=hommel", "pseudo=0.5"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-101",
+      "input": "validation/exact/inputs_generated/gen-101.rds",
+      "input_bytes": 1466,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "2group", "cont1", "nosens", "zero50"],
+      "source": {
+        "dir": "validation/exact/generated-src/g101",
+        "counts": "validation/exact/generated-src/g101/counts.tsv",
+        "meta": "validation/exact/generated-src/g101/meta.tsv",
+        "config": null
+      },
+      "n_tax": 40,
+      "n_samp": 12,
+      "overrides": ["p_adj_method=bonferroni", "pseudo_sens=FALSE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-102",
+      "input": "validation/exact/inputs_generated/gen-102.rds",
+      "input_bytes": 11161,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "2group", "cont1", "nosens", "zero0"],
+      "source": {
+        "dir": "validation/exact/generated-src/g102",
+        "counts": "validation/exact/generated-src/g102/counts.tsv",
+        "meta": "validation/exact/generated-src/g102/meta.tsv",
+        "config": null
+      },
+      "n_tax": 300,
+      "n_samp": 24,
+      "overrides": ["p_adj_method=BH", "pseudo_sens=FALSE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-103",
+      "input": "validation/exact/inputs_generated/gen-103.rds",
+      "input_bytes": 3717,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "2group", "cont1", "nosens", "zero0"],
+      "source": {
+        "dir": "validation/exact/generated-src/g103",
+        "counts": "validation/exact/generated-src/g103/counts.tsv",
+        "meta": "validation/exact/generated-src/g103/meta.tsv",
+        "config": null
+      },
+      "n_tax": 150,
+      "n_samp": 12,
+      "overrides": ["p_adj_method=BY", "pseudo_sens=FALSE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-104",
+      "input": "validation/exact/inputs_generated/gen-104.rds",
+      "input_bytes": 3882,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "2group", "cont1", "sens", "zero0"],
+      "source": {
+        "dir": "validation/exact/generated-src/g104",
+        "counts": "validation/exact/generated-src/g104/counts.tsv",
+        "meta": "validation/exact/generated-src/g104/meta.tsv",
+        "config": null
+      },
+      "n_tax": 80,
+      "n_samp": 24,
+      "overrides": "p_adj_method=none",
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-105",
+      "input": "validation/exact/inputs_generated/gen-105.rds",
+      "input_bytes": 3821,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "3group", "cont1", "nosens", "zero0"],
+      "source": {
+        "dir": "validation/exact/generated-src/g105",
+        "counts": "validation/exact/generated-src/g105/counts.tsv",
+        "meta": "validation/exact/generated-src/g105/meta.tsv",
+        "config": null
+      },
+      "n_tax": 150,
+      "n_samp": 12,
+      "overrides": ["p_adj_method=holm", "pseudo_sens=FALSE", "pseudo=0.5", "prv_cut=0.2"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-106",
+      "input": "validation/exact/inputs_generated/gen-106.rds",
+      "input_bytes": 16718,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "4group", "cont2", "nosens", "zero0"],
+      "source": {
+        "dir": "validation/exact/generated-src/g106",
+        "counts": "validation/exact/generated-src/g106/counts.tsv",
+        "meta": "validation/exact/generated-src/g106/meta.tsv",
+        "config": null
+      },
+      "n_tax": 300,
+      "n_samp": 36,
+      "overrides": ["p_adj_method=hochberg", "pseudo_sens=FALSE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-107",
+      "input": "validation/exact/inputs_generated/gen-107.rds",
+      "input_bytes": 34419,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "2group", "cont2", "nosens", "zero0"],
+      "source": {
+        "dir": "validation/exact/generated-src/g107",
+        "counts": "validation/exact/generated-src/g107/counts.tsv",
+        "meta": "validation/exact/generated-src/g107/meta.tsv",
+        "config": null
+      },
+      "n_tax": 300,
+      "n_samp": 80,
+      "overrides": ["p_adj_method=hommel", "pseudo_sens=FALSE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-108",
+      "input": "validation/exact/inputs_generated/gen-108.rds",
+      "input_bytes": 11632,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "4group", "cont1", "sens", "zero0"],
+      "source": {
+        "dir": "validation/exact/generated-src/g108",
+        "counts": "validation/exact/generated-src/g108/counts.tsv",
+        "meta": "validation/exact/generated-src/g108/meta.tsv",
+        "config": null
+      },
+      "n_tax": 300,
+      "n_samp": 24,
+      "overrides": "p_adj_method=bonferroni",
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-109",
+      "input": "validation/exact/inputs_generated/gen-109.rds",
+      "input_bytes": 4478,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "2group", "cont2", "nosens", "zero50"],
+      "source": {
+        "dir": "validation/exact/generated-src/g109",
+        "counts": "validation/exact/generated-src/g109/counts.tsv",
+        "meta": "validation/exact/generated-src/g109/meta.tsv",
+        "config": null
+      },
+      "n_tax": 80,
+      "n_samp": 36,
+      "overrides": ["p_adj_method=BH", "pseudo_sens=FALSE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-110",
+      "input": "validation/exact/inputs_generated/gen-110.rds",
+      "input_bytes": 3098,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "4group", "cont1", "nosens", "zero30"],
+      "source": {
+        "dir": "validation/exact/generated-src/g110",
+        "counts": "validation/exact/generated-src/g110/counts.tsv",
+        "meta": "validation/exact/generated-src/g110/meta.tsv",
+        "config": null
+      },
+      "n_tax": 40,
+      "n_samp": 36,
+      "overrides": ["p_adj_method=BY", "pseudo_sens=FALSE", "pseudo=0.5"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-111",
+      "input": "validation/exact/inputs_generated/gen-111.rds",
+      "input_bytes": 1522,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "4group", "cont1", "nosens", "zero10"],
+      "source": {
+        "dir": "validation/exact/generated-src/g111",
+        "counts": "validation/exact/generated-src/g111/counts.tsv",
+        "meta": "validation/exact/generated-src/g111/meta.tsv",
+        "config": null
+      },
+      "n_tax": 12,
+      "n_samp": 24,
+      "overrides": ["p_adj_method=none", "pseudo_sens=FALSE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-112",
+      "input": "validation/exact/inputs_generated/gen-112.rds",
+      "input_bytes": 8868,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "3group", "cont2", "sens", "zero10"],
+      "source": {
+        "dir": "validation/exact/generated-src/g112",
+        "counts": "validation/exact/generated-src/g112/counts.tsv",
+        "meta": "validation/exact/generated-src/g112/meta.tsv",
+        "config": null
+      },
+      "n_tax": 300,
+      "n_samp": 18,
+      "overrides": ["p_adj_method=holm", "prv_cut=0.2"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-113",
+      "input": "validation/exact/inputs_generated/gen-113.rds",
+      "input_bytes": 6702,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "2group", "cont1", "nosens", "zero0"],
+      "source": {
+        "dir": "validation/exact/generated-src/g113",
+        "counts": "validation/exact/generated-src/g113/counts.tsv",
+        "meta": "validation/exact/generated-src/g113/meta.tsv",
+        "config": null
+      },
+      "n_tax": 300,
+      "n_samp": 12,
+      "overrides": ["p_adj_method=hochberg", "pseudo_sens=FALSE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-114",
+      "input": "validation/exact/inputs_generated/gen-114.rds",
+      "input_bytes": 13872,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "3group", "cont1", "nosens", "zero0"],
+      "source": {
+        "dir": "validation/exact/generated-src/g114",
+        "counts": "validation/exact/generated-src/g114/counts.tsv",
+        "meta": "validation/exact/generated-src/g114/meta.tsv",
+        "config": null
+      },
+      "n_tax": 150,
+      "n_samp": 60,
+      "overrides": ["p_adj_method=hommel", "pseudo_sens=FALSE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-115",
+      "input": "validation/exact/inputs_generated/gen-115.rds",
+      "input_bytes": 3100,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "2group", "cont1", "nosens", "zero0"],
+      "source": {
+        "dir": "validation/exact/generated-src/g115",
+        "counts": "validation/exact/generated-src/g115/counts.tsv",
+        "meta": "validation/exact/generated-src/g115/meta.tsv",
+        "config": null
+      },
+      "n_tax": 12,
+      "n_samp": 80,
+      "overrides": ["p_adj_method=bonferroni", "pseudo_sens=FALSE", "pseudo=0.5"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-116",
+      "input": "validation/exact/inputs_generated/gen-116.rds",
+      "input_bytes": 3881,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "3group", "cont1", "sens", "zero0"],
+      "source": {
+        "dir": "validation/exact/generated-src/g116",
+        "counts": "validation/exact/generated-src/g116/counts.tsv",
+        "meta": "validation/exact/generated-src/g116/meta.tsv",
+        "config": null
+      },
+      "n_tax": 80,
+      "n_samp": 24,
+      "overrides": "p_adj_method=BH",
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-117",
+      "input": "validation/exact/inputs_generated/gen-117.rds",
+      "input_bytes": 2075,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "3group", "cont1", "nosens", "zero50"],
+      "source": {
+        "dir": "validation/exact/generated-src/g117",
+        "counts": "validation/exact/generated-src/g117/counts.tsv",
+        "meta": "validation/exact/generated-src/g117/meta.tsv",
+        "config": null
+      },
+      "n_tax": 40,
+      "n_samp": 24,
+      "overrides": ["p_adj_method=BY", "pseudo_sens=FALSE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-118",
+      "input": "validation/exact/inputs_generated/gen-118.rds",
+      "input_bytes": 3266,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "3group", "cont1", "nosens", "zero50"],
+      "source": {
+        "dir": "validation/exact/generated-src/g118",
+        "counts": "validation/exact/generated-src/g118/counts.tsv",
+        "meta": "validation/exact/generated-src/g118/meta.tsv",
+        "config": null
+      },
+      "n_tax": 20,
+      "n_samp": 78,
+      "overrides": ["p_adj_method=none", "pseudo_sens=FALSE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-119",
+      "input": "validation/exact/inputs_generated/gen-119.rds",
+      "input_bytes": 1981,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "4group", "cont1", "nosens", "zero0"],
+      "source": {
+        "dir": "validation/exact/generated-src/g119",
+        "counts": "validation/exact/generated-src/g119/counts.tsv",
+        "meta": "validation/exact/generated-src/g119/meta.tsv",
+        "config": null
+      },
+      "n_tax": 40,
+      "n_samp": 16,
+      "overrides": ["p_adj_method=holm", "pseudo_sens=FALSE", "prv_cut=0.2"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "gen-120",
+      "input": "validation/exact/inputs_generated/gen-120.rds",
+      "input_bytes": 2475,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["generated", "2group", "cont1", "sens", "zero0"],
+      "source": {
+        "dir": "validation/exact/generated-src/g120",
+        "counts": "validation/exact/generated-src/g120/counts.tsv",
+        "meta": "validation/exact/generated-src/g120/meta.tsv",
+        "config": null
+      },
+      "n_tax": 80,
+      "n_samp": 12,
+      "overrides": ["p_adj_method=hochberg", "pseudo=0.5"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    }
+  ]
+}

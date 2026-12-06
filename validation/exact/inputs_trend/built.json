@@ -1,0 +1,218 @@
+{
+  "schema": "ancombc2-exact-input-index/1",
+  "spec": "validation/exact/fixtures_trend.json",
+  "out_dir": "validation/exact/inputs_trend",
+  "profile": null,
+  "builder": "scripts/make_exact_inputs.R",
+  "hashed_by": "scripts/check_exact_inputs.py (this file carries no digests, ",
+  "hashing_note": "because R has no base sha256 and two implementations of ",
+  "cases": [
+    {
+      "id": "fx03-trend-inc",
+      "input": "/scratch/mdra00001/ancom-bc2-rust/validation/exact/inputs_trend/fx03-trend-inc.rds",
+      "input_bytes": 203419,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["trend", "fx03"],
+      "source": {
+        "dir": "validation/fixtures/fx03",
+        "counts": "/scratch/mdra00001/ancom-bc2-rust/validation/fixtures/fx03/counts.tsv",
+        "meta": "/scratch/mdra00001/ancom-bc2-rust/validation/fixtures/fx03/meta.tsv",
+        "config": "/scratch/mdra00001/ancom-bc2-rust/validation/fixtures/fx03/config.json"
+      },
+      "n_tax": 1000,
+      "n_samp": 100,
+      "overrides": ["trend=TRUE", "global=FALSE", "pairwise=FALSE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "fx03-trend-inc-dec",
+      "input": "/scratch/mdra00001/ancom-bc2-rust/validation/exact/inputs_trend/fx03-trend-inc-dec.rds",
+      "input_bytes": 203454,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["trend", "fx03"],
+      "source": {
+        "dir": "validation/fixtures/fx03",
+        "counts": "/scratch/mdra00001/ancom-bc2-rust/validation/fixtures/fx03/counts.tsv",
+        "meta": "/scratch/mdra00001/ancom-bc2-rust/validation/fixtures/fx03/meta.tsv",
+        "config": "/scratch/mdra00001/ancom-bc2-rust/validation/fixtures/fx03/config.json"
+      },
+      "n_tax": 1000,
+      "n_samp": 100,
+      "overrides": ["trend=TRUE", "global=FALSE", "pairwise=FALSE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "fx03-trend-all",
+      "input": "/scratch/mdra00001/ancom-bc2-rust/validation/exact/inputs_trend/fx03-trend-all.rds",
+      "input_bytes": 203461,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["trend", "fx03"],
+      "source": {
+        "dir": "validation/fixtures/fx03",
+        "counts": "/scratch/mdra00001/ancom-bc2-rust/validation/fixtures/fx03/counts.tsv",
+        "meta": "/scratch/mdra00001/ancom-bc2-rust/validation/fixtures/fx03/meta.tsv",
+        "config": "/scratch/mdra00001/ancom-bc2-rust/validation/fixtures/fx03/config.json"
+      },
+      "n_tax": 1000,
+      "n_samp": 100,
+      "overrides": ["trend=TRUE", "dunnet=TRUE", "global=TRUE", "pairwise=TRUE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "fx03-trend-lecuyer",
+      "input": "/scratch/mdra00001/ancom-bc2-rust/validation/exact/inputs_trend/fx03-trend-lecuyer.rds",
+      "input_bytes": 203429,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["trend", "fx03", "lecuyer"],
+      "source": {
+        "dir": "validation/fixtures/fx03",
+        "counts": "/scratch/mdra00001/ancom-bc2-rust/validation/fixtures/fx03/counts.tsv",
+        "meta": "/scratch/mdra00001/ancom-bc2-rust/validation/fixtures/fx03/meta.tsv",
+        "config": "/scratch/mdra00001/ancom-bc2-rust/validation/fixtures/fx03/config.json"
+      },
+      "n_tax": 1000,
+      "n_samp": 100,
+      "overrides": ["trend=TRUE", "global=FALSE", "pairwise=FALSE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "p5-trend-inc",
+      "input": "/scratch/mdra00001/ancom-bc2-rust/validation/exact/inputs_trend/p5-trend-inc.rds",
+      "input_bytes": 8445,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["trend", "predictor-5group"],
+      "source": {
+        "dir": "validation/matrix/fixtures/predictor-5group",
+        "counts": "/scratch/mdra00001/ancom-bc2-rust/validation/matrix/fixtures/predictor-5group/counts.tsv",
+        "meta": "/scratch/mdra00001/ancom-bc2-rust/validation/matrix/fixtures/predictor-5group/meta.tsv",
+        "config": "/scratch/mdra00001/ancom-bc2-rust/validation/matrix/fixtures/predictor-5group/config-predictor-5group.json"
+      },
+      "n_tax": 100,
+      "n_samp": 30,
+      "overrides": ["trend=TRUE", "global=FALSE", "pairwise=FALSE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "p5-trend-shapes",
+      "input": "/scratch/mdra00001/ancom-bc2-rust/validation/exact/inputs_trend/p5-trend-shapes.rds",
+      "input_bytes": 8522,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["trend", "predictor-5group"],
+      "source": {
+        "dir": "validation/matrix/fixtures/predictor-5group",
+        "counts": "/scratch/mdra00001/ancom-bc2-rust/validation/matrix/fixtures/predictor-5group/counts.tsv",
+        "meta": "/scratch/mdra00001/ancom-bc2-rust/validation/matrix/fixtures/predictor-5group/meta.tsv",
+        "config": "/scratch/mdra00001/ancom-bc2-rust/validation/matrix/fixtures/predictor-5group/config-predictor-5group.json"
+      },
+      "n_tax": 100,
+      "n_samp": 30,
+      "overrides": ["trend=TRUE", "global=FALSE", "pairwise=FALSE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "p5-trend-bh-lecuyer",
+      "input": "/scratch/mdra00001/ancom-bc2-rust/validation/exact/inputs_trend/p5-trend-bh-lecuyer.rds",
+      "input_bytes": 8503,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["trend", "predictor-5group", "lecuyer"],
+      "source": {
+        "dir": "validation/matrix/fixtures/predictor-5group",
+        "counts": "/scratch/mdra00001/ancom-bc2-rust/validation/matrix/fixtures/predictor-5group/counts.tsv",
+        "meta": "/scratch/mdra00001/ancom-bc2-rust/validation/matrix/fixtures/predictor-5group/meta.tsv",
+        "config": "/scratch/mdra00001/ancom-bc2-rust/validation/matrix/fixtures/predictor-5group/config-predictor-5group.json"
+      },
+      "n_tax": 100,
+      "n_samp": 30,
+      "overrides": ["trend=TRUE", "dunnet=TRUE", "global=FALSE", "pairwise=FALSE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "p5-trend-B1",
+      "input": "/scratch/mdra00001/ancom-bc2-rust/validation/exact/inputs_trend/p5-trend-B1.rds",
+      "input_bytes": 8444,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["trend", "predictor-5group"],
+      "source": {
+        "dir": "validation/matrix/fixtures/predictor-5group",
+        "counts": "/scratch/mdra00001/ancom-bc2-rust/validation/matrix/fixtures/predictor-5group/counts.tsv",
+        "meta": "/scratch/mdra00001/ancom-bc2-rust/validation/matrix/fixtures/predictor-5group/meta.tsv",
+        "config": "/scratch/mdra00001/ancom-bc2-rust/validation/matrix/fixtures/predictor-5group/config-predictor-5group.json"
+      },
+      "n_tax": 100,
+      "n_samp": 30,
+      "overrides": ["trend=TRUE", "global=FALSE", "pairwise=FALSE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    },
+    {
+      "id": "s5-trend-shapes",
+      "input": "/scratch/mdra00001/ancom-bc2-rust/validation/exact/inputs_trend/s5-trend-shapes.rds",
+      "input_bytes": 3110,
+      "fn": "ancombc2",
+      "call_style": "named",
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": ["trend", "int-sparsity90-5group"],
+      "source": {
+        "dir": "validation/matrix/fixtures/int-sparsity90-5group",
+        "counts": "/scratch/mdra00001/ancom-bc2-rust/validation/matrix/fixtures/int-sparsity90-5group/counts.tsv",
+        "meta": "/scratch/mdra00001/ancom-bc2-rust/validation/matrix/fixtures/int-sparsity90-5group/meta.tsv",
+        "config": "/scratch/mdra00001/ancom-bc2-rust/validation/matrix/fixtures/int-sparsity90-5group/config-int-sparsity90-5group.json"
+      },
+      "n_tax": 100,
+      "n_samp": 30,
+      "overrides": ["trend=TRUE", "global=FALSE", "pairwise=FALSE"],
+      "null_args": [],
+      "threads": 1,
+      "seed": 42
+    }
+  ]
+}

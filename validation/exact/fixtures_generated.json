@@ -1,0 +1,3051 @@
+{
+  "schema": "ancombc2-exact-fixtures/1",
+  "note": "Seeded generated cases (scripts/make_generated_cases.py). Not part of the required 114-case manifest.",
+  "formal_order": [
+    "data",
+    "taxa_are_rows",
+    "assay.type",
+    "assay_name",
+    "rank",
+    "tax_level",
+    "aggregate_data",
+    "meta_data",
+    "fix_formula",
+    "rand_formula",
+    "p_adj_method",
+    "pseudo",
+    "pseudo_sens",
+    "conservative",
+    "prv_cut",
+    "lib_cut",
+    "s0_perc",
+    "group",
+    "struc_zero",
+    "neg_lb",
+    "alpha",
+    "n_cl",
+    "verbose",
+    "global",
+    "pairwise",
+    "dunnet",
+    "trend",
+    "iter_control",
+    "em_control",
+    "lme_control",
+    "mdfdr_control",
+    "trend_control"
+  ],
+  "cases": [
+    {
+      "id": "gen-001",
+      "source": {
+        "dir": "validation/exact/generated-src/g001"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=hochberg",
+        "pseudo_sens=FALSE"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "2group",
+        "cont1",
+        "nosens",
+        "zero0"
+      ]
+    },
+    {
+      "id": "gen-002",
+      "source": {
+        "dir": "validation/exact/generated-src/g002"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=hommel",
+        "pseudo_sens=FALSE"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "2group",
+        "cont2",
+        "nosens",
+        "zero50"
+      ]
+    },
+    {
+      "id": "gen-003",
+      "source": {
+        "dir": "validation/exact/generated-src/g003"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=bonferroni",
+        "pseudo_sens=FALSE"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "3group",
+        "cont1",
+        "nosens",
+        "zero30"
+      ]
+    },
+    {
+      "id": "gen-004",
+      "source": {
+        "dir": "validation/exact/generated-src/g004"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=BH"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "3group",
+        "cont1",
+        "sens",
+        "zero0"
+      ]
+    },
+    {
+      "id": "gen-005",
+      "source": {
+        "dir": "validation/exact/generated-src/g005"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=BY",
+        "pseudo_sens=FALSE",
+        "pseudo=0.5"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "2group",
+        "cont1",
+        "nosens",
+        "zero0"
+      ]
+    },
+    {
+      "id": "gen-006",
+      "source": {
+        "dir": "validation/exact/generated-src/g006"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=none",
+        "pseudo_sens=FALSE"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "2group",
+        "cont1",
+        "nosens",
+        "zero0"
+      ]
+    },
+    {
+      "id": "gen-007",
+      "source": {
+        "dir": "validation/exact/generated-src/g007"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=holm",
+        "pseudo_sens=FALSE",
+        "prv_cut=0.2"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "2group",
+        "cont2",
+        "nosens",
+        "zero50"
+      ]
+    },
+    {
+      "id": "gen-008",
+      "source": {
+        "dir": "validation/exact/generated-src/g008"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=hochberg"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "3group",
+        "cont1",
+        "sens",
+        "zero0"
+      ]
+    },
+    {
+      "id": "gen-009",
+      "source": {
+        "dir": "validation/exact/generated-src/g009"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=hommel",
+        "pseudo_sens=FALSE"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "3group",
+        "cont1",
+        "nosens",
+        "zero10"
+      ]
+    },
+    {
+      "id": "gen-010",
+      "source": {
+        "dir": "validation/exact/generated-src/g010"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=bonferroni",
+        "pseudo_sens=FALSE",
+        "pseudo=0.5"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "2group",
+        "cont1",
+        "nosens",
+        "zero0"
+      ]
+    },
+    {
+      "id": "gen-011",
+      "source": {
+        "dir": "validation/exact/generated-src/g011"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=BH",
+        "pseudo_sens=FALSE"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "4group",
+        "cont2",
+        "nosens",
+        "zero50"
+      ]
+    },
+    {
+      "id": "gen-012",
+      "source": {
+        "dir": "validation/exact/generated-src/g012"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=BY"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "3group",
+        "cont1",
+        "sens",
+        "zero0"
+      ]
+    },
+    {
+      "id": "gen-013",
+      "source": {
+        "dir": "validation/exact/generated-src/g013"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=none",
+        "pseudo_sens=FALSE"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "2group",
+        "cont2",
+        "nosens",
+        "zero0"
+      ]
+    },
+    {
+      "id": "gen-014",
+      "source": {
+        "dir": "validation/exact/generated-src/g014"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=holm",
+        "pseudo_sens=FALSE",
+        "prv_cut=0.2"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "2group",
+        "cont1",
+        "nosens",
+        "zero50"
+      ]
+    },
+    {
+      "id": "gen-015",
+      "source": {
+        "dir": "validation/exact/generated-src/g015"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=hochberg",
+        "pseudo_sens=FALSE",
+        "pseudo=0.5"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "3group",
+        "cont2",
+        "nosens",
+        "zero50"
+      ]
+    },
+    {
+      "id": "gen-016",
+      "source": {
+        "dir": "validation/exact/generated-src/g016"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=hommel"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "2group",
+        "cont2",
+        "sens",
+        "zero50"
+      ]
+    },
+    {
+      "id": "gen-017",
+      "source": {
+        "dir": "validation/exact/generated-src/g017"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=bonferroni",
+        "pseudo_sens=FALSE"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "2group",
+        "cont1",
+        "nosens",
+        "zero10"
+      ]
+    },
+    {
+      "id": "gen-018",
+      "source": {
+        "dir": "validation/exact/generated-src/g018"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=BH",
+        "pseudo_sens=FALSE"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "3group",
+        "cont1",
+        "nosens",
+        "zero10"
+      ]
+    },
+    {
+      "id": "gen-019",
+      "source": {
+        "dir": "validation/exact/generated-src/g019"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=BY",
+        "pseudo_sens=FALSE"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "2group",
+        "cont1",
+        "nosens",
+        "zero10"
+      ]
+    },
+    {
+      "id": "gen-020",
+      "source": {
+        "dir": "validation/exact/generated-src/g020"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=none",
+        "pseudo=0.5"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "2group",
+        "cont1",
+        "sens",
+        "zero0"
+      ]
+    },
+    {
+      "id": "gen-021",
+      "source": {
+        "dir": "validation/exact/generated-src/g021"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=holm",
+        "pseudo_sens=FALSE",
+        "prv_cut=0.2"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "2group",
+        "cont1",
+        "nosens",
+        "zero30"
+      ]
+    },
+    {
+      "id": "gen-022",
+      "source": {
+        "dir": "validation/exact/generated-src/g022"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=hochberg",
+        "pseudo_sens=FALSE"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "4group",
+        "cont2",
+        "nosens",
+        "zero0"
+      ]
+    },
+    {
+      "id": "gen-023",
+      "source": {
+        "dir": "validation/exact/generated-src/g023"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=hommel",
+        "pseudo_sens=FALSE"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "2group",
+        "cont2",
+        "nosens",
+        "zero50"
+      ]
+    },
+    {
+      "id": "gen-024",
+      "source": {
+        "dir": "validation/exact/generated-src/g024"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=bonferroni"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "4group",
+        "cont1",
+        "sens",
+        "zero10"
+      ]
+    },
+    {
+      "id": "gen-025",
+      "source": {
+        "dir": "validation/exact/generated-src/g025"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=BH",
+        "pseudo_sens=FALSE",
+        "pseudo=0.5"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "2group",
+        "cont2",
+        "nosens",
+        "zero50"
+      ]
+    },
+    {
+      "id": "gen-026",
+      "source": {
+        "dir": "validation/exact/generated-src/g026"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=BY",
+        "pseudo_sens=FALSE"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "2group",
+        "cont1",
+        "nosens",
+        "zero0"
+      ]
+    },
+    {
+      "id": "gen-027",
+      "source": {
+        "dir": "validation/exact/generated-src/g027"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=none",
+        "pseudo_sens=FALSE"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "2group",
+        "cont1",
+        "nosens",
+        "zero30"
+      ]
+    },
+    {
+      "id": "gen-028",
+      "source": {
+        "dir": "validation/exact/generated-src/g028"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=holm",
+        "prv_cut=0.2"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "2group",
+        "cont1",
+        "sens",
+        "zero0"
+      ]
+    },
+    {
+      "id": "gen-029",
+      "source": {
+        "dir": "validation/exact/generated-src/g029"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=hochberg",
+        "pseudo_sens=FALSE"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "2group",
+        "cont1",
+        "nosens",
+        "zero10"
+      ]
+    },
+    {
+      "id": "gen-030",
+      "source": {
+        "dir": "validation/exact/generated-src/g030"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=hommel",
+        "pseudo_sens=FALSE",
+        "pseudo=0.5"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "3group",
+        "cont2",
+        "nosens",
+        "zero30"
+      ]
+    },
+    {
+      "id": "gen-031",
+      "source": {
+        "dir": "validation/exact/generated-src/g031"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=bonferroni",
+        "pseudo_sens=FALSE"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "2group",
+        "cont1",
+        "nosens",
+        "zero30"
+      ]
+    },
+    {
+      "id": "gen-032",
+      "source": {
+        "dir": "validation/exact/generated-src/g032"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=BH"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "2group",
+        "cont2",
+        "sens",
+        "zero10"
+      ]
+    },
+    {
+      "id": "gen-033",
+      "source": {
+        "dir": "validation/exact/generated-src/g033"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=BY",
+        "pseudo_sens=FALSE"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "2group",
+        "cont1",
+        "nosens",
+        "zero10"
+      ]
+    },
+    {
+      "id": "gen-034",
+      "source": {
+        "dir": "validation/exact/generated-src/g034"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=none",
+        "pseudo_sens=FALSE"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "4group",
+        "cont2",
+        "nosens",
+        "zero50"
+      ]
+    },
+    {
+      "id": "gen-035",
+      "source": {
+        "dir": "validation/exact/generated-src/g035"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=holm",
+        "pseudo_sens=FALSE",
+        "pseudo=0.5",
+        "prv_cut=0.2"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "4group",
+        "cont1",
+        "nosens",
+        "zero50"
+      ]
+    },
+    {
+      "id": "gen-036",
+      "source": {
+        "dir": "validation/exact/generated-src/g036"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=hochberg"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "3group",
+        "cont2",
+        "sens",
+        "zero50"
+      ]
+    },
+    {
+      "id": "gen-037",
+      "source": {
+        "dir": "validation/exact/generated-src/g037"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=hommel",
+        "pseudo_sens=FALSE"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "2group",
+        "cont1",
+        "nosens",
+        "zero10"
+      ]
+    },
+    {
+      "id": "gen-038",
+      "source": {
+        "dir": "validation/exact/generated-src/g038"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=bonferroni",
+        "pseudo_sens=FALSE"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "4group",
+        "cont1",
+        "nosens",
+        "zero30"
+      ]
+    },
+    {
+      "id": "gen-039",
+      "source": {
+        "dir": "validation/exact/generated-src/g039"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=BH",
+        "pseudo_sens=FALSE"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "3group",
+        "cont2",
+        "nosens",
+        "zero30"
+      ]
+    },
+    {
+      "id": "gen-040",
+      "source": {
+        "dir": "validation/exact/generated-src/g040"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=BY",
+        "pseudo=0.5"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "2group",
+        "cont1",
+        "sens",
+        "zero10"
+      ]
+    },
+    {
+      "id": "gen-041",
+      "source": {
+        "dir": "validation/exact/generated-src/g041"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=none",
+        "pseudo_sens=FALSE"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "4group",
+        "cont1",
+        "nosens",
+        "zero30"
+      ]
+    },
+    {
+      "id": "gen-042",
+      "source": {
+        "dir": "validation/exact/generated-src/g042"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=holm",
+        "pseudo_sens=FALSE",
+        "prv_cut=0.2"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "2group",
+        "cont1",
+        "nosens",
+        "zero30"
+      ]
+    },
+    {
+      "id": "gen-043",
+      "source": {
+        "dir": "validation/exact/generated-src/g043"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=hochberg",
+        "pseudo_sens=FALSE"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "2group",
+        "cont2",
+        "nosens",
+        "zero0"
+      ]
+    },
+    {
+      "id": "gen-044",
+      "source": {
+        "dir": "validation/exact/generated-src/g044"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=hommel"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "2group",
+        "cont1",
+        "sens",
+        "zero0"
+      ]
+    },
+    {
+      "id": "gen-045",
+      "source": {
+        "dir": "validation/exact/generated-src/g045"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=bonferroni",
+        "pseudo_sens=FALSE",
+        "pseudo=0.5"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "2group",
+        "cont2",
+        "nosens",
+        "zero0"
+      ]
+    },
+    {
+      "id": "gen-046",
+      "source": {
+        "dir": "validation/exact/generated-src/g046"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=BH",
+        "pseudo_sens=FALSE"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "2group",
+        "cont2",
+        "nosens",
+        "zero50"
+      ]
+    },
+    {
+      "id": "gen-047",
+      "source": {
+        "dir": "validation/exact/generated-src/g047"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=BY",
+        "pseudo_sens=FALSE"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "3group",
+        "cont2",
+        "nosens",
+        "zero30"
+      ]
+    },
+    {
+      "id": "gen-048",
+      "source": {
+        "dir": "validation/exact/generated-src/g048"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=none"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "2group",
+        "cont1",
+        "sens",
+        "zero50"
+      ]
+    },
+    {
+      "id": "gen-049",
+      "source": {
+        "dir": "validation/exact/generated-src/g049"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=holm",
+        "pseudo_sens=FALSE",
+        "prv_cut=0.2"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "3group",
+        "cont1",
+        "nosens",
+        "zero30"
+      ]
+    },
+    {
+      "id": "gen-050",
+      "source": {
+        "dir": "validation/exact/generated-src/g050"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=hochberg",
+        "pseudo_sens=FALSE",
+        "pseudo=0.5"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "2group",
+        "cont2",
+        "nosens",
+        "zero50"
+      ]
+    },
+    {
+      "id": "gen-051",
+      "source": {
+        "dir": "validation/exact/generated-src/g051"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=hommel",
+        "pseudo_sens=FALSE"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "3group",
+        "cont2",
+        "nosens",
+        "zero30"
+      ]
+    },
+    {
+      "id": "gen-052",
+      "source": {
+        "dir": "validation/exact/generated-src/g052"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=bonferroni"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "3group",
+        "cont1",
+        "sens",
+        "zero30"
+      ]
+    },
+    {
+      "id": "gen-053",
+      "source": {
+        "dir": "validation/exact/generated-src/g053"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=BH",
+        "pseudo_sens=FALSE"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "4group",
+        "cont1",
+        "nosens",
+        "zero10"
+      ]
+    },
+    {
+      "id": "gen-054",
+      "source": {
+        "dir": "validation/exact/generated-src/g054"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=BY",
+        "pseudo_sens=FALSE"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "2group",
+        "cont1",
+        "nosens",
+        "zero50"
+      ]
+    },
+    {
+      "id": "gen-055",
+      "source": {
+        "dir": "validation/exact/generated-src/g055"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=none",
+        "pseudo_sens=FALSE",
+        "pseudo=0.5"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "3group",
+        "cont1",
+        "nosens",
+        "zero50"
+      ]
+    },
+    {
+      "id": "gen-056",
+      "source": {
+        "dir": "validation/exact/generated-src/g056"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=holm",
+        "prv_cut=0.2"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "2group",
+        "cont1",
+        "sens",
+        "zero0"
+      ]
+    },
+    {
+      "id": "gen-057",
+      "source": {
+        "dir": "validation/exact/generated-src/g057"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=hochberg",
+        "pseudo_sens=FALSE"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "3group",
+        "cont1",
+        "nosens",
+        "zero0"
+      ]
+    },
+    {
+      "id": "gen-058",
+      "source": {
+        "dir": "validation/exact/generated-src/g058"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=hommel",
+        "pseudo_sens=FALSE"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "4group",
+        "cont2",
+        "nosens",
+        "zero10"
+      ]
+    },
+    {
+      "id": "gen-059",
+      "source": {
+        "dir": "validation/exact/generated-src/g059"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=bonferroni",
+        "pseudo_sens=FALSE"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "2group",
+        "cont1",
+        "nosens",
+        "zero10"
+      ]
+    },
+    {
+      "id": "gen-060",
+      "source": {
+        "dir": "validation/exact/generated-src/g060"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=BH",
+        "pseudo=0.5"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "4group",
+        "cont1",
+        "sens",
+        "zero30"
+      ]
+    },
+    {
+      "id": "gen-061",
+      "source": {
+        "dir": "validation/exact/generated-src/g061"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=BY",
+        "pseudo_sens=FALSE"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "2group",
+        "cont1",
+        "nosens",
+        "zero10"
+      ]
+    },
+    {
+      "id": "gen-062",
+      "source": {
+        "dir": "validation/exact/generated-src/g062"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=none",
+        "pseudo_sens=FALSE"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "3group",
+        "cont1",
+        "nosens",
+        "zero0"
+      ]
+    },
+    {
+      "id": "gen-063",
+      "source": {
+        "dir": "validation/exact/generated-src/g063"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=holm",
+        "pseudo_sens=FALSE",
+        "prv_cut=0.2"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "2group",
+        "cont1",
+        "nosens",
+        "zero0"
+      ]
+    },
+    {
+      "id": "gen-064",
+      "source": {
+        "dir": "validation/exact/generated-src/g064"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=hochberg"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "2group",
+        "cont1",
+        "sens",
+        "zero0"
+      ]
+    },
+    {
+      "id": "gen-065",
+      "source": {
+        "dir": "validation/exact/generated-src/g065"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=hommel",
+        "pseudo_sens=FALSE",
+        "pseudo=0.5"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "2group",
+        "cont1",
+        "nosens",
+        "zero10"
+      ]
+    },
+    {
+      "id": "gen-066",
+      "source": {
+        "dir": "validation/exact/generated-src/g066"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=bonferroni",
+        "pseudo_sens=FALSE"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "2group",
+        "cont1",
+        "nosens",
+        "zero0"
+      ]
+    },
+    {
+      "id": "gen-067",
+      "source": {
+        "dir": "validation/exact/generated-src/g067"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=BH",
+        "pseudo_sens=FALSE"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "4group",
+        "cont2",
+        "nosens",
+        "zero0"
+      ]
+    },
+    {
+      "id": "gen-068",
+      "source": {
+        "dir": "validation/exact/generated-src/g068"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=BY"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "2group",
+        "cont1",
+        "sens",
+        "zero30"
+      ]
+    },
+    {
+      "id": "gen-069",
+      "source": {
+        "dir": "validation/exact/generated-src/g069"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=none",
+        "pseudo_sens=FALSE"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "2group",
+        "cont1",
+        "nosens",
+        "zero0"
+      ]
+    },
+    {
+      "id": "gen-070",
+      "source": {
+        "dir": "validation/exact/generated-src/g070"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=holm",
+        "pseudo_sens=FALSE",
+        "pseudo=0.5",
+        "prv_cut=0.2"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "2group",
+        "cont2",
+        "nosens",
+        "zero50"
+      ]
+    },
+    {
+      "id": "gen-071",
+      "source": {
+        "dir": "validation/exact/generated-src/g071"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=hochberg",
+        "pseudo_sens=FALSE"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "3group",
+        "cont1",
+        "nosens",
+        "zero0"
+      ]
+    },
+    {
+      "id": "gen-072",
+      "source": {
+        "dir": "validation/exact/generated-src/g072"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=hommel"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "3group",
+        "cont1",
+        "sens",
+        "zero30"
+      ]
+    },
+    {
+      "id": "gen-073",
+      "source": {
+        "dir": "validation/exact/generated-src/g073"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=bonferroni",
+        "pseudo_sens=FALSE"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "2group",
+        "cont1",
+        "nosens",
+        "zero30"
+      ]
+    },
+    {
+      "id": "gen-074",
+      "source": {
+        "dir": "validation/exact/generated-src/g074"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=BH",
+        "pseudo_sens=FALSE"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "4group",
+        "cont1",
+        "nosens",
+        "zero30"
+      ]
+    },
+    {
+      "id": "gen-075",
+      "source": {
+        "dir": "validation/exact/generated-src/g075"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=BY",
+        "pseudo_sens=FALSE",
+        "pseudo=0.5"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "3group",
+        "cont1",
+        "nosens",
+        "zero0"
+      ]
+    },
+    {
+      "id": "gen-076",
+      "source": {
+        "dir": "validation/exact/generated-src/g076"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=none"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "4group",
+        "cont2",
+        "sens",
+        "zero30"
+      ]
+    },
+    {
+      "id": "gen-077",
+      "source": {
+        "dir": "validation/exact/generated-src/g077"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=holm",
+        "pseudo_sens=FALSE",
+        "prv_cut=0.2"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "2group",
+        "cont2",
+        "nosens",
+        "zero0"
+      ]
+    },
+    {
+      "id": "gen-078",
+      "source": {
+        "dir": "validation/exact/generated-src/g078"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=hochberg",
+        "pseudo_sens=FALSE"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "4group",
+        "cont1",
+        "nosens",
+        "zero0"
+      ]
+    },
+    {
+      "id": "gen-079",
+      "source": {
+        "dir": "validation/exact/generated-src/g079"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=hommel",
+        "pseudo_sens=FALSE"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "2group",
+        "cont2",
+        "nosens",
+        "zero0"
+      ]
+    },
+    {
+      "id": "gen-080",
+      "source": {
+        "dir": "validation/exact/generated-src/g080"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=bonferroni",
+        "pseudo=0.5"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "4group",
+        "cont1",
+        "sens",
+        "zero10"
+      ]
+    },
+    {
+      "id": "gen-081",
+      "source": {
+        "dir": "validation/exact/generated-src/g081"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=BH",
+        "pseudo_sens=FALSE"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "4group",
+        "cont2",
+        "nosens",
+        "zero0"
+      ]
+    },
+    {
+      "id": "gen-082",
+      "source": {
+        "dir": "validation/exact/generated-src/g082"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=BY",
+        "pseudo_sens=FALSE"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "3group",
+        "cont1",
+        "nosens",
+        "zero50"
+      ]
+    },
+    {
+      "id": "gen-083",
+      "source": {
+        "dir": "validation/exact/generated-src/g083"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=none",
+        "pseudo_sens=FALSE"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "2group",
+        "cont1",
+        "nosens",
+        "zero0"
+      ]
+    },
+    {
+      "id": "gen-084",
+      "source": {
+        "dir": "validation/exact/generated-src/g084"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=holm",
+        "prv_cut=0.2"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "2group",
+        "cont1",
+        "sens",
+        "zero0"
+      ]
+    },
+    {
+      "id": "gen-085",
+      "source": {
+        "dir": "validation/exact/generated-src/g085"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=hochberg",
+        "pseudo_sens=FALSE",
+        "pseudo=0.5"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "4group",
+        "cont1",
+        "nosens",
+        "zero0"
+      ]
+    },
+    {
+      "id": "gen-086",
+      "source": {
+        "dir": "validation/exact/generated-src/g086"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=hommel",
+        "pseudo_sens=FALSE"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "2group",
+        "cont2",
+        "nosens",
+        "zero0"
+      ]
+    },
+    {
+      "id": "gen-087",
+      "source": {
+        "dir": "validation/exact/generated-src/g087"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=bonferroni",
+        "pseudo_sens=FALSE"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "2group",
+        "cont1",
+        "nosens",
+        "zero0"
+      ]
+    },
+    {
+      "id": "gen-088",
+      "source": {
+        "dir": "validation/exact/generated-src/g088"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=BH"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "2group",
+        "cont1",
+        "sens",
+        "zero30"
+      ]
+    },
+    {
+      "id": "gen-089",
+      "source": {
+        "dir": "validation/exact/generated-src/g089"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=BY",
+        "pseudo_sens=FALSE"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "2group",
+        "cont1",
+        "nosens",
+        "zero0"
+      ]
+    },
+    {
+      "id": "gen-090",
+      "source": {
+        "dir": "validation/exact/generated-src/g090"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=none",
+        "pseudo_sens=FALSE",
+        "pseudo=0.5"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "4group",
+        "cont2",
+        "nosens",
+        "zero0"
+      ]
+    },
+    {
+      "id": "gen-091",
+      "source": {
+        "dir": "validation/exact/generated-src/g091"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=holm",
+        "pseudo_sens=FALSE",
+        "prv_cut=0.2"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "2group",
+        "cont1",
+        "nosens",
+        "zero50"
+      ]
+    },
+    {
+      "id": "gen-092",
+      "source": {
+        "dir": "validation/exact/generated-src/g092"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=hochberg"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "2group",
+        "cont1",
+        "sens",
+        "zero30"
+      ]
+    },
+    {
+      "id": "gen-093",
+      "source": {
+        "dir": "validation/exact/generated-src/g093"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=hommel",
+        "pseudo_sens=FALSE"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "2group",
+        "cont1",
+        "nosens",
+        "zero10"
+      ]
+    },
+    {
+      "id": "gen-094",
+      "source": {
+        "dir": "validation/exact/generated-src/g094"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=bonferroni",
+        "pseudo_sens=FALSE"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "2group",
+        "cont1",
+        "nosens",
+        "zero0"
+      ]
+    },
+    {
+      "id": "gen-095",
+      "source": {
+        "dir": "validation/exact/generated-src/g095"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=BH",
+        "pseudo_sens=FALSE",
+        "pseudo=0.5"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "2group",
+        "cont2",
+        "nosens",
+        "zero0"
+      ]
+    },
+    {
+      "id": "gen-096",
+      "source": {
+        "dir": "validation/exact/generated-src/g096"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=BY"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "2group",
+        "cont1",
+        "sens",
+        "zero10"
+      ]
+    },
+    {
+      "id": "gen-097",
+      "source": {
+        "dir": "validation/exact/generated-src/g097"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=none",
+        "pseudo_sens=FALSE"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "4group",
+        "cont1",
+        "nosens",
+        "zero0"
+      ]
+    },
+    {
+      "id": "gen-098",
+      "source": {
+        "dir": "validation/exact/generated-src/g098"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=holm",
+        "pseudo_sens=FALSE",
+        "prv_cut=0.2"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "3group",
+        "cont1",
+        "nosens",
+        "zero50"
+      ]
+    },
+    {
+      "id": "gen-099",
+      "source": {
+        "dir": "validation/exact/generated-src/g099"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=hochberg",
+        "pseudo_sens=FALSE"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "2group",
+        "cont1",
+        "nosens",
+        "zero0"
+      ]
+    },
+    {
+      "id": "gen-100",
+      "source": {
+        "dir": "validation/exact/generated-src/g100"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=hommel",
+        "pseudo=0.5"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "2group",
+        "cont1",
+        "sens",
+        "zero10"
+      ]
+    },
+    {
+      "id": "gen-101",
+      "source": {
+        "dir": "validation/exact/generated-src/g101"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=bonferroni",
+        "pseudo_sens=FALSE"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "2group",
+        "cont1",
+        "nosens",
+        "zero50"
+      ]
+    },
+    {
+      "id": "gen-102",
+      "source": {
+        "dir": "validation/exact/generated-src/g102"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=BH",
+        "pseudo_sens=FALSE"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "2group",
+        "cont1",
+        "nosens",
+        "zero0"
+      ]
+    },
+    {
+      "id": "gen-103",
+      "source": {
+        "dir": "validation/exact/generated-src/g103"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=BY",
+        "pseudo_sens=FALSE"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "2group",
+        "cont1",
+        "nosens",
+        "zero0"
+      ]
+    },
+    {
+      "id": "gen-104",
+      "source": {
+        "dir": "validation/exact/generated-src/g104"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=none"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "2group",
+        "cont1",
+        "sens",
+        "zero0"
+      ]
+    },
+    {
+      "id": "gen-105",
+      "source": {
+        "dir": "validation/exact/generated-src/g105"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=holm",
+        "pseudo_sens=FALSE",
+        "pseudo=0.5",
+        "prv_cut=0.2"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "3group",
+        "cont1",
+        "nosens",
+        "zero0"
+      ]
+    },
+    {
+      "id": "gen-106",
+      "source": {
+        "dir": "validation/exact/generated-src/g106"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=hochberg",
+        "pseudo_sens=FALSE"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "4group",
+        "cont2",
+        "nosens",
+        "zero0"
+      ]
+    },
+    {
+      "id": "gen-107",
+      "source": {
+        "dir": "validation/exact/generated-src/g107"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=hommel",
+        "pseudo_sens=FALSE"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "2group",
+        "cont2",
+        "nosens",
+        "zero0"
+      ]
+    },
+    {
+      "id": "gen-108",
+      "source": {
+        "dir": "validation/exact/generated-src/g108"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=bonferroni"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "4group",
+        "cont1",
+        "sens",
+        "zero0"
+      ]
+    },
+    {
+      "id": "gen-109",
+      "source": {
+        "dir": "validation/exact/generated-src/g109"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=BH",
+        "pseudo_sens=FALSE"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "2group",
+        "cont2",
+        "nosens",
+        "zero50"
+      ]
+    },
+    {
+      "id": "gen-110",
+      "source": {
+        "dir": "validation/exact/generated-src/g110"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=BY",
+        "pseudo_sens=FALSE",
+        "pseudo=0.5"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "4group",
+        "cont1",
+        "nosens",
+        "zero30"
+      ]
+    },
+    {
+      "id": "gen-111",
+      "source": {
+        "dir": "validation/exact/generated-src/g111"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=none",
+        "pseudo_sens=FALSE"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "4group",
+        "cont1",
+        "nosens",
+        "zero10"
+      ]
+    },
+    {
+      "id": "gen-112",
+      "source": {
+        "dir": "validation/exact/generated-src/g112"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=holm",
+        "prv_cut=0.2"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "3group",
+        "cont2",
+        "sens",
+        "zero10"
+      ]
+    },
+    {
+      "id": "gen-113",
+      "source": {
+        "dir": "validation/exact/generated-src/g113"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=hochberg",
+        "pseudo_sens=FALSE"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "2group",
+        "cont1",
+        "nosens",
+        "zero0"
+      ]
+    },
+    {
+      "id": "gen-114",
+      "source": {
+        "dir": "validation/exact/generated-src/g114"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=hommel",
+        "pseudo_sens=FALSE"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "3group",
+        "cont1",
+        "nosens",
+        "zero0"
+      ]
+    },
+    {
+      "id": "gen-115",
+      "source": {
+        "dir": "validation/exact/generated-src/g115"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=bonferroni",
+        "pseudo_sens=FALSE",
+        "pseudo=0.5"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "2group",
+        "cont1",
+        "nosens",
+        "zero0"
+      ]
+    },
+    {
+      "id": "gen-116",
+      "source": {
+        "dir": "validation/exact/generated-src/g116"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=BH"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "3group",
+        "cont1",
+        "sens",
+        "zero0"
+      ]
+    },
+    {
+      "id": "gen-117",
+      "source": {
+        "dir": "validation/exact/generated-src/g117"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=BY",
+        "pseudo_sens=FALSE"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "3group",
+        "cont1",
+        "nosens",
+        "zero50"
+      ]
+    },
+    {
+      "id": "gen-118",
+      "source": {
+        "dir": "validation/exact/generated-src/g118"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=none",
+        "pseudo_sens=FALSE"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "3group",
+        "cont1",
+        "nosens",
+        "zero50"
+      ]
+    },
+    {
+      "id": "gen-119",
+      "source": {
+        "dir": "validation/exact/generated-src/g119"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=holm",
+        "pseudo_sens=FALSE",
+        "prv_cut=0.2"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "4group",
+        "cont1",
+        "nosens",
+        "zero0"
+      ]
+    },
+    {
+      "id": "gen-120",
+      "source": {
+        "dir": "validation/exact/generated-src/g120"
+      },
+      "call_style": "named",
+      "threads": 1,
+      "state": {
+        "seed": 42
+      },
+      "overrides": [
+        "p_adj_method=hochberg",
+        "pseudo=0.5"
+      ],
+      "expect": {
+        "outcome": "success"
+      },
+      "tags": [
+        "generated",
+        "2group",
+        "cont1",
+        "sens",
+        "zero0"
+      ]
+    }
+  ]
+}

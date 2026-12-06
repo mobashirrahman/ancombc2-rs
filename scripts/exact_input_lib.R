@@ -63,18 +63,29 @@ parse_count_cell <- function(tok) {
 read_committed_counts <- function(path) {
   lines <- readLines(path, warn = FALSE)
   lines <- lines[nzchar(lines)]
-  body <- lapply(lines[-1], function(l) {
-    vapply(strsplit(l, "\t", fixed = TRUE)[[1]][-1], parse_count_cell, numeric(1))
-  })
-  m <- do.call(rbind, body)
+  # Vectorised over every cell at once (the benchmark tables reach 10^8 cells),
+  # with exactly parse_count_cell's semantics: the same as.numeric() per token,
+  # "" and "NA" as NA, NaN/Inf/-Inf as themselves, anything else non-numeric a
+  # named error and never a silent NA. `make exact-inputs-verify` pins that the
+  # committed inputs come out byte-identical through this path.
+  fields <- strsplit(lines[-1], "\t", fixed = TRUE)
+  width <- lengths(fields)
+  if (length(fields) && any(width != width[1])) {
+    stop("count file ", path, " has rows of unequal width", call. = FALSE)
+  }
+  rn <- vapply(fields, `[`, character(1), 1L)
+  tok <- unlist(lapply(fields, `[`, -1L), use.names = FALSE)
+  v <- suppressWarnings(as.numeric(tok))
+  bad <- is.na(v) & !is.nan(v) & !(tok %in% c("", "NA"))
+  if (any(bad)) {
+    stop("count file holds a non-numeric cell: ", sQuote(tok[which(bad)[1]]), call. = FALSE)
+  }
+  v[tok %in% c("", "NA")] <- NA_real_
+  m <- matrix(v, nrow = length(fields), byrow = TRUE)
   # The counts header carries only the sample names, with no leading label cell,
   # so it is split without dropping a field; meta.tsv's header *does* carry one.
   colnames(m) <- strsplit(lines[1], "\t", fixed = TRUE)[[1]]
-  # See read_committed_meta: without unname() the row names inherit the line text
-  # as their names attribute.
-  rownames(m) <- unname(vapply(lines[-1],
-                               function(l) strsplit(l, "\t", fixed = TRUE)[[1]][1],
-                               character(1)))
+  rownames(m) <- rn
   m
 }
 
@@ -135,6 +146,8 @@ read_config <- function(path) {
 
 # Config keys whose name differs from the ancombc2 formal. Named lookup, so an
 # unmapped key stays the key itself rather than vanishing.
+GENERATOR_KEYS <- c("name", "seed", "generator")
+
 CONFIG_ALIASES <- list(do_global = "global", do_pairwise = "pairwise",
                        sensitivity = "pseudo_sens", formula = "fix_formula")
 
@@ -212,7 +225,7 @@ parse_override <- function(raw) {
 # `strsplit(fix_formula, "\\s*\\+\\s*")` on it, and .ancombc2_sens_fit builds
 # `stats::formula(paste0("y ~ ", fix_formula))`. A formula object would take a
 # different path in the original, so it is not accepted here either.
-resolve_fix_formula <- function(case, fixture_dir) {
+resolve_fix_formula <- function(case, fixture_dir, formula_file = "formula.txt") {
   if (!is.null(case$formula)) {
     f <- case$formula
     if (length(f) != 1L || !is.character(f) || !nzchar(f)) {
@@ -220,7 +233,7 @@ resolve_fix_formula <- function(case, fixture_dir) {
     }
     return(f)
   }
-  p <- file.path(fixture_dir, "formula.txt")
+  p <- file.path(fixture_dir, formula_file)
   if (file.exists(p)) return(trimws(readLines(p, warn = FALSE)[1]))
   NULL
 }
@@ -230,8 +243,9 @@ build_exact_input <- function(case, repo_root) {
   if (is.null(src) || is.null(src$dir)) stop("case ", case$id, ": source.dir is required")
   fixture_dir <- if (grepl("^/", src$dir)) src$dir else file.path(repo_root, src$dir)
 
-  counts_path <- file.path(fixture_dir, "counts.tsv")
-  meta_path <- file.path(fixture_dir, "meta.tsv")
+  # A source may name its files (the benchmark datasets are <name>.counts.tsv etc.).
+  counts_path <- file.path(fixture_dir, src$counts %||% "counts.tsv")
+  meta_path <- file.path(fixture_dir, src$meta %||% "meta.tsv")
   for (p in c(counts_path, meta_path)) {
     if (!file.exists(p)) stop("case ", case$id, ": missing ", p, call. = FALSE)
   }
@@ -262,7 +276,7 @@ build_exact_input <- function(case, repo_root) {
   }
   cfg <- if (is.null(cfg_path)) list() else read_config(cfg_path)
 
-  fix_formula <- resolve_fix_formula(case, fixture_dir)
+  fix_formula <- resolve_fix_formula(case, fixture_dir, src$formula %||% "formula.txt")
 
   # `args_from = "none"` builds the argument list from `args`/`overrides` alone.
   # It exists for the other exports: ancombc(), ancom(), secom_*() and sim_plnm()
@@ -292,6 +306,8 @@ build_exact_input <- function(case, repo_root) {
       kk <- if (!is.null(CONFIG_ALIASES[[k]])) CONFIG_ALIASES[[k]] else k
       # `group_levels` is an edge-case-harness directive, not an ancombc2 argument.
       if (kk == "group_levels") next
+      # Generator bookkeeping in benchmarks/datasets/*.config.json, not arguments.
+      if (kk %in% GENERATOR_KEYS) next
       call_args[[kk]] <- cfg[[k]]
     }
 
@@ -346,7 +362,8 @@ build_exact_input <- function(case, repo_root) {
 
   state <- list(
     seed = as.integer(case$state$seed %||% 42L),
-    rng_kind = c("Mersenne-Twister", "Inversion", "Rejection"),
+    rng_kind = as.character(case$state$rng_kind %||%
+                              c("Mersenne-Twister", "Inversion", "Rejection")),
     options = list(stringsAsFactors = FALSE)
   )
   if (!is.null(case$state$options)) state$options <- case$state$options
@@ -362,11 +379,13 @@ build_exact_input <- function(case, repo_root) {
       source = list(
         kind = src$kind %||% "committed",
         dir = src$dir,
-        counts = src$dir,
-        meta = file.path(src$dir, "meta.tsv"),
+        # Recorded as before for the default file names (the committed inputs'
+        # bytes depend on it); named files are recorded by name.
+        counts = if (is.null(src$counts)) src$dir else file.path(src$dir, src$counts),
+        meta = file.path(src$dir, src$meta %||% "meta.tsv"),
         config = if (is.null(cfg_path)) NA_character_ else cfg_path,
-        formula = if (file.exists(file.path(fixture_dir, "formula.txt")))
-          file.path(src$dir, "formula.txt") else NA_character_
+        formula = if (file.exists(file.path(fixture_dir, src$formula %||% "formula.txt")))
+          file.path(src$dir, src$formula %||% "formula.txt") else NA_character_
       ),
       provenance = list(
         built_by = "scripts/make_exact_inputs.R",
